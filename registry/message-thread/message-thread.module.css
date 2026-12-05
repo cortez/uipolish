@@ -1,0 +1,434 @@
+/* Thread */
+
+.thread {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-sans);
+}
+
+.scroller {
+  /* Containing block for visually hidden status text, so it can't stretch the page. */
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border-strong) transparent;
+  border-radius: inherit;
+  outline: none;
+}
+
+.scroller:focus-visible {
+  outline: var(--ui-ring-focus);
+  outline-offset: var(--ui-ring-offset);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--message-thread-width, 680px);
+  min-height: 100%;
+  margin-inline: auto;
+  /* Inset from the sides: set it to the composer's gutter plus its own
+     padding, so the thread's text lines up with what you type and nothing
+     in it is wider than the composer below. */
+  padding: var(--ui-space-5) var(--message-thread-inset, var(--ui-space-4)) var(--ui-space-6);
+}
+
+/* Sized by the scroll hook; never shrinks under flex. */
+.spacer {
+  flex: none;
+}
+
+.empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  text-align: center;
+}
+
+/* Messages */
+
+.message {
+  display: grid;
+  min-width: 0;
+}
+
+.message + .message {
+  margin-top: var(--ui-space-6);
+}
+
+.message[data-from="user"] + .message[data-from="assistant"] {
+  margin-top: var(--ui-space-5);
+}
+
+.message[data-avatar] {
+  --avatar: 28px;
+  grid-template-columns: var(--avatar) minmax(0, 1fr);
+  gap: var(--ui-space-3);
+}
+
+.message[data-from="user"][data-avatar] {
+  grid-template-columns: minmax(0, 1fr) var(--avatar);
+}
+
+.message[data-from="user"][data-avatar] .avatar {
+  order: 1;
+  margin-top: calc(var(--ui-space-3) + (var(--ui-leading-md) - var(--avatar)) / 2);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: var(--avatar);
+  height: var(--avatar);
+  margin-top: calc((var(--ui-text-md) * var(--ui-leading-prose) - var(--avatar)) / 2);
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-fill);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-weight-regular);
+}
+
+.avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.message[data-from="user"] .main {
+  align-items: flex-end;
+  gap: var(--ui-space-2);
+}
+
+.message[data-from="user"][data-enter] .main {
+  animation: message-in var(--ui-dur-fast) var(--ui-ease-enter);
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.bubble {
+  max-width: min(85%, 520px);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-fill);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.prose {
+  color: var(--ui-foreground);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-prose);
+  hanging-punctuation: first;
+  overflow-wrap: break-word;
+}
+
+.prose > * {
+  margin: 0;
+}
+
+.prose > * + * {
+  margin-top: var(--ui-space-3);
+}
+
+.prose > p + :is(ul, ol) {
+  margin-top: var(--ui-space-1);
+}
+
+.prose > :is(ul, ol) + p {
+  margin-top: var(--ui-space-4);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 22px;
+}
+
+.prose li + li {
+  margin-top: var(--ui-space-1);
+}
+
+.prose li {
+  padding-inline-start: 2px;
+}
+
+/* No tabular figures: a marker is "1. " with its space, which tabular
+   figures widen in some fonts, and the markers end on one edge anyway. */
+.prose li::marker {
+  color: var(--ui-subtle);
+}
+
+.prose strong {
+  font-weight: var(--ui-weight-title);
+  --ui-icon-stroke: var(--ui-icon-stroke-title);
+}
+
+.prose code {
+  padding: 2px 5px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--ui-fill);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-code);
+}
+
+.word {
+  animation: word-in var(--ui-dur-base) var(--ui-ease-enter) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pending {
+  composes: sweep from "../text/text.module.css";
+  --sweep-dim: 0.45;
+  color: var(--ui-muted);
+}
+
+/* Stopped and error */
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-subtle);
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-md);
+}
+
+.note svg {
+  width: var(--ui-icon-sm);
+  height: var(--ui-icon-sm);
+  fill: currentColor;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  margin-top: var(--ui-space-3);
+}
+
+.message[data-status="error"] .prose:has(p) + .error {
+  padding-top: var(--ui-space-3);
+  box-shadow: inset 0 var(--ui-hairline) 0 var(--ui-border);
+}
+
+.error p {
+  --ui-icon-stroke: var(--ui-icon-stroke-regular);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: 0;
+  color: var(--ui-danger-text);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
+  text-wrap: pretty;
+}
+
+.error svg {
+  width: var(--ui-icon-md);
+  height: var(--ui-icon-md);
+  margin-top: calc((var(--ui-leading-md) - 16px) / 2);
+  flex-shrink: 0;
+}
+
+/* Attachments on a sent message */
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachment {
+  position: relative;
+  border-radius: var(--ui-radius-md);
+}
+
+.attachment[data-kind="image"] img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: inherit;
+  background: var(--ui-fill);
+  object-fit: cover;
+}
+
+.attachment[data-kind="image"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--ui-hairline) var(--ui-border);
+  pointer-events: none;
+}
+
+.attachment[data-kind="file"] {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  max-width: 240px;
+  height: var(--ui-control-md);
+  padding-inline: var(--ui-space-3);
+  box-shadow: inset 0 0 0 var(--ui-hairline) var(--ui-border-strong);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  font-weight: var(--ui-weight-regular);
+  --ui-icon-stroke: var(--ui-icon-stroke-medium);
+}
+
+.fileName {
+  composes: wrap from "../text/text.module.css";
+}
+
+/* Actions */
+
+.actions {
+  --ui-icon-stroke: var(--ui-icon-stroke-medium);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--ui-control-sm);
+  /* 16px under the reply, the same everywhere actions follow a message:
+     clear of the last line's descenders, still read as part of it. */
+  margin-top: var(--ui-space-4);
+  /* Pull the first icon's ink in line with the text above: the icon sits
+     in the middle of a small square button. */
+  margin-inline-start: calc((var(--ui-control-sm) * var(--ui-icon-button) - var(--ui-icon-md)) / -2);
+  transition: opacity var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+/* Space stays reserved while streaming, so finishing doesn't push anything. */
+.actions[data-hidden] {
+  visibility: hidden;
+}
+
+/* Hover can't be the only way to an action: touch and the latest reply always show them. */
+@media (hover: hover) and (pointer: fine) {
+  .actions:not([data-pinned]) {
+    opacity: 0;
+  }
+  .message:hover .actions,
+  .actions:focus-within,
+  .message:last-child .actions {
+    opacity: 1;
+  }
+}
+
+/* Small ghost Buttons, muted until hovered, pressed or showing a result.
+   Doubled so it outranks the button's own rules in any stylesheet order. */
+.action.action {
+  --button-fg: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+}
+
+@media (hover: hover) {
+  .action.action:hover {
+    --button-fg: var(--ui-foreground);
+  }
+}
+
+.action.action:is([aria-pressed="true"], [data-copy="copied"]) {
+  --button-fg: var(--ui-foreground);
+}
+
+.action.action[data-copy="failed"] {
+  --button-fg: var(--ui-danger-text);
+}
+
+/* A pressed thumb fills in. */
+.action[aria-pressed="true"] svg {
+  --icon-fill: 1;
+}
+
+/* Copy carries its result as a word, so it isn't an icon-only button: at
+   rest it's as wide as one, and "Copied" widens it. */
+.copy.copy {
+  min-width: calc(var(--ui-control-sm) * var(--ui-icon-button));
+  padding-inline: var(--ui-space-2);
+}
+
+.actionLabel {
+  display: inline-flex;
+}
+
+/* Jump to latest: a small secondary Button floating over the thread. */
+
+.jump.jump {
+  --button-depth: var(--ui-shadow-raised);
+  position: absolute;
+  bottom: var(--ui-space-4);
+  left: 50%;
+  padding-inline: 10px 14px;
+  font-size: var(--ui-text-sm);
+  translate: -50% 4px;
+  opacity: 0;
+  visibility: hidden;
+  /* visibility takes it out of the tab order once gone. */
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    opacity var(--ui-dur-instant) var(--ui-ease-exit),
+    translate var(--ui-dur-instant) var(--ui-ease-exit),
+    visibility 0s linear var(--ui-dur-instant);
+}
+
+.jump.jump[data-visible] {
+  translate: -50% 0;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    opacity var(--ui-dur-fast) var(--ui-ease-enter),
+    translate var(--ui-dur-fast) var(--ui-ease-enter),
+    visibility 0s;
+}
+
+/* arrow-right rotated, so its hover nudge points down. */
+.jump .jumpArrow {
+  width: var(--ui-icon-sm);
+  height: var(--ui-icon-sm);
+  rotate: 90deg;
+}
+
+.srOnly {
+  composes: srOnly from "../text/text.module.css";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .message[data-from="user"][data-enter] .main {
+    animation: none;
+  }
+  .jump.jump {
+    translate: -50% 0;
+  }
+}

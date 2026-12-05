@@ -1,0 +1,13 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "summary": "Linear progress whose fill glides to each new amount without overshooting. The indeterminate state slides a short pill along the track, and a segmented variant shows named steps.",
+  "version": "0.4.7",
+  "dependencies": [
+    "text",
+    "text-morph"
+  ],
+  "packages": [
+    "@base-ui/react@^1.9.0"
+  ]
+}

@@ -1,0 +1,115 @@
+/* Blocks 24 apart, code and tables 48, sections 96 and subsections 64
+   (margins collapse). */
+.prose {
+  max-width: 720px;
+  padding-top: var(--ui-space-8);
+  /* Guides are read end to end: a touch more air than running text in UI,
+     in whole pixels so the boxes below stay on the grid. */
+  line-height: var(--ui-leading-prose);
+  hanging-punctuation: first;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* Guide headings: Overused Grotesk with tight tracking and clear section air. */
+.prose :is(h2, h3, h4) {
+  margin: var(--ui-space-8) 0 var(--ui-space-4);
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-display);
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: var(--ui-weight-title);
+  letter-spacing: -0.01em;
+}
+
+.prose h2 {
+  margin-top: calc(var(--ui-space-8) + var(--ui-space-6));
+  font-size: 18px;
+}
+
+/* On a phone a section is a screen or less, so it needs less air to read
+   as new: 64 above a section, 40 above a subsection. On a wide screen,
+   96 and 64. */
+@media (max-width: 640px) {
+  .prose :is(h3, h4) {
+    margin-top: calc(var(--ui-space-6) + var(--ui-space-2));
+  }
+  .prose h2 {
+    margin-top: var(--ui-space-8);
+  }
+}
+
+/* Each heading links to itself: it reads as a heading until hovered. */
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: var(--ui-space-6);
+}
+
+.prose :is(h2, h3, h4) a {
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .prose :is(h2, h3, h4) a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-border-strong);
+  }
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  max-width: var(--ui-measure);
+  margin: 0 0 var(--ui-space-5);
+  color: var(--ui-foreground);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: var(--ui-space-5);
+}
+
+/* A quote is an example of the words on a screen, so it reads like one:
+   set in from the divider hairline, in the text's own size. */
+.prose blockquote {
+  max-width: var(--ui-measure);
+  margin: 0 0 var(--ui-space-5);
+  padding-inline-start: var(--ui-space-4);
+  box-shadow: inset var(--ui-hairline) 0 0 var(--ui-border);
+}
+
+.prose blockquote p {
+  margin-bottom: var(--ui-space-2);
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose li + li {
+  margin-top: var(--ui-space-3);
+}
+
+.prose li::marker {
+  color: var(--ui-subtle);
+}
+
+.prose :not(pre) > code {
+  /* A path or an import with nowhere to break still fits a phone. */
+  overflow-wrap: anywhere;
+  /* Optical: sized to the mono text, not the grid. */
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--ui-fill);
+  font-size: var(--ui-text-code);
+}
+
+.prose a {
+  color: inherit;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "scroll-area",
+  "title": "Scroll area",
+  "summary": "Scroll container whose edges fade with a mask only where more content remains. It works on any background and scrolls by keyboard.",
+  "blurb": "A scroll container whose edges fade where more remains.",
+  "version": "0.1.5",
+  "dependencies": []
+}

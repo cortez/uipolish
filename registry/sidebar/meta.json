@@ -1,0 +1,22 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "summary": "Collapsible app sidebar with workspace switcher, items with counts and shortcuts, folding sections, a recent items list with rename, pin and delete, and an account menu. Collapses to an icon rail with one gliding tooltip, and becomes a drawer on phones.",
+  "blurb": "Collapsible app sidebar with sections, recent items and an account menu.",
+  "version": "0.3.0",
+  "dependencies": [
+    "button",
+    "drawer",
+    "dropdown-menu",
+    "icons",
+    "kbd",
+    "scroll-area",
+    "skeleton",
+    "tabs",
+    "text",
+    "tooltip"
+  ],
+  "packages": [
+    "@base-ui/react@^1.9.0"
+  ]
+}

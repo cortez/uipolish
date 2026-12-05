@@ -1,0 +1,159 @@
+.command {
+  /* One inset P on every side. Inner corners are concentric:
+     inner radius = outer radius − P. Controls are 32px, inset by P. */
+  --pad: var(--ui-space-2);
+  --command-radius: var(--ui-radius-lg);
+  --command-inner-radius: calc(var(--command-radius) - var(--pad));
+  --command-gap: var(--pad);
+  --command-control: var(--ui-control-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--command-gap);
+  width: 100%;
+  padding: var(--pad);
+  border-radius: var(--command-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-resting);
+  text-align: start;
+}
+
+/* Copy matches the switcher: same height, same concentric radius. */
+.command.command .copy {
+  height: var(--command-control);
+  min-width: var(--command-control);
+  padding-inline: var(--ui-space-3);
+  border-radius: var(--command-inner-radius);
+  color: var(--ui-muted);
+}
+
+@media (hover: hover) {
+  .command .copy:hover {
+    color: var(--ui-foreground);
+  }
+}
+
+/* The command sits in the same 32px row, baseline-centered, with the
+   same gap to the switcher and to Copy. It scrolls sideways and fades
+   at whichever edge has more past it, without pulling past the inset. */
+.code {
+  flex: 1;
+  min-width: 0;
+  height: var(--command-control);
+  color: var(--ui-foreground);
+  font-size: var(--ui-text-sm);
+  line-height: var(--command-control);
+  white-space: nowrap;
+}
+
+.code > * {
+  --scroll-area-fade: var(--command-gap);
+  scrollbar-width: none;
+}
+
+.leading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.code > *::-webkit-scrollbar {
+  display: none;
+}
+
+.code:has(:focus-visible) {
+  outline-offset: -3px;
+}
+
+/* On a phone the command wraps under the controls. The box keeps the
+   same P inset and the same concentric corners. Copy becomes a 32px
+   square, and the check still says it worked. */
+@media (max-width: 479px) {
+  .command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--command-gap);
+  }
+
+  /* With a picker: picker and Copy share the top row, the command runs
+     the full width under them. */
+  .command:has(.leading) {
+    grid-template-areas:
+      "leading copy"
+      "code code";
+  }
+
+  .command:has(.leading) .leading {
+    grid-area: leading;
+  }
+
+  .command.command .copy {
+    width: var(--command-control);
+    padding-inline: 0;
+  }
+
+  .command:has(.leading) .copy {
+    grid-area: copy;
+  }
+
+  .command .copyLabel {
+    display: none;
+  }
+
+  .code {
+    height: auto;
+    line-height: var(--ui-leading-sm);
+    white-space: normal;
+  }
+
+  .command:has(.leading) .code {
+    grid-area: code;
+  }
+
+  /* Wrapped, the command needs no fade and no scroll room. It breaks at
+     spaces and after slashes, and mid-word only when a piece is still
+     too long. The box padding is the inset; no extra padding here. */
+  .command.command .code > [data-orientation],
+  .command.command .leading + .code > [data-orientation] {
+    margin: 0;
+    padding: 0;
+    overflow-wrap: break-word;
+    mask-image: none;
+  }
+
+  .command.command .code > [data-orientation] > * {
+    width: auto;
+  }
+}
+
+.srOnly {
+  composes: srOnly from "../../registry/text/text.module.css";
+}
+
+/* CopyPrompt: the label's widest version holds the width. */
+.hold {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.hold > * {
+  grid-area: 1 / 1;
+}
+
+.swap {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--ui-dur-instant) var(--ui-ease-exit);
+}
+
+.swap[data-shown] {
+  opacity: 1;
+  transition: opacity var(--ui-dur-fast) var(--ui-ease-enter) var(--ui-dur-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap,
+  .swap[data-shown] {
+    transition: none;
+  }
+}

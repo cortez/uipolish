@@ -1,0 +1,9 @@
+{
+  "name": "kbd",
+  "title": "Kbd",
+  "summary": "A key or a shortcut as the reader\u2019s keyboard labels it: \u2318K on Apple, Ctrl K elsewhere. Decided before the first paint, so the server and the browser agree and nothing moves.",
+  "version": "0.3.5",
+  "dependencies": [
+    "text"
+  ]
+}

@@ -1,0 +1,141 @@
+/* The collapsed sidebar's shared gliding tooltip. */
+.positioner {
+  z-index: 60;
+  width: var(--positioner-width);
+  height: var(--positioner-height);
+  max-width: var(--available-width);
+}
+
+.tooltip {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--popup-width, auto);
+  height: var(--popup-height, auto);
+  max-width: min(280px, calc(100vw - 16px));
+  overflow: clip;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-ink);
+  box-shadow: var(--ui-shadow-raised);
+  color: var(--ui-on-ink);
+  font: var(--ui-weight-medium) var(--ui-text-sm) / var(--ui-leading-sm) var(--ui-font-sans);
+  transform-origin: var(--transform-origin);
+  opacity: 1;
+  scale: 1;
+  filter: none;
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-enter),
+    scale var(--ui-dur-fast) var(--ui-ease-enter),
+    filter var(--ui-dur-fast) var(--ui-ease-enter);
+  --ui-icon-stroke: var(--ui-icon-stroke-medium);
+}
+
+.tooltip[data-starting-style],
+.tooltip[data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+  filter: blur(2px);
+}
+
+.tooltip[data-ending-style] {
+  transition:
+    opacity var(--ui-dur-instant) var(--ui-ease-exit),
+    scale var(--ui-dur-instant) var(--ui-ease-exit),
+    filter var(--ui-dur-instant) var(--ui-ease-exit);
+}
+
+.tooltip[data-instant]:is([data-starting-style], [data-ending-style]) {
+  transition-duration: 0s;
+}
+
+.viewport {
+  position: relative;
+  padding: var(--ui-space-1) var(--ui-space-2);
+}
+
+.viewport > [data-previous] {
+  top: var(--ui-space-1);
+  left: var(--ui-space-2);
+}
+
+.viewport > [data-current] {
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-enter) calc(var(--ui-dur-instant) / 2),
+    translate var(--ui-dur-glide) var(--ui-ease-glide);
+}
+
+.viewport > [data-previous] {
+  transition:
+    opacity var(--ui-dur-instant) var(--ui-ease-color),
+    translate var(--ui-dur-glide) var(--ui-ease-glide);
+}
+
+.viewport > [data-current][data-starting-style],
+.viewport > [data-previous][data-ending-style] {
+  opacity: 0;
+}
+
+.viewport[data-activation-direction~="down"] > [data-current][data-starting-style],
+.viewport[data-activation-direction~="up"] > [data-previous][data-ending-style] {
+  translate: 0 4px;
+}
+
+.viewport[data-activation-direction~="up"] > [data-current][data-starting-style],
+.viewport[data-activation-direction~="down"] > [data-previous][data-ending-style] {
+  translate: 0 -4px;
+}
+
+.viewport[data-activation-direction~="right"] > [data-current][data-starting-style],
+.viewport[data-activation-direction~="left"] > [data-previous][data-ending-style] {
+  translate: 4px 0;
+}
+
+.viewport[data-activation-direction~="left"] > [data-current][data-starting-style],
+.viewport[data-activation-direction~="right"] > [data-previous][data-ending-style] {
+  translate: -4px 0;
+}
+
+.tip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  width: max-content;
+  max-width: calc(min(280px, 100vw - 16px) - 2 * var(--ui-space-2));
+}
+
+.tipLabel {
+  composes: wrap from "../text/text.module.css";
+  min-width: 0;
+}
+
+@media (hover: none) {
+  .tip .tipKbd {
+    display: none;
+  }
+}
+
+.tipKbd {
+  flex-shrink: 0;
+  color: var(--ui-on-ink-muted);
+  line-height: var(--ui-leading-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-enter);
+  }
+  .tooltip[data-starting-style],
+  .tooltip[data-ending-style] {
+    scale: none;
+    filter: none;
+  }
+  .viewport > [data-current],
+  .viewport > [data-previous] {
+    translate: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .tooltip {
+    border: 1px solid CanvasText;
+  }
+}

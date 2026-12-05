@@ -1,0 +1,150 @@
+.field {
+  composes: field from "../field/field.module.css";
+}
+
+.label {
+  composes: label from "../field/field.module.css";
+}
+
+.srOnly {
+  composes: srOnly from "../text/text.module.css";
+}
+
+.control {
+  composes: shell from "../field/field.module.css";
+  display: flex;
+  align-items: center;
+  padding-inline: var(--shell-inset);
+  cursor: text;
+}
+
+.icon {
+  --ui-icon-stroke: var(--ui-icon-stroke-regular);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--ui-control-sm);
+  height: var(--ui-control-sm);
+  color: var(--ui-muted);
+}
+
+/* Loading: the glass breathes once the wait has lasted 300ms. The breath
+   (an animation) and how much of it shows (a transition) are two numbers,
+   so when the results land the icon eases back from wherever the breath
+   was instead of cutting to full. The animation is paused, not removed,
+   while nothing loads: a removed one would drop its value in one frame. */
+@property --search-breath {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --search-loading {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.icon svg {
+  opacity: calc(1 - 0.7 * var(--search-breath) * var(--search-loading));
+  transition: --search-loading var(--ui-dur-fast) var(--ui-ease-color);
+  animation: search-breathe var(--ui-dur-pulse) var(--ui-ease-pulse) var(--ui-delay-busy) infinite alternate paused;
+}
+
+.control[data-loading] .icon svg {
+  --search-loading: 1;
+  transition-delay: var(--ui-delay-busy);
+  animation-play-state: running;
+}
+
+@keyframes search-breathe {
+  to {
+    --search-breath: 1;
+  }
+}
+
+.input {
+  composes: bare from "../field/field.module.css";
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration,
+.input::-webkit-search-results-button,
+.input::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.end {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center end;
+  min-width: var(--ui-control-sm);
+  height: var(--ui-control-sm);
+}
+
+.end > * {
+  grid-area: 1 / 1;
+}
+
+.clear {
+  composes: inset from "../field/field.module.css";
+}
+
+/* Doubled so it outranks the inset rule in any stylesheet order. */
+.clear.clear {
+  /* visibility takes it out of the tab order once faded. */
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    opacity var(--ui-dur-instant) var(--ui-ease-exit),
+    visibility 0s linear var(--ui-dur-instant);
+}
+
+.control[data-filled]:not([data-disabled]) .clear {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    opacity var(--ui-dur-fast) var(--ui-ease-enter),
+    visibility 0s;
+}
+
+@media (pointer: coarse) {
+  .clear.clear::after {
+    inset: calc(var(--shell-inset) * -1);
+  }
+}
+
+/* The shortcut's Kbd, faded out while the field is focused or filled.
+   Doubled so it outranks the Kbd's own root rule in any stylesheet order. */
+.key.key {
+  margin-inline-end: calc((var(--ui-control-sm) - var(--ui-leading-sm)) / 2);
+  color: var(--ui-muted);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity var(--ui-dur-instant) var(--ui-ease-color);
+  --ui-icon-stroke: var(--ui-icon-stroke-medium);
+}
+
+.control:not(:focus-within, [data-filled]) .key.key {
+  opacity: 1;
+  transition-duration: var(--ui-dur-fast);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .key.key {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon svg {
+    animation-duration: calc(var(--ui-dur-pulse) * 3);
+  }
+}

@@ -1,0 +1,69 @@
+/* The component list in the docs' aside: the column's full height,
+   scrolling on its own, plain text with the current page in the text
+   color. Its edges fade rather than cut a name in half, and its padding
+   lets the first and last names scroll clear of the fade. */
+.nav {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-7);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border-strong) transparent;
+  /* A mask reads only alpha, so any opaque token works. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--ui-foreground) var(--ui-space-4),
+    var(--ui-foreground) calc(100% - var(--ui-space-5)),
+    transparent
+  );
+}
+
+.label {
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-foreground);
+  font-size: var(--ui-text-md);
+  font-weight: var(--ui-weight-title);
+  line-height: var(--ui-leading-md);
+}
+
+.section {
+  margin-top: var(--ui-space-5);
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 28px rows: dense enough to scan 75 names, each still a clear target. */
+.link {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--ui-space-6) - var(--ui-space-1));
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
+  text-decoration: none;
+  transition: color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--ui-foreground);
+  }
+}
+
+.link[aria-current="page"] {
+  color: var(--ui-foreground);
+  font-weight: var(--ui-weight-medium);
+}
+
+.link:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 2px;
+}

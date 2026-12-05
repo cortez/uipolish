@@ -1,0 +1,157 @@
+/* The top bar spans the whole window; the content keeps one centered
+   column, the same width on every page. The docs add their nav list
+   against the window's left edge. Centered on whole pixels, so no hairline
+   lands between pixels. */
+.page {
+  --head-h: calc(var(--ui-control-sm) + var(--ui-space-4) * 2);
+  --gutter: var(--ui-space-5);
+  padding-bottom: var(--ui-space-8);
+}
+
+@media (max-width: 640px) {
+  .page {
+    --gutter: var(--ui-space-4);
+    padding-bottom: var(--ui-space-7);
+  }
+}
+
+/* The bar stays at the top as the page scrolls, on the page's own
+   background, so the nav list under it can be exactly as tall as
+   the rest of the window. */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: var(--head-h);
+  padding-inline: var(--gutter);
+  background: var(--ui-canvas);
+}
+
+.head > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.main {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: calc(1120px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: var(--ui-gap-section) var(--gutter) 0;
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* The aside shows on a wide screen only. */
+.aside {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  /* Beside the list, the page is one 720px column, centered on the
+     window, not on what the list leaves; where the window is too narrow
+     for that, it keeps clear of the list instead. */
+  .frame[data-aside] .main {
+    --aside-w: 240px;
+    --ui-measure: 100%;
+    width: auto;
+    max-width: calc(720px + var(--gutter) * 2);
+    margin-left: max(var(--aside-w), (100% - (720px + var(--gutter) * 2)) / 2);
+    margin-right: auto;
+  }
+
+  /* The list: a 240px column flush with the window's left edge, held under
+     the bar at the rest of the window's height, scrolling on its own. */
+  .aside {
+    position: fixed;
+    top: var(--head-h);
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: 240px;
+  }
+}
+
+/* Quiet footer: one hairline at top, one line across every viewport. */
+.footer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  margin-top: calc(var(--ui-space-8) + var(--ui-space-6));
+  padding-top: var(--ui-space-6);
+  box-shadow: inset 0 var(--ui-hairline) 0 var(--ui-border);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-sm);
+  white-space: nowrap;
+}
+
+.byline {
+  margin: 0;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+
+@media (max-width: 480px) {
+  .footer,
+  .footerLinks {
+    gap: var(--ui-space-3);
+  }
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (hover: hover) {
+  .footer a:hover {
+    color: var(--ui-foreground);
+  }
+}
+
+.footer a:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 2px;
+}
+
+/* Keyboard only: the first Tab shows it over the mark; it jumps past the
+   bar to the page. Off screen until then, so it never takes space. */
+.skip {
+  position: fixed;
+  top: var(--ui-space-3);
+  left: var(--ui-space-3);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  height: var(--ui-control-md);
+  padding-inline: var(--ui-space-5);
+  border-radius: var(--ui-radius-button);
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+  font-size: var(--ui-text-md);
+  text-decoration: none;
+}
+
+.skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}

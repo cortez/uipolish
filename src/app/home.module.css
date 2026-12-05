@@ -1,0 +1,92 @@
+/* The home page: a quiet hero (headline + connect tabs) and the catalog. */
+
+.hero {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-6);
+  max-width: 720px;
+  padding-block: var(--ui-space-6) calc(var(--ui-space-8) + var(--ui-space-6));
+  scroll-margin-top: var(--ui-space-6);
+}
+
+.title {
+  max-width: 18ch;
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+  font-weight: var(--ui-weight-title);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.mcp {
+  min-width: 0;
+  width: 100%;
+  max-width: 44rem;
+}
+
+.hero + .section {
+  padding-top: 0;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    gap: var(--ui-space-5);
+    padding-block: var(--ui-space-5) var(--ui-space-8);
+  }
+}
+
+/* ---------- Components ---------- */
+
+.catalogHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+}
+
+.rulesLink {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--ui-border-strong);
+  text-underline-offset: 3px;
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    text-decoration-color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (hover: hover) {
+  .rulesLink:hover {
+    color: var(--ui-foreground);
+    text-decoration-color: currentColor;
+  }
+}
+
+.rulesLink:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 2px;
+}
+
+.groups {
+  display: grid;
+  gap: var(--ui-space-8);
+  margin-top: var(--ui-space-2);
+}
+
+.group {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-display);
+  font-size: 16px;
+  font-weight: var(--ui-weight-title);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}

@@ -1,0 +1,118 @@
+/* A quiet model-switcher-style trigger inside the hero command box. */
+
+.trigger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: var(--command-control, var(--ui-control-sm));
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: var(--command-inner-radius, var(--ui-radius-sm));
+  background: transparent;
+  color: var(--ui-foreground);
+  font: var(--ui-weight-medium) var(--ui-text-sm) / 1 var(--ui-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    background-color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (hover: hover) {
+  .trigger:hover:not(:disabled) {
+    background: var(--ui-fill);
+  }
+}
+
+.trigger[aria-expanded="true"] {
+  background: var(--ui-fill);
+}
+
+.trigger:focus-visible {
+  outline: var(--ui-ring-focus);
+  outline-offset: var(--ui-ring-offset);
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: var(--ui-icon-chevron);
+  height: var(--ui-icon-chevron);
+  color: var(--ui-subtle);
+}
+
+.positioner {
+  z-index: 50;
+  outline: none;
+}
+
+.menu {
+  --popup-pad: var(--ui-inset-menu);
+  --popup-radius: var(--ui-radius-lg);
+  --popup-item-radius: calc(var(--popup-radius) - var(--popup-pad));
+  box-sizing: border-box;
+  min-width: max(100%, 10rem);
+  padding: var(--popup-pad);
+  border-radius: var(--popup-radius);
+  background: var(--ui-surface-glass);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur));
+  backdrop-filter: blur(var(--ui-glass-blur));
+  box-shadow: var(--ui-shadow-floating);
+  color: var(--ui-foreground);
+  font: var(--ui-weight-regular) var(--ui-text-sm) / var(--ui-leading-md) var(--ui-font-sans);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-enter),
+    scale var(--ui-dur-fast) var(--ui-ease-enter);
+}
+
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+
+.menu[data-ending-style] {
+  transition-duration: var(--ui-dur-instant);
+  transition-timing-function: var(--ui-ease-exit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[data-starting-style],
+  .menu[data-ending-style] {
+    transition: none;
+    scale: 1;
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-height: var(--ui-control-sm);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--popup-item-radius);
+  background: transparent;
+  color: var(--ui-foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+}
+
+.option[data-highlighted] {
+  background: var(--ui-fill);
+}
+
+.option[data-selected] {
+  font-weight: var(--ui-weight-medium);
+}
+
+.name {
+  min-width: 0;
+}

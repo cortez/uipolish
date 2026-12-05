@@ -1,0 +1,191 @@
+.field {
+  display: grid;
+  gap: var(--ui-space-2);
+  font-family: var(--ui-font-sans);
+}
+
+.label {
+  justify-self: start;
+  color: var(--ui-foreground);
+  font-size: var(--ui-text-md);
+  font-weight: var(--ui-weight-medium);
+  line-height: var(--ui-leading-md);
+  --ui-icon-stroke: var(--ui-icon-stroke-medium);
+}
+
+.srOnly {
+  composes: srOnly from "../text/text.module.css";
+}
+
+.control {
+  --field-height: var(--ui-control-md);
+  --reveal-size: var(--ui-control-sm);
+  --reveal-inset: calc((var(--field-height) - var(--reveal-size)) / 2);
+  /* Where the text stops: the field's end padding. */
+  --text-end: calc(var(--reveal-inset) + 10px);
+  position: relative;
+  display: grid;
+}
+
+.control:has(.input[data-reveal]) {
+  --text-end: calc(var(--reveal-size) + var(--reveal-inset) * 2);
+}
+
+/* A value wider than the field fades over its last 24px while it isn't
+   focused, like cut text elsewhere (text.module.css .truncate). It's a
+   veil in the field's own fill laid over the end of the text, inside the
+   edge, so the edge and fill stay whole; focus lifts it to show the caret. */
+.control::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--ui-hairline);
+  inset-inline-end: var(--text-end);
+  width: var(--ui-space-5);
+  background: linear-gradient(to right, transparent, var(--ui-surface));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+:is([dir="rtl"]) .control::after {
+  background: linear-gradient(to left, transparent, var(--ui-surface));
+}
+
+.control[data-overflow]:not(:focus-within)::after {
+  opacity: 1;
+}
+
+.field[data-size="lg"] .control {
+  --field-height: var(--ui-control-lg);
+}
+
+/* How far the edge is mixed toward danger: registered, so it can ease on
+   its own while the focus fill lands at once. */
+@property --field-danger {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.input {
+  width: 100%;
+  height: var(--ui-control-md);
+  /* 14px in, the same as a select's label, so stacked fields line up. */
+  padding-inline: calc(var(--reveal-inset) + 10px);
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 var(--ui-hairline) color-mix(in oklch, var(--ui-border-strong), var(--ui-danger) var(--field-danger));
+  color: var(--ui-foreground);
+  font: var(--ui-weight-regular) var(--ui-text-md) / var(--ui-leading-md) var(--ui-font-sans);
+  outline: none;
+  transition:
+    background-color var(--ui-dur-instant) var(--ui-ease-color),
+    --field-danger var(--ui-dur-fast) var(--ui-ease-color);
+  --ui-icon-stroke: var(--ui-icon-stroke-regular);
+}
+
+.field[data-size="lg"] .input {
+  height: var(--ui-control-lg);
+}
+
+.input[data-reveal] {
+  padding-inline-end: calc(var(--reveal-size) + var(--reveal-inset) * 2);
+}
+
+/* Edge draws its own reveal button; one is enough. */
+.input::-ms-reveal {
+  display: none;
+}
+
+.reveal {
+  --ui-icon-stroke: var(--ui-icon-stroke-regular);
+  position: absolute;
+  inset-block: var(--reveal-inset);
+  inset-inline-end: var(--reveal-inset);
+  display: grid;
+  place-items: center;
+  width: var(--reveal-size);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--ui-radius-md) - var(--reveal-inset));
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ui-dur-instant) var(--ui-ease-color),
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    scale var(--ui-dur-snap) var(--ui-ease-snap);
+}
+
+@media (hover: hover) {
+  .reveal:hover:not(:disabled) {
+    background: var(--ui-fill);
+    color: var(--ui-foreground);
+  }
+}
+
+.reveal:active:not(:disabled) {
+  background: var(--ui-fill-strong);
+  scale: var(--ui-scale-press);
+  transition-duration: var(--ui-dur-press);
+}
+
+.reveal:focus-visible {
+  outline: var(--ui-ring-focus);
+  outline-offset: var(--ui-ring-offset);
+}
+
+.reveal[aria-pressed="true"] {
+  color: var(--ui-foreground);
+}
+
+.reveal:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .reveal::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--reveal-inset) * -1);
+  }
+}
+
+.input::placeholder {
+  color: var(--ui-subtle);
+}
+
+/* Focus fills the field, at once; the edge stays as it rests. */
+.input:focus {
+  background: var(--ui-field-focus-fill);
+  transition:
+    background-color 0s,
+    --field-danger var(--ui-dur-fast) var(--ui-ease-color);
+}
+
+.input[aria-invalid] {
+  --field-danger: 100%;
+}
+
+.input:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transition: none;
+}
+
+/* iOS zooms the page into any field under 16px. */
+@media (pointer: coarse) {
+  .input {
+    font-size: var(--ui-text-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal:active:not(:disabled) {
+    scale: none;
+  }
+}

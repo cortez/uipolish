@@ -1,0 +1,60 @@
+import "client-only";
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+
+// Every component's live demo, each in its own chunk: a docs page loads its
+// own preview's code and no other's (Next preloads the one it renders).
+// Client-only: rendered by name through <LivePreview>, never imported by a
+// server component, or the route would bundle every preview again. Add one
+// with a line like the others:
+//   "name": dynamic(() => import("@/previews/name").then((m) => m.NamePreview)),
+export const PREVIEWS: Record<string, ComponentType> = {
+  "accordion": dynamic(() => import("@/previews/accordion").then((m) => m.AccordionPreview)),
+  "alert": dynamic(() => import("@/previews/alert").then((m) => m.AlertPreview)),
+  "animated-size": dynamic(() => import("@/previews/animated-size").then((m) => m.AnimatedSizePreview)),
+  "avatar": dynamic(() => import("@/previews/avatar").then((m) => m.AvatarPreview)),
+  "badge": dynamic(() => import("@/previews/badge").then((m) => m.BadgePreview)),
+  "breadcrumbs": dynamic(() => import("@/previews/breadcrumbs").then((m) => m.BreadcrumbsPreview)),
+  "button": dynamic(() => import("@/previews/button").then((m) => m.ButtonPreview)),
+  "checkbox": dynamic(() => import("@/previews/checkbox").then((m) => m.CheckboxPreview)),
+  "code-block": dynamic(() => import("@/previews/code-block").then((m) => m.CodeBlockPreview)),
+  "combobox": dynamic(() => import("@/previews/combobox").then((m) => m.ComboboxPreview)),
+  "command-palette": dynamic(() => import("@/previews/command-palette").then((m) => m.CommandPalettePreview)),
+  "data-table": dynamic(() => import("@/previews/data-table").then((m) => m.DataTablePreview)),
+  "date-picker": dynamic(() => import("@/previews/date-picker").then((m) => m.DatePickerPreview)),
+  "dialog": dynamic(() => import("@/previews/dialog").then((m) => m.DialogPreview)),
+  "drawer": dynamic(() => import("@/previews/drawer").then((m) => m.DrawerPreview)),
+  "dropdown-menu": dynamic(() => import("@/previews/dropdown-menu").then((m) => m.DropdownMenuPreview)),
+  "empty-state": dynamic(() => import("@/previews/empty-state").then((m) => m.EmptyStatePreview)),
+  "field": dynamic(() => import("@/previews/field").then((m) => m.FieldPreview)),
+  "file-upload": dynamic(() => import("@/previews/file-upload").then((m) => m.FileUploadPreview)),
+  "icons": dynamic(() => import("@/previews/icons").then((m) => m.IconsPreview)),
+  "kbd": dynamic(() => import("@/previews/kbd").then((m) => m.KbdPreview)),
+  "list": dynamic(() => import("@/previews/list").then((m) => m.ListPreview)),
+  "markdown": dynamic(() => import("@/previews/markdown").then((m) => m.MarkdownPreview)),
+  "message-thread": dynamic(() => import("@/previews/message-thread").then((m) => m.MessageThreadPreview)),
+  "model-picker": dynamic(() => import("@/previews/model-picker").then((m) => m.ModelPickerPreview)),
+  "pagination": dynamic(() => import("@/previews/pagination").then((m) => m.PaginationPreview)),
+  "popover": dynamic(() => import("@/previews/popover").then((m) => m.PopoverPreview)),
+  "progress": dynamic(() => import("@/previews/progress").then((m) => m.ProgressPreview)),
+  "prompt-input": dynamic(() => import("@/previews/prompt-input").then((m) => m.PromptInputPreview)),
+  "radio-group": dynamic(() => import("@/previews/radio-group").then((m) => m.RadioGroupPreview)),
+  "reasoning": dynamic(() => import("@/previews/reasoning").then((m) => m.ReasoningPreview)),
+  "response-actions": dynamic(() => import("@/previews/response-actions").then((m) => m.ResponseActionsPreview)),
+  "scroll-area": dynamic(() => import("@/previews/scroll-area").then((m) => m.ScrollAreaPreview)),
+  "search-field": dynamic(() => import("@/previews/search-field").then((m) => m.SearchFieldPreview)),
+  "segmented-control": dynamic(() => import("@/previews/segmented-control").then((m) => m.SegmentedControlPreview)),
+  "select": dynamic(() => import("@/previews/select").then((m) => m.SelectPreview)),
+  "sidebar": dynamic(() => import("@/previews/sidebar").then((m) => m.SidebarPreview)),
+  "skeleton": dynamic(() => import("@/previews/skeleton").then((m) => m.SkeletonPreview)),
+  "slider": dynamic(() => import("@/previews/slider").then((m) => m.SliderPreview)),
+  "switch": dynamic(() => import("@/previews/switch").then((m) => m.SwitchPreview)),
+  "tabs": dynamic(() => import("@/previews/tabs").then((m) => m.TabsPreview)),
+  "text-field": dynamic(() => import("@/previews/text-field").then((m) => m.TextFieldPreview)),
+  "text-morph": dynamic(() => import("@/previews/text-morph").then((m) => m.TextMorphPreview)),
+  "textarea": dynamic(() => import("@/previews/textarea").then((m) => m.TextareaPreview)),
+  "theme-toggle": dynamic(() => import("@/previews/theme-toggle").then((m) => m.ThemeTogglePreview)),
+  "toast": dynamic(() => import("@/previews/toast").then((m) => m.ToastPreview)),
+  "tool-steps": dynamic(() => import("@/previews/tool-steps").then((m) => m.ToolStepsPreview)),
+  "tooltip": dynamic(() => import("@/previews/tooltip").then((m) => m.TooltipPreview)),
+};
