@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.vercel
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+
+# Generated at build time from foundation/.
+/src/lib/content-bundle.json

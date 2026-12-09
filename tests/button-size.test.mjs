@@ -1,0 +1,86 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+// Buttons are the standard control height, 40px (foundation/rules/spacing.md).
+// Reads every .tsx in src/ and fails on a <Button> or <ButtonLink> with
+// size="sm" that isn't listed below. The small size is only for a button
+// inside another control or a compact control strip, where 40px would break
+// the control.
+
+const ROOTS = ["src"];
+
+// Each exception names the file, a piece of text from the button's opening
+// tag that picks it out, and why it's small.
+const ALLOW = [
+  { file: "src/app/docs/polish/page.tsx", match: 'aria-label="UI Polish on GitHub"', reason: "GitHub, an icon beside the 32px theme toggle on the polish guide." },
+  { file: "src/components/home-spread.tsx", match: 'aria-label="UI Polish on GitHub"', reason: "GitHub, an icon beside the 32px theme toggle on home." },
+];
+
+function tsxFiles(dir) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    const p = path.join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...tsxFiles(p));
+    else if (p.endsWith(".tsx")) out.push(p);
+  }
+  return out;
+}
+
+// Opening tags of <Button> and <ButtonLink>, read to their closing `>` past
+// any braces and the strings inside them.
+function buttonTags(src) {
+  const out = [];
+  const re = /<(Button|ButtonLink)(?=[\s>/])/g;
+  let m;
+  while ((m = re.exec(src))) {
+    let i = m.index + 1;
+    let depth = 0;
+    let quote = null;
+    for (; i < src.length; i++) {
+      const ch = src[i];
+      if (quote) {
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (depth > 0 && (ch === '"' || ch === "'" || ch === "`")) quote = ch;
+      else if (ch === "{") depth++;
+      else if (ch === "}") depth--;
+      else if (ch === ">" && depth === 0) break;
+    }
+    out.push({ tag: src.slice(m.index, i + 1), line: src.slice(0, m.index).split("\n").length });
+  }
+  return out;
+}
+
+// size="sm", size={"sm"}, or an expression that can come out "sm".
+const SMALL = /\bsize=(?:["']sm["']|\{[^}]*["']sm["'][^}]*\})/;
+
+const found = [];
+for (const root of ROOTS) {
+  for (const file of tsxFiles(root)) {
+    const rel = file.split(path.sep).join("/");
+    for (const t of buttonTags(readFileSync(file, "utf8"))) {
+      if (SMALL.test(t.tag)) found.push({ file: rel, ...t });
+    }
+  }
+}
+
+test("buttons are the standard height; small ones are listed with a reason", () => {
+  const stray = found
+    .filter((b) => !ALLOW.some((a) => a.file === b.file && b.tag.includes(a.match)))
+    .map((b) => `${b.file}:${b.line}  ${b.tag.replace(/\s+/g, " ").slice(0, 100)}`);
+  assert.deepEqual(
+    stray,
+    [],
+    'Drop size="sm" (a button is 40px), or, for a button inside another control or a compact strip, add it to ALLOW in tests/button-size.test.mjs with the reason.',
+  );
+});
+
+test("every allowed small button still exists", () => {
+  const stale = ALLOW.filter((a) => !found.some((b) => b.file === a.file && b.tag.includes(a.match))).map(
+    (a) => `${a.file}: ${a.match}`,
+  );
+  assert.deepEqual(stale, [], "Remove these from ALLOW in tests/button-size.test.mjs: no small button matches them.");
+});

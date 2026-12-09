@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.uipolish/mcp",
+  "title": "UI Polish",
+  "description": "Polish any frontend from your coding agent.",
+  "version": "1.1.0",
+  "websiteUrl": "https://uipolish.com",
+  "repository": {
+    "url": "https://github.com/cortez/uipolish",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://uipolish.com/mcp"
+    }
+  ]
+}

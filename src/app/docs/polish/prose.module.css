@@ -1,0 +1,210 @@
+/* Docs page: same hyper-minimal Public Sans aesthetic and single-column calm as /. */
+
+.shell {
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: clamp(var(--ui-space-6), 7vh, var(--ui-space-8)) clamp(var(--ui-space-5), 5vw, var(--ui-space-8));
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-prose);
+}
+
+.col {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-7);
+  width: 100%;
+  max-width: 560px;
+}
+
+.col:focus {
+  outline: none;
+}
+
+/* ---------- Top bar ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-foreground);
+  text-decoration: none;
+}
+
+.homeLink:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 4px;
+}
+
+/* ---------- Intro ---------- */
+
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-4);
+}
+
+.title {
+  margin: 0;
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-display);
+  font-size: clamp(24px, 3.5vw, 28px);
+  font-weight: var(--ui-weight-title);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-prose);
+  letter-spacing: var(--ui-tracking-title);
+}
+
+.actions {
+  padding-top: var(--ui-space-2);
+}
+
+/* ---------- Steps ---------- */
+
+.steps {
+  display: grid;
+  gap: var(--ui-space-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding-top: var(--ui-space-7);
+  box-shadow: inset 0 var(--ui-hairline) 0 var(--ui-border);
+  scroll-margin-top: var(--ui-space-6);
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+
+.stepTitle {
+  margin: 0;
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-display);
+  font-size: 18px;
+  font-weight: var(--ui-weight-title);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.stepTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .stepTitle a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-border-strong);
+    text-underline-offset: 4px;
+  }
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+}
+
+.rule {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-fill);
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
+  letter-spacing: var(--ui-tracking-control);
+  text-decoration: none;
+  transition:
+    background-color var(--ui-dur-instant) var(--ui-ease-color),
+    color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (hover: hover) {
+  .rule:hover {
+    background: var(--ui-fill-strong);
+    color: var(--ui-foreground);
+  }
+}
+
+.rule:focus-visible {
+  outline: var(--ui-ring-focus);
+  outline-offset: 2px;
+}
+
+.summary {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ui-muted);
+}
+
+.groups {
+  display: grid;
+  gap: var(--ui-space-5);
+  padding-top: var(--ui-space-1);
+}
+
+.group {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.label {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+  font-weight: var(--ui-weight-regular);
+  line-height: var(--ui-leading-md);
+  letter-spacing: var(--ui-tracking-control);
+}
+
+.list {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding-inline-start: var(--ui-space-4);
+  color: var(--ui-foreground);
+}
+
+.list li::marker {
+  color: var(--ui-muted);
+}
+
+.col :not(pre) > code {
+  overflow-wrap: anywhere;
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--ui-fill);
+  font-size: var(--ui-text-code);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding-top: var(--ui-space-6);
+  box-shadow: inset 0 var(--ui-hairline) 0 var(--ui-border);
+}

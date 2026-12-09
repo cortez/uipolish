@@ -1,0 +1,23 @@
+/* Single low-contrast Copy for agent button with optically sized icon. */
+
+.button {
+  gap: var(--ui-space-2);
+  padding-inline: var(--ui-space-4) 18px;
+  font-size: var(--ui-text-md);
+}
+
+.icon {
+  width: var(--ui-icon-sm);
+  height: var(--ui-icon-sm);
+  color: var(--ui-muted);
+  transition: color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+.button:hover .icon,
+.icon[data-copied="true"] {
+  color: var(--ui-foreground);
+}
+
+.srOnly {
+  composes: srOnly from "../ui/text/text.module.css";
+}

@@ -1,0 +1,75 @@
+/* Site-level typography: Overused Grotesk for display headings, Public Sans
+   (variable, 450 weight) for UI/body, and JetBrains Mono for code. Outrank
+   tokens.css's :root, [data-theme] so themed subtrees keep it. */
+html:root,
+:root [data-theme] {
+  --ui-font-sans: var(--font-public-sans), "Public Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --ui-font-display: var(--font-overused-grotesk), "Overused Grotesk", var(--ui-font-sans);
+  --ui-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ui-weight-regular: 450;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ui-canvas);
+  color: var(--ui-foreground);
+  font: var(--ui-weight-regular) var(--ui-text-md) / var(--ui-leading-md) var(--ui-font-sans);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--ui-font-mono);
+}
+
+/* Set once and inherited everywhere: running text avoids orphans, short
+   display text balances its lines. */
+html {
+  text-wrap: pretty;
+}
+
+:where(h1, h2, h3, h4, h5, h6, caption, figcaption, legend, blockquote) {
+  text-wrap: balance;
+}
+
+/* Site headings use --ui-font-display at Medium (500);
+   component internals read --ui-font-sans. */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-weight: var(--ui-weight-title);
+}
+
+/* Three type styles, so nothing is bold by the browser's default either. */
+b,
+strong,
+th {
+  font-weight: var(--ui-weight-medium);
+}
+
+::selection {
+  background: var(--ui-selection);
+}
+
+:focus-visible {
+  outline: var(--ui-ring-focus);
+  outline-offset: var(--ui-ring-offset);
+}

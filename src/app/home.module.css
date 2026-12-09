@@ -1,0 +1,153 @@
+/* Centered single-column composition: zero boxes, zero dividers, zero headers.
+   Public Sans at 450, single uniform font size (--ui-text-md). */
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: clamp(var(--ui-space-5), 5vw, var(--ui-space-8));
+  padding-bottom: clamp(var(--ui-space-7), 8vh, var(--ui-space-8));
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
+}
+
+.col {
+  display: grid;
+  gap: var(--ui-space-7);
+  width: 100%;
+  max-width: 480px;
+}
+
+.col:focus {
+  outline: none;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-5);
+  scroll-margin-top: var(--ui-space-6);
+}
+
+.logo {
+  color: var(--ui-foreground);
+}
+
+.logo :is([data-star], [data-spark]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.title {
+  margin: 0;
+  max-width: 28ch;
+  color: var(--ui-foreground);
+  font-family: var(--ui-font-display);
+  font-size: clamp(20px, 3vw, 24px);
+  font-weight: var(--ui-weight-title);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Copy button + Scope picker ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3) var(--ui-space-4);
+  padding-top: var(--ui-space-4);
+}
+
+.endpoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-4);
+}
+
+.endpoint {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 2px;
+  color: var(--ui-muted);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
+  letter-spacing: var(--ui-tracking-control);
+  text-decoration: none;
+  transition: color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (pointer: coarse) {
+  .endpoint {
+    min-height: var(--ui-control-md);
+  }
+}
+
+@media (hover: hover) {
+  .endpoint:hover {
+    color: var(--ui-foreground);
+  }
+}
+
+.endpoint:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 2px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin-inline-end: calc(var(--ui-space-2) * -1);
+}
+
+.tools > * {
+  --button-fg: var(--ui-muted);
+}
+
+@media (hover: hover) {
+  .tools > *:hover {
+    --button-fg: var(--ui-foreground);
+  }
+}
+
+/* ---------- Skip link ---------- */
+
+.skip {
+  position: fixed;
+  top: var(--ui-space-3);
+  left: var(--ui-space-3);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  height: var(--ui-control-md);
+  padding-inline: var(--ui-space-5);
+  border-radius: var(--ui-radius-button);
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+  font-size: var(--ui-text-md);
+  text-decoration: none;
+}
+
+.skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}

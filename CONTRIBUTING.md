@@ -1,0 +1,18 @@
+# Contributing
+
+Issues and pull requests are welcome. See [AGENTS.md](AGENTS.md) for repo
+conventions.
+
+- Keep all MCP, API, Markdown, and skill outputs brand-neutral with zero
+  `--ui-*` token leakage.
+- Site CSS modules read `--ui-*` tokens from `foundation/tokens.css` only.
+- `skills/ui-polish/` is generated from `foundation/` and `src/lib/polish.ts`:
+  edit the source, then run `npm run skill`.
+
+Before opening a pull request:
+
+```bash
+npm install
+npm run typecheck && npm run lint
+npm run build && npm test
+```

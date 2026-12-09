@@ -1,0 +1,29 @@
+{
+  "name": "uipolish",
+  "version": "0.1.0",
+  "description": "Polish any frontend from your coding agent: brand-neutral MCP craft sweep and design rules.",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/bundle-content.mjs && next dev",
+    "build": "node scripts/bundle-content.mjs && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "node scripts/bundle-content.mjs && tsc --noEmit",
+    "test": "node --test --no-warnings tests/*.test.mjs",
+    "skill": "node scripts/build-skill.mjs"
+  },
+  "dependencies": {
+    "next": "16.2.12",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.12",
+    "typescript": "^5"
+  },
+  "license": "MIT"
+}
