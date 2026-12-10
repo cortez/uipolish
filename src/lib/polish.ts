@@ -236,7 +236,7 @@ export const POLISH_STEPS: readonly PolishStep[] = [
       "Confirm no regressions were introduced in brand identity, dark mode, mobile layout, or keyboard flows.",
     ],
     fixes: [
-      "Return a concise final report with three short sections: **Components consolidated**, **Rules & fixes applied** (grouped by step with file paths), and **Left for you** (anything requiring product, copy, backend or brand decisions).",
+      "Return a tight, scannable final report (bullet points, one line per item, no step-by-step recap; omit empty sections).",
     ],
   },
 ] as const;
@@ -388,10 +388,10 @@ function renderPolishPass(args: ReturnType<typeof normalizeArgs>): string {
   out.push(
     "## Final report format",
     "",
-    "End with a concise report covering:",
-    "1. **Components consolidated** — which duplicate or hand-rolled primitives were replaced or unified, and which files were removed or updated.",
-    "2. **Rules & fixes applied** — what design rule fixes were made, grouped by step with file paths.",
-    "3. **Left for you** — anything intentionally untouched (brand/product decisions, copy approvals, backend constraints) with concrete next steps.",
+    "Keep the final report short and scannable — one-line bullets, no step-by-step recap, no repeating unchanged rules, and omit any section that has nothing to report:",
+    "1. **Changed** — key consolidations and craft fixes made (brief bullets with file paths, grouped by area rather than all 12 steps).",
+    "2. **Left for you** — only if needed: open product/copy/brand decisions or unverified items.",
+    "3. **Checks** — one line with what ran and passed (e.g. typecheck, lint, build).",
   );
 
   return out.join("\n").trimEnd() + "\n";

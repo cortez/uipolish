@@ -25,8 +25,8 @@ When asked to run UI Polish (or polish/audit a frontend):
 - **Without MCP**: follow [references/polish.md](references/polish.md) in order
   and read the referenced rule files below.
 
-Finish with a short report: components consolidated, craft fixes applied, and
-anything left for the user.
+Finish with a short, scannable report (one-line bullets, no step-by-step recap):
+what changed, anything left for the user (if any), and checks run.
 
 ## The rules
 
