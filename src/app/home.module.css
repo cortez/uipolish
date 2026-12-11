@@ -1,5 +1,5 @@
 /* Centered single-column composition: zero boxes, zero dividers, zero headers.
-   SF Pro (Inter fallback) at 400, single consistent font size (--ui-text-md). */
+   BDO Grotesk at 400, single consistent font size (--ui-text-md). */
 
 .page {
   display: flex;

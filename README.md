@@ -78,4 +78,4 @@ npm test               # runs against the production build
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Site UI uses Inter and JetBrains Mono (SIL Open Font License 1.1).
+MIT. See [LICENSE](LICENSE). Site UI uses [BDO Grotesk](https://github.com/LCTipografi/BDO-Grotesk) and JetBrains Mono (SIL Open Font License 1.1).

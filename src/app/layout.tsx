@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeScript } from "@/ui/theme-toggle/theme-script";
 import { AUTHOR, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/seo/site";
 import "../../foundation/tokens.css";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+const bdoGrotesk = localFont({
+  src: [
+    { path: "../assets/fonts/BDOGrotesk-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/BDOGrotesk-Medium.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--font-bdo-grotesk",
   display: "swap",
 });
 
@@ -59,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // ThemeScript sets data-theme on <html> before paint, which React didn't render.
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${bdoGrotesk.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
