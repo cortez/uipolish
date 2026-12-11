@@ -1,0 +1,171 @@
+/* Lightweight roaming UI Polish agent + full-opacity hot-pink DevTools reticles.
+   Uses native CSS nesting and --ui-* / --spec-pink tokens exclusively. */
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+
+  &[data-roaming="true"] header > svg {
+    opacity: 0;
+  }
+
+  /* Live polish transitions (enabled after initial raw paint) */
+  &[data-active="true"] {
+    & header h1 {
+      transition:
+        transform var(--ui-dur-panel) var(--ui-ease-expand),
+        letter-spacing var(--ui-dur-panel) var(--ui-ease-expand),
+        opacity var(--ui-dur-panel) var(--ui-ease-expand);
+    }
+
+    & main > div > button {
+      transition:
+        transform var(--ui-dur-panel) var(--ui-ease-expand),
+        border-radius var(--ui-dur-panel) var(--ui-ease-expand);
+
+      &::before {
+        transition:
+          border-radius var(--ui-dur-panel) var(--ui-ease-expand),
+          background-color var(--ui-dur-instant) var(--ui-ease-color),
+          box-shadow var(--ui-dur-instant) var(--ui-ease-color),
+          scale var(--ui-dur-snap) var(--ui-ease-snap);
+      }
+    }
+
+    & footer {
+      transition:
+        transform var(--ui-dur-panel) var(--ui-ease-expand),
+        opacity var(--ui-dur-panel) var(--ui-ease-expand);
+    }
+  }
+
+  /* Initial subtle unpolished states -> clean targets */
+  &[data-fix-title="raw"] header h1 {
+    transform: translateX(6px);
+    letter-spacing: 0.012em;
+    opacity: 0.65;
+  }
+
+  &[data-fix-button="raw"] main > div > button {
+    transform: translateX(8px);
+    border-radius: var(--ui-radius-xs);
+  }
+
+  &[data-fix-button="clean"] main > div > button {
+    border-radius: 20px;
+  }
+
+  &[data-fix-footer="raw"] footer {
+    transform: translateY(6px);
+    opacity: 0.5;
+  }
+}
+
+.orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface);
+  color: var(--ui-foreground);
+  box-shadow:
+    inset 0 0 0 var(--ui-hairline) var(--spec-pink),
+    var(--ui-shadow-control);
+  pointer-events: none;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+  will-change: transform;
+
+  &[data-animate="true"] {
+    transition:
+      transform 560ms var(--ui-ease-expand),
+      background-color var(--ui-dur-panel) var(--ui-ease-enter),
+      box-shadow var(--ui-dur-panel) var(--ui-ease-enter);
+  }
+
+  &[data-docking="true"] {
+    background: transparent;
+    box-shadow: none;
+
+    & .orbInner {
+      transform: scale(1);
+    }
+  }
+}
+
+.orbInner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.475);
+  transition: transform 460ms var(--ui-ease-expand);
+}
+
+.orbTag {
+  position: absolute;
+  left: calc(100% + var(--ui-space-2));
+  top: 50%;
+  color: var(--spec-pink);
+  font-family: var(--ui-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translate(-2px, -50%);
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-enter),
+    transform var(--ui-dur-fast) var(--ui-ease-enter);
+
+  &[data-show="true"] {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  @media (max-width: 520px) {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform: translate(-50%, 2px);
+
+    &[data-show="true"] {
+      transform: translate(-50%, 0);
+    }
+  }
+}
+
+.reticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: var(--w, 0px);
+  height: var(--h, 0px);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--ui-hairline) var(--spec-pink);
+  opacity: 0;
+  scale: 0.992;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+  will-change: transform, opacity;
+  transition:
+    opacity var(--ui-dur-fast) var(--ui-ease-enter),
+    scale var(--ui-dur-fast) var(--ui-ease-enter);
+
+  &[data-visible="true"] {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .reticle {
+    display: none;
+  }
+}

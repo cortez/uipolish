@@ -15,7 +15,6 @@ const ROOTS = ["src"];
 // tag that picks it out, and why it's small.
 const ALLOW = [
   { file: "src/app/docs/polish/page.tsx", match: 'aria-label="UI Polish on GitHub"', reason: "GitHub, an icon beside the 32px theme toggle on the polish guide." },
-  { file: "src/components/home-spread.tsx", match: 'aria-label="UI Polish on GitHub"', reason: "GitHub, an icon beside the 32px theme toggle on home." },
 ];
 
 function tsxFiles(dir) {

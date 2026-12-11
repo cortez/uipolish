@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { Logo } from "@/components/logo";
 import { SITE_TITLE } from "@/lib/seo/site";
@@ -9,16 +7,7 @@ export const alt = SITE_TITLE;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Self-hosted Overused Grotesk for the OG image, bundled without runtime fetches.
-let overusedGrotesk: Promise<Buffer> | undefined;
-
-function loadFont() {
-  return (overusedGrotesk ??= readFile(join(process.cwd(), "src/assets/fonts/OverusedGrotesk-Medium.ttf")));
-}
-
-export default async function OpenGraphImage() {
-  const fontData = await loadFont();
-
+export default function OpenGraphImage() {
   return new ImageResponse(
     (
       <div
@@ -31,7 +20,7 @@ export default async function OpenGraphImage() {
           padding: "88px 96px",
           background: "#fafafa",
           color: "#181818",
-          fontFamily: "Overused Grotesk",
+          fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center" }}>
@@ -42,7 +31,7 @@ export default async function OpenGraphImage() {
           style={{
             display: "flex",
             flexDirection: "column",
-            fontFamily: "Overused Grotesk",
+            fontFamily: "sans-serif",
             fontWeight: 500,
             fontSize: 64,
             lineHeight: 1.12,
@@ -55,9 +44,6 @@ export default async function OpenGraphImage() {
         </div>
       </div>
     ),
-    {
-      ...size,
-      fonts: [{ name: "Overused Grotesk", data: fontData, weight: 500, style: "normal" }],
-    },
+    size,
   );
 }

@@ -4,18 +4,16 @@ import { useRef } from "react";
 import Link from "next/link";
 import { ConnectCommand } from "@/components/connect-command";
 import { Logo } from "@/components/logo";
-import { Mark } from "@/components/marks";
 import { GITHUB_URL } from "@/lib/seo/site";
 import { sparkleLogo } from "@/lib/sparkle";
-import { ButtonLink } from "@/ui/button/button-link";
-import { ThemeToggle } from "@/ui/theme-toggle/theme-toggle";
 import styles from "../app/home.module.css";
 
-const ENDPOINTS: { name: string; href: string; internal?: boolean }[] = [
+const ENDPOINTS: { name: string; href: string; internal?: boolean; external?: boolean }[] = [
   { name: "Docs", href: "/docs/polish", internal: true },
   { name: "skill.md", href: "/skill.md" },
   { name: "llms.txt", href: "/llms.txt" },
   { name: "openapi.json", href: "/openapi.json" },
+  { name: "GitHub", href: GITHUB_URL, external: true },
 ];
 
 export function HomeSpread() {
@@ -40,18 +38,17 @@ export function HomeSpread() {
                 {item.name}
               </Link>
             ) : (
-              <a key={item.href} href={item.href} className={styles.endpoint}>
+              <a
+                key={item.href}
+                href={item.href}
+                className={styles.endpoint}
+                {...(item.external ? { target: "_blank", rel: "noopener" } : undefined)}
+              >
                 {item.name}
               </a>
             ),
           )}
         </nav>
-        <div className={styles.tools}>
-          <ButtonLink href={GITHUB_URL} target="_blank" rel="noopener" variant="ghost" size="sm" aria-label="UI Polish on GitHub">
-            <Mark name="github" size={15} />
-          </ButtonLink>
-          <ThemeToggle size="sm" />
-        </div>
       </footer>
     </main>
   );

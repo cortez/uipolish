@@ -78,5 +78,4 @@ npm test               # runs against the production build
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Site UI uses [Overused Grotesk](https://github.com/RandomMaerks/Overused-Grotesk),
-Public Sans, and JetBrains Mono (SIL Open Font License 1.1).
+MIT. See [LICENSE](LICENSE). Site UI uses Public Sans and JetBrains Mono (SIL Open Font License 1.1).

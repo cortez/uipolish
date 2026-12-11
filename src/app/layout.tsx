@@ -1,17 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Public_Sans } from "next/font/google";
-import localFont from "next/font/local";
 import { ThemeScript } from "@/ui/theme-toggle/theme-script";
 import { AUTHOR, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/seo/site";
 import "../../foundation/tokens.css";
 import "./globals.css";
-
-const overusedGrotesk = localFont({
-  src: "../assets/fonts/OverusedGrotesk-VF.ttf",
-  variable: "--font-overused-grotesk",
-  weight: "300 900",
-  display: "swap",
-});
 
 const publicSans = Public_Sans({
   subsets: ["latin"],
@@ -67,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // ThemeScript sets data-theme on <html> before paint, which React didn't render.
     <html
       lang="en"
-      className={`${overusedGrotesk.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
+      className={`${publicSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

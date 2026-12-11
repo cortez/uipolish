@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HomeSpread } from "@/components/home-spread";
+import { PolishAgent } from "@/spec/polish-agent";
 import { JsonLd, homeLd } from "@/lib/seo/json-ld";
 import { SITE_DESCRIPTION, SITE_TITLE, pageMetadata } from "@/lib/seo/site";
 import styles from "./home.module.css";
@@ -18,7 +19,9 @@ export default function Home() {
       <a className={styles.skip} href="#content">
         Skip to content
       </a>
-      <HomeSpread />
+      <PolishAgent>
+        <HomeSpread />
+      </PolishAgent>
     </div>
   );
 }
