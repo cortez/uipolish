@@ -25,7 +25,7 @@ export async function llmsText(full: boolean): Promise<string> {
   w(`> ${SITE_DESCRIPTION}`);
   w(`Last updated: ${CONTENT_UPDATED}`);
   w(
-    `${DEFINITION} Connect any MCP client at ${MCP_URL} and ask your agent to run UI Polish on your project. It works inside your existing stack, tokens, and brand — consolidating duplicated primitives and elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy. Everything is MIT-licensed.`,
+    `${DEFINITION} Connect any MCP client at ${MCP_URL} and ask your agent to run UI Polish on your project. It works inside your existing stack, tokens, and brand, consolidating duplicated primitives and elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy. Everything is MIT-licensed.`,
   );
 
   w("## When to use UI Polish");

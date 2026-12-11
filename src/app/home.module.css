@@ -1,5 +1,5 @@
 /* Centered single-column composition: zero boxes, zero dividers, zero headers.
-   Public Sans at 450, single uniform font size (--ui-text-md). */
+   SF Pro (Inter fallback) at 400, single consistent font size (--ui-text-md). */
 
 .page {
   display: flex;
@@ -9,7 +9,7 @@
   padding: clamp(var(--ui-space-5), 5vw, var(--ui-space-8));
   padding-bottom: clamp(var(--ui-space-7), 8vh, var(--ui-space-8));
   font-size: var(--ui-text-md);
-  line-height: var(--ui-leading-md);
+  line-height: var(--ui-leading-prose);
 }
 
 .col {
@@ -44,12 +44,10 @@
 .title {
   margin: 0;
   max-width: 38ch;
-  color: var(--ui-foreground);
-  font-family: var(--ui-font-sans);
-  font-size: var(--ui-text-md);
-  font-weight: var(--ui-weight-regular);
-  line-height: var(--ui-leading-prose);
-  letter-spacing: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 
 /* ---------- Controls ---------- */
@@ -77,9 +75,6 @@
   align-items: center;
   padding-block: 2px;
   color: var(--ui-muted);
-  font-size: var(--ui-text-md);
-  line-height: var(--ui-leading-md);
-  letter-spacing: var(--ui-tracking-control);
   text-decoration: none;
   transition: color var(--ui-dur-instant) var(--ui-ease-color);
 }

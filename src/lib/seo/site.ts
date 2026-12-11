@@ -12,7 +12,7 @@ export const abs = (p: string) => `${siteUrl()}${p.startsWith("/") ? p : `/${p}`
 
 export const SITE_NAME = "UI Polish";
 export const GITHUB_URL = "https://github.com/cortez/uipolish";
-export const SITE_TITLE = "UI Polish — Polish any frontend from your coding agent";
+export const SITE_TITLE = "UI Polish · Polish any frontend from your coding agent";
 /** The one sentence that says what UI Polish is. The home page, FAQ, llms.txt
  *  and structured data all read this definition. */
 export const DEFINITION =

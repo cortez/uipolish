@@ -1,12 +1,12 @@
-/* Site-level typography: Public Sans (variable, 450 weight) for display and
-   UI/body, and JetBrains Mono for code. Outrank tokens.css's :root,
+/* Site-level typography: SF Pro (native on Apple platforms) with Inter as
+   fallback, and JetBrains Mono for code. Outrank tokens.css's :root,
    [data-theme] so themed subtrees keep it. */
 html:root,
 :root [data-theme] {
-  --ui-font-sans: var(--font-public-sans), "Public Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --ui-font-display: var(--ui-font-sans);
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), "Inter", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --ui-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), "Inter", system-ui, sans-serif;
   --ui-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ui-weight-regular: 450;
+  --ui-weight-regular: 400;
 
   /* Raw DevTools redline accent: single full-opacity hot pink */
   --spec-pink: light-dark(oklch(0.62 0.27 352), oklch(0.68 0.25 352));

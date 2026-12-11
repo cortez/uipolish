@@ -34,7 +34,7 @@ const FAQ_ITEMS: Faq[] = [
     id: "brand",
     question: "Will it overwrite my design system or brand?",
     answer:
-      "No. UI Polish explicitly preserves your palette, fonts, corner radii, and component library. It consolidates duplicated primitives into your own system and fixes universal craft defects — spacing, typography, contrast, states, accessibility, motion, responsive layout and copy.",
+      "No. UI Polish explicitly preserves your palette, fonts, corner radii, and component library. It consolidates duplicated primitives into your own system and fixes universal craft defects: spacing, typography, contrast, states, accessibility, motion, responsive layout and copy.",
   },
   {
     id: "contribute",

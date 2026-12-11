@@ -1,7 +1,7 @@
 import { getChecklist, getRule, listRuleTopics } from "@/lib/content";
 import { FRAMEWORKS, STEP_IDS, SURFACES, buildPolishPass } from "@/lib/polish";
 
-export const SERVER_INSTRUCTIONS = `UI Polish runs a universal frontend craft sweep from your coding agent — elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy while preserving the project's own brand and design system.
+export const SERVER_INSTRUCTIONS = `UI Polish runs a universal frontend craft sweep from your coding agent, elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy while preserving the project's own brand and design system.
 
 Call polish to run the ordered sweep over the user's frontend (marketing sites, dashboards, SaaS, e-commerce, mobile web, internal tools, AI apps). Pass scope, paths, framework, surface, or focus when known. Consolidate duplicated primitives into the project's own components and tokens; never overwrite the project's visual identity.
 
