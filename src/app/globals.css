@@ -1,15 +1,15 @@
-/* Site-level typography: BDO Grotesk (400 regular, 500 medium) for display and
-   UI/body, and JetBrains Mono for code. Outrank tokens.css's :root,
-   [data-theme] so themed subtrees keep it. */
+/* Site-level typography: Google Sans Flex, single Medium (500) weight,
+   two sizes (--ui-text-2xl for titles, --ui-text-md for everything else). */
 html:root,
 :root [data-theme] {
-  --ui-font-sans: var(--font-bdo-grotesk), "BDO Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --ui-font-sans: var(--font-google-sans-flex), "Google Sans Flex", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --ui-font-display: var(--ui-font-sans);
-  --ui-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ui-weight-regular: 400;
-
-  /* Raw DevTools redline accent: single full-opacity hot pink */
-  --spec-pink: light-dark(oklch(0.62 0.27 352), oklch(0.68 0.25 352));
+  --ui-font-mono: var(--ui-font-sans);
+  --ui-text-code: 1em;
+  --ui-weight-regular: 500;
+  --ui-weight-medium: 500;
+  --ui-weight-title: 500;
+  --ui-icon-stroke-regular: var(--ui-icon-stroke-title);
 }
 
 *,
@@ -24,6 +24,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
+  text-wrap: pretty;
 }
 
 body {
@@ -31,7 +32,25 @@ body {
   min-height: 100dvh;
   background: var(--ui-canvas);
   color: var(--ui-foreground);
-  font: var(--ui-weight-regular) var(--ui-text-md) / var(--ui-leading-md) var(--ui-font-sans);
+  font: var(--ui-weight-regular) var(--ui-text-md) / var(--ui-leading-prose) var(--ui-font-sans);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:where(h1, h2, h3) {
+  font-weight: var(--ui-weight-title);
+  text-wrap: balance;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--ui-weight-medium);
 }
 
 code,
@@ -39,33 +58,6 @@ kbd,
 pre,
 samp {
   font-family: var(--ui-font-mono);
-}
-
-/* Set once and inherited everywhere: running text avoids orphans, short
-   display text balances its lines. */
-html {
-  text-wrap: pretty;
-}
-
-:where(h1, h2, h3, h4, h5, h6, caption, figcaption, legend, blockquote) {
-  text-wrap: balance;
-}
-
-/* Site headings use --ui-font-display at Medium (500);
-   component internals read --ui-font-sans. */
-h1,
-h2,
-h3 {
-  margin: 0;
-  font-family: var(--ui-font-display);
-  font-weight: var(--ui-weight-title);
-}
-
-/* Three type styles, so nothing is bold by the browser's default either. */
-b,
-strong,
-th {
-  font-weight: var(--ui-weight-medium);
 }
 
 ::selection {

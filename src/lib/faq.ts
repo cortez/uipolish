@@ -28,7 +28,7 @@ const FAQ_ITEMS: Faq[] = [
     id: "agents",
     question: "Which coding agents does it work with?",
     answer:
-      "Claude Code, Cursor, Antigravity, Codex and any other agent that supports remote MCP servers. Agents without MCP can read the polish pass at /docs/polish, the full rules at /rules.md, /llms.txt, or the REST API at /openapi.json.",
+      "Claude Code, Cursor, Antigravity, Codex, VS Code, Windsurf, Gemini CLI, Cline and any agent supporting Agent Skills (`npx skills add cortez/uipolish`) or remote MCP (`https://uipolish.com/mcp`). Agents without MCP can read `/skill.md`, `/docs/polish.md`, `/rules.md`, `/llms.txt`, or `/openapi.json`.",
   },
   {
     id: "brand",

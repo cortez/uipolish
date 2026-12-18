@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
 import { startServer } from "./server.mjs";
@@ -49,6 +50,7 @@ describe("Markdown content negotiation", () => {
   test(".md suffixes, polish guide and rules file are brand-neutral and leak no --ui- tokens", async () => {
     for (const [path, heading] of [
       ["/docs/polish.md", "# UI Polish pass"],
+      ["/rules/motion.md", "# Motion & microinteractions"],
       ["/index.md", "# UI Polish"],
       ["/rules.md", "# UI Polish"],
       ["/skill.md", "# UI Polish"],
@@ -128,6 +130,10 @@ describe("REST API", () => {
     const motion = await (await get("/api/rules/motion")).json();
     assert.equal(motion.format, "markdown");
     assert.doesNotMatch(motion.content, /--ui-/);
+    const review = await (await get("/api/rules/polish?mode=review&framework=next&focus=motion")).json();
+    assert.match(review.content, /^# UI Polish review/m);
+    assert.match(review.content, /\| Severity \| Location \| Before \| After \| Why \|/);
+    assert.match(review.content, /Stack note \(Next\.js\)/);
   });
 });
 
@@ -167,7 +173,7 @@ describe("Agent guidance and structured data", () => {
     assert.match(text, /## Polish pass/);
     assert.match(text, /\/docs\/polish/);
     assert.match(text, /openapi\.json/);
-    assert.match(text, /^Last updated: 2026-12-05$/m);
+    assert.match(text, /^Last updated: 2026-12-18$/m);
     assert.match(text, /MIT-licensed/i);
     assert.doesNotMatch(text, /for AI products/i);
     assert.doesNotMatch(text, /list_screens|get_screen|list_components|get_component|\/api\/screens|\/api\/components/i);
@@ -270,6 +276,34 @@ describe("Site copy and redirects", () => {
     assert.deepEqual(serverMeta.remotes, [{ type: "streamable-http", url: "https://uipolish.com/mcp" }]);
     assert.ok(serverMeta.description.length <= 100, `description is ${serverMeta.description.length} chars`);
   });
+
+  test("well-known agent-skills and MCP discovery endpoints answer with valid digests", async () => {
+    for (const indexPath of ["/.well-known/agent-skills/index.json", "/.well-known/skills/index.json"]) {
+      const res = await get(indexPath);
+      assert.equal(res.status, 200, indexPath);
+      assert.match(res.headers.get("content-type") ?? "", /^application\/json/);
+      const index = await res.json();
+      assert.equal(index.$schema, "https://schemas.agentskills.io/discovery/0.2.0/schema.json");
+      assert.equal(index.skills.length, 1);
+      const entry = index.skills[0];
+      assert.equal(entry.name, "uipolish");
+      assert.equal(entry.type, "skill-md");
+
+      const skillRes = await get(entry.url);
+      assert.equal(skillRes.status, 200);
+      const skillBody = await skillRes.text();
+      assert.match(skillBody, /^---\nname: uipolish\n/);
+      assert.doesNotMatch(skillBody, /--ui-/);
+      const actualDigest = `sha256:${createHash("sha256").update(skillBody, "utf8").digest("hex")}`;
+      assert.equal(entry.digest, actualDigest);
+    }
+
+    const mcpCardRes = await get("/.well-known/mcp.json");
+    assert.equal(mcpCardRes.status, 200);
+    const mcpCard = await mcpCardRes.json();
+    assert.equal(mcpCard.name, "com.uipolish/mcp");
+    assert.equal(mcpCard.remotes[0].url, "https://uipolish.com/mcp");
+  });
 });
 
 describe("MCP", () => {
@@ -361,12 +395,51 @@ describe("MCP", () => {
   });
 
   test("every get_rules topic is brand-neutral with zero --ui- token leakage", async () => {
-    for (const topic of ["foundations", "spacing", "typography", "surfaces", "states", "accessibility", "motion", "copy", "antipatterns", "checklist"]) {
+    for (const topic of ["foundations", "spacing", "typography", "surfaces", "states", "accessibility", "motion", "copy", "antipatterns", "details", "checklist"]) {
       const res = await rpc("tools/call", { name: "get_rules", arguments: { topic } });
       assert.equal(res.result.isError, undefined, topic);
       const out = res.result.content[0].text;
       assert.ok(out.length > 500, topic);
       assert.doesNotMatch(out, /--ui-/, `${topic} leaked --ui-* token`);
     }
+  });
+
+  test("polish supports read-only review mode and get_rules batches multiple topics", async () => {
+    const review = await rpc("tools/call", {
+      name: "polish",
+      arguments: { mode: "review", framework: "astro", scope: "checkout" },
+    });
+    assert.equal(review.result.isError, undefined);
+    const reviewOut = review.result.content[0].text;
+    assert.match(reviewOut, /^# UI Polish review/m);
+    assert.match(reviewOut, /Stack note \(Astro\)/);
+    assert.match(reviewOut, /\| Severity \| Location \| Before \| After \| Why \|/);
+    assert.doesNotMatch(reviewOut, /--ui-/);
+
+    const batched = await rpc("tools/call", {
+      name: "get_rules",
+      arguments: { topics: ["typography", "motion"] },
+    });
+    assert.equal(batched.result.isError, undefined);
+    const batchedOut = batched.result.content[0].text;
+    assert.match(batchedOut, /# Typography/);
+    assert.match(batchedOut, /# Motion & microinteractions/);
+    assert.doesNotMatch(batchedOut, /--ui-/);
+  });
+
+  test("exposes MCP slash prompts and rule resources", async () => {
+    const prompts = await rpc("prompts/list", {});
+    assert.deepEqual(
+      prompts.result.prompts.map((p) => p.name),
+      ["polish", "review", "polish-ai-app"],
+    );
+    const gotPrompt = await rpc("prompts/get", { name: "review", arguments: { scope: "nav" } });
+    assert.match(gotPrompt.result.messages[0].content.text, /^# UI Polish review/m);
+
+    const resources = await rpc("resources/list", {});
+    assert.ok(resources.result.resources.some((r) => r.uri === "uipolish://rules/motion"));
+    const readRes = await rpc("resources/read", { uri: "uipolish://rules/motion" });
+    assert.match(readRes.result.contents[0].text, /^# Motion & microinteractions/m);
+    assert.doesNotMatch(readRes.result.contents[0].text, /--ui-/);
   });
 });

@@ -1,10 +1,29 @@
 import { rule, ruleTopics } from "@/lib/api/catalog";
 import { apiError, CACHED, json, methodNotAllowed, preflight } from "@/lib/api/respond";
+import { buildPolishPass } from "@/lib/polish";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ topic: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ topic: string }> }) {
   const { topic } = await params;
+
+  if (topic === "polish") {
+    const url = new URL(request.url);
+    if (url.searchParams.size > 0) {
+      const focusParam = url.searchParams.get("focus");
+      const pathsParam = url.searchParams.get("paths");
+      const content = buildPolishPass({
+        scope: url.searchParams.get("scope") ?? undefined,
+        framework: url.searchParams.get("framework") ?? undefined,
+        surface: url.searchParams.get("surface") ?? undefined,
+        mode: url.searchParams.get("mode") ?? undefined,
+        focus: focusParam ? focusParam.split(",") : undefined,
+        paths: pathsParam ? pathsParam.split(",") : undefined,
+      });
+      return json({ topic, format: "markdown" as const, content }, { headers: CACHED });
+    }
+  }
+
   const found = await rule(topic);
   if (!found) {
     return apiError(404, "topic_not_found", `No rules topic "${topic}".`, "Use a topic from GET /api/rules.", {

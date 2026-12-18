@@ -9,7 +9,7 @@ import { prefersMarkdown } from "@/lib/accept";
 
 /** A page path: not an asset, an API, the MCP server, an icon/OG route or a file like llms.txt. */
 const isPage = (path: string) =>
-  !/^\/(_next|api|mcp|md|opengraph-image|twitter-image|apple-icon)(\/|$)/.test(path) &&
+  !/^\/(_next|\.well-known|api|mcp|md|opengraph-image|twitter-image|apple-icon)(\/|$)/.test(path) &&
   !/\.[a-z0-9]+$/i.test(path.replace(/\.md$/i, ""));
 
 export function proxy(request: NextRequest) {
@@ -44,11 +44,11 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/|api/|api$|mcp|md/|md$|opengraph-image|twitter-image|apple-icon|.*\\.[A-Za-z0-9]+$).*)",
+      source: "/((?!_next/|\\.well-known/|api/|api$|mcp|md/|md$|opengraph-image|twitter-image|apple-icon|.*\\.[A-Za-z0-9]+$).*)",
       missing: [{ type: "header", key: "next-router-prefetch" }],
     },
     {
-      source: "/((?!_next/|api/|mcp|md/).*\\.md)",
+      source: "/((?!_next/|\\.well-known/|api/|mcp|md/).*\\.md)",
       missing: [{ type: "header", key: "next-router-prefetch" }],
     },
   ],

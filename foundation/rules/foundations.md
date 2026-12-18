@@ -1,81 +1,96 @@
 # Foundations
 
-Goal: establish clean global defaults, consolidate existing tokens, and fix
-foundational interaction and semantic defects — strictly inside the project's
-existing stack and design language.
+Goal: establish clean global defaults, consolidate existing tokens and primitives,
+and fix foundational interaction and semantic defects, working strictly inside
+the project's existing stack and design language.
 
-## 1. Token inventory & consolidation
+## 1. Token & primitive consolidation
 
 Read the project's existing tokens, theme config, and component library before
-editing anything. Extend and consolidate — never introduce a parallel system.
+editing anything. Extend and consolidate rather than introducing a parallel
+system.
 
-- **Unify repeated literals:** three ad-hoc grays, border colors, radii, or
-  transition durations doing the same job become one token in the project's
-  existing theme config (`:root`, Tailwind `@theme`, CSS variables, etc.).
-- **Preserve brand tokens:** keep the project's palette, font families, corner
-  style (sharp, rounded, or pill), and border/shadow conventions intact.
-- **Do not rename existing tokens** unless consolidating obvious duplicates.
+- **Unify repeated literals:** three ad-hoc grays, border colors, radii, shadows,
+  or transition durations doing the same job belong in one semantic token inside
+  the project's existing theme config (`:root`, Tailwind `@theme`, CSS variables,
+  or theme object).
+- **Consolidate duplicate controls:** unify ad-hoc buttons, cards, badges,
+  inputs, modals, and tooltips scattered across routes into the project's own
+  canonical shared components, extending existing variants/props cleanly.
+- **Preserve brand identity:** keep the project's palette, font families, corner
+  personality (sharp, rounded, or pill), and border/shadow language intact.
+- **Do not rename established tokens** unless collapsing clear duplicates.
 
 ## 2. Focus (visible everywhere, keyboard-only)
 
 The most common accessibility and polish defect is `outline: none` with nothing
-replacing it, or focus rings that disappear on dark/colored surfaces.
+replacing it, or focus rings that vanish on dark or accent surfaces.
 
 - Every interactive element (`button`, `a`, `input`, `select`, `textarea`,
-  `[role="button"]`, custom controls) must have a clear, un-animated
-  `:focus-visible` indicator visible on every surface it sits on.
-- Prefer `:focus-visible` over `:focus` on buttons and links so mouse clicks
-  don't paint a focus ring; text inputs may show focus on `:focus` as well.
-- Match the project's focus ring style (outline or box-shadow ring) and use it
-  consistently across every interactive control — never mix three different
-  focus treatments in one app.
-- Ensure focus rings are not clipped by an ancestor's `overflow: hidden`.
-- Never animate focus rings; never remove them without a high-contrast
-  replacement (WCAG AA >= 3:1 against adjacent colors).
+  `[role="button"]`, custom controls) must show a clear, un-animated
+  `:focus-visible` indicator with `>= 3:1` contrast on every surface it sits on.
+- Use `:focus-visible` (not `:focus`) on buttons and links so pointer clicks do
+  not leave sticky rings; text fields may show focus on `:focus` as well.
+- Use one consistent focus ring treatment across the app rather than mixing
+  unrelated outlines and glows.
+- **Never clip focus rings:** audit parent wrappers for `overflow: hidden` that
+  cuts off outlines or shadows; switch to `overflow: clip` with padding or inset
+  the focus ring cleanly when geometry requires clipping.
+- Never animate focus rings; keyboard users need instant spatial feedback.
 
 ## 3. Global rendering hygiene
 
-Cheap, high-signal defaults — apply once at the root stylesheet if missing:
+Apply these high-signal defaults once at the root stylesheet if missing:
 
 ```css
 html {
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
-  scrollbar-gutter: stable; /* prevents width jump when modals lock scroll */
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable; /* prevents width jump when overlays lock scroll */
 }
 ```
 
-- **Flex/grid overflow guard:** ensure flex and grid children that contain
-  text, code, or tables have `min-width: 0` so they shrink instead of pushing
-  the page sideways.
-- **Text selection:** ensure `::selection` is clearly visible and readable in
-  both light and dark themes.
-- **Color scheme:** set `color-scheme: light`, `dark`, or `light dark` to match
-  the active theme so native scrollbars, inputs, and date pickers align.
-- **Smooth scroll:** if the project sets `scroll-behavior: smooth`, always pair
-  it with `@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }`.
-- **Modal scroll lock:** prevent background scroll when overlays open
-  (`overscroll-behavior: contain` on scrollable drawers/dialogs; lock root
-  scroll cleanly without layout shift).
+- **Flex/grid overflow guard:** ensure flex and grid children holding text, URLs,
+  code, or tables set `min-width: 0` so long content wraps or scrolls locally
+  instead of pushing the viewport sideways.
+- **Text selection:** ensure `::selection` is legible in both light and dark
+  themes, and keep readable content, numbers, tables, and code selectable.
+- **Color scheme:** set `color-scheme: light`, `dark`, or `light dark` on `:root`
+  (and sync it with any theme attribute) so native scrollbars, form controls,
+  autofill tints, and system dialogs match the active theme.
+- **Smooth scroll:** if `scroll-behavior: smooth` is set, always reset it inside
+  `@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }`.
+- **Overlay scroll lock:** prevent background scroll chaining with
+  `overscroll-behavior: contain` on scrollable drawers/dialogs, and mark
+  background content `inert` while a modal is open.
 
 ## 4. Interaction affordances & touch
 
-- **Honest cursors:** interactive elements take `cursor: pointer`; non-interactive
-  cards, static badges, and headings never take `cursor: pointer`.
-- **Touch targets:** interactive controls must have at least a `40×40px`
-  (ideally `44×44px`) hit area on touch screens. Expand small icon buttons with
-  padding or an invisible pseudo-element (`::after { inset: -8px }`) rather than
-  scaling up the icon.
-- **No accidental chrome selection:** set `user-select: none` on button labels,
-  tabs, and toolbar controls; never on readable content, tables, or code.
-- **Tap responsiveness:** `touch-action: manipulation` on buttons eliminates
-  legacy double-tap delay on mobile browsers.
+- **Honest cursors:** interactive elements take `cursor: pointer` (or native
+  control defaults); static cards, badges, and headings never take
+  `cursor: pointer`.
+- **Tap feedback when tap highlight is removed:** removing
+  `-webkit-tap-highlight-color` requires an explicit `:active` state (subtle
+  fill/border shift or `scale(0.97–0.985)`) so touch taps never feel dead.
+- **Touch targets:** interactive controls need at least a `40×40px` (`44×44px`
+  ideal) hit area on coarse pointers (`@media (pointer: coarse)`). Expand compact
+  icon buttons with an invisible `::after { content: ""; position: absolute; inset: -6px; }`
+  hit target rather than enlarging the visual glyph.
+- **Chrome selection & tap delay:** set `user-select: none` and
+  `touch-action: manipulation` on buttons, tabs, and toolbar triggers so rapid
+  taps never select label text or wait for double-tap zoom.
 
 ## 5. Semantic baseline
 
-Pair global CSS hygiene with semantic HTML (see [accessibility.md](accessibility.md)
+Pair CSS hygiene with semantic HTML (see [accessibility.md](accessibility.md)
 for full keyboard, focus-trap, ARIA, and forced-colors rules):
 
-- Native `<button type="button">` and `<a href>` over clickable `<div>`s.
-- Explicit `width`/`height` or `aspect-ratio` on images to prevent layout shift.
-- One `<h1>` per view and no skipped heading levels.
+- Native `<button type="button">` for actions and `<a href>` for navigation
+  (never clickable `<div>` or `<span>`, and never `<button>` without `type`
+  inside a `<form>`, which defaults to `type="submit"`).
+- Explicit `width`/`height` or `aspect-ratio` on all images and video embeds to
+  eliminate cumulative layout shift (CLS).
+- Proper landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), one `<h1>` per
+  screen, and descending heading levels with zero skipped steps.

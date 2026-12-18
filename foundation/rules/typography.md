@@ -1,79 +1,94 @@
 # Typography
 
-Goal: hierarchy you can feel at a glance, crisp readability, and zero text
-jitter — working strictly inside the project's existing typefaces and type
-scale.
+Goal: hierarchy you can feel at a glance, effortless reading comfort, and zero
+numeric or font-load jitter, working strictly inside the project's existing
+typefaces and scale.
 
-## 1. Scale & hierarchy
+## 1. Scale, hierarchy & line-height
 
-- **Consolidate ad-hoc sizes:** if the project already has a type scale, snap
-  one-off `13px`, `15px`, or `19px` literals to its steps. Never ship a bare
-  `font-size` without a matching `line-height`.
-- **Tighten heading line-height:** the most common miss is headings inheriting
-  body `1.5` line-height. Display and section headings read best at `1.1–1.25`;
-  UI body/controls at `1.35–1.45`; multi-line reading prose at `1.5–1.6`.
-- **Controls use tight leading:** buttons, chips, and badges should use
-  `line-height: 1` (or match the control's single-line box) so vertical padding
-  centers the label reliably.
-- **Keep the project's weights:** preserve the project's heading/emphasis weight
-  choices (500, 600, or 700), but eliminate accidental weight sprawl across
-  sibling components.
+- **Consolidate stray sizes:** snap one-off `13px`, `15px`, `18px`, or `19px`
+  literals onto the project's type scale. Every `font-size` declaration needs an
+  intentional `line-height`.
+- **Line-height by role:**
+  - Display & section headings: `1.1–1.25` (headings inheriting `1.5` body
+    leading look detached and loose).
+  - UI copy & multi-line descriptions: `1.35–1.45` (any text wrapping to 3+
+    lines needs at least `1.4`).
+  - Long-form reading prose: `1.5–1.65` (prefer unitless values so leading scales
+    cleanly if font size changes).
+  - Single-line controls (buttons, badges, chips, tabs): `line-height: 1` so
+    vertical padding centers labels cleanly.
+- **Weight restraint:** preserve the project's chosen emphasis weights (`500`,
+  `600`, or `700`), collapse accidental weight sprawl across sibling components,
+  and never use weights below `400` on UI text under `18px`.
 
-## 2. Letter-spacing & optical sizing
+## 2. Letter-spacing & OpenType properties
 
-- **Leave body text untracked:** avoid `letter-spacing` on body text under
-  `20px`. Non-zero tracking disables contextual forms and ligatures in Chromium
-  and WebKit and fights optical sizing on modern sans-serifs.
-- **Headings & uppercase only:** large display headings (`>= 24px`) may carry
-  subtle negative tracking (`-0.015em` to `-0.03em`); short all-caps eyebrow
-  labels need slight positive tracking (`0.05em–0.08em`).
-- Never set `font-optical-sizing: none`.
+- **Leave body text untracked:** do not apply positive or negative
+  `letter-spacing` to body copy under `20px`. Non-zero tracking disables
+  contextual alternates and ligatures in modern engines and fights variable-font
+  optical sizing.
+- **Headings & uppercase only:** display headings (`>= 24px`) may use subtle
+  negative tracking (`-0.015em` to `-0.03em`); small uppercase eyebrow labels
+  need slight positive tracking (`0.05em–0.08em`). Store copy in natural case
+  and uppercase via `text-transform: uppercase`.
+- **High-level CSS properties over raw tags:** use `font-weight`,
+  `font-optical-sizing: auto`, and `font-variant-numeric: tabular-nums` rather
+  than raw `font-variation-settings` or `font-feature-settings` tags, so
+  fallback fonts still honor them.
 
 ## 3. Wrapping, measure & truncation
 
-- **Root wrapping defaults:**
-  - `text-wrap: pretty` on body copy (`html` or paragraphs) to prevent orphans.
-  - `text-wrap: balance` on headings (`h1–h6`), short titles, captions, and
-    empty-state messages (1–3 lines). Never put `balance` on long paragraphs.
-- **Prose measure:** cap reading columns (paragraphs, lists, help copy) at
-  `~60–68ch` (`max-width: 65ch`). Wider containers are fine for tables and code,
-  not for prose lines.
-- **Wrap readable labels:** names, titles, filenames, emails, and chips should
-  wrap rather than getting cut with `...`. Reserve single-line truncation for
-  fixed-height table cells or read-only values (URLs, tokens), and ensure the
-  full value remains accessible.
-- **Keep controls single-line:** use `white-space: nowrap` on buttons, badges,
-  and table headers so labels don't awkwardly split mid-word.
+- **Deliberate wrapping:**
+  - `text-wrap: balance` on headings (`h1–h6`), short card titles, dialog headers,
+    and empty-state titles (1–3 lines).
+  - `text-wrap: pretty` on body copy and descriptions to avoid single-word
+    orphans on the final line.
+  - `white-space: nowrap` on buttons, status badges, and compact table headers.
+- **Cap reading measure:** limit paragraphs, list items, and help text to
+  `60–68ch` (`max-width: 65ch`). Let data tables, grids, and code blocks use
+  wider containers while prose above and below stays capped.
+- **Truncate only where height is fixed:** let names, titles, filenames, and
+  chips wrap naturally. Reserve single-line `text-overflow: ellipsis` or
+  `-webkit-line-clamp` for fixed-height rows, tokens, or URLs, and keep the full
+  string reachable.
+- **Underlines that clear descenders:** style prose links with
+  `text-underline-offset: 0.18em`, `text-decoration-thickness: from-font`, and
+  `text-decoration-skip-ink: auto` so underlines never slice through `g`, `p`,
+  or `y`.
 
 ## 4. Numbers, code & micro-typography
 
-- **Tabular figures:** apply `font-variant-numeric: tabular-nums` to timers,
-  counters, prices, file sizes, stats, and table columns so digits align and
-  never jitter as values change. Apply it to the numeric element (not a whole
-  paragraph) so word spacing isn't affected.
-- **Real punctuation in UI copy:** use real apostrophes/quotes (`’`, `“`, `”`)
-  and ellipsis (`…`) in user-facing strings; keep straight quotes in code.
-- **Monospace sizing:** monospace faces read visually wider than sans-serif at
-  the same pixel size — set inline code slightly smaller (`~0.875em`–`0.9em`)
-  and disable ligatures (`font-variant-ligatures: none`) on code blocks so
-  `!=` and `=>` stay distinct characters.
+- **Tabular figures on changing or aligned numbers:** apply
+  `font-variant-numeric: tabular-nums` to counters, timers, prices, percentages,
+  pagination ranges, file sizes, and numeric table columns so digits align and
+  never shift surrounding text. Scope it to numeric elements rather than body
+  paragraphs.
+- **Distinguishable identifiers:** on order IDs, API keys, commit hashes, and
+  verification codes, use monospace (or `font-variant-numeric: tabular-nums slashed-zero`)
+  so `0`/`O` and `1`/`l`/`I` never collide.
+- **Monospace balance:** monospace glyphs run wider per character than sans-serif;
+  size inline `<code>` around `0.875em–0.9em` with subtle padding/fill, and set
+  `font-variant-ligatures: none` on `code`, `pre`, `kbd`, and `samp` so `!=` and
+  `=>` render literally.
+- **Real punctuation in UI strings:** use curly quotes and apostrophes (`’`,
+  `“`, `”`), real ellipsis (`…`), en-dash (`–`) for ranges, multiplication sign
+  (`×`) for dimensions, and non-breaking spaces (`\u00A0`) between numbers and
+  short units (`16\u00A0px`, `24\u00A0MB`); keep straight quotes inside code.
 
-## 5. Responsive type & mobile inputs
+## 5. Font loading, mobile inputs & icon pairing
 
-- **Minimum 16px on mobile inputs:** form inputs (`input`, `textarea`, `select`)
-  must be at least `16px` on touch devices so iOS Safari does not zoom the
-  viewport on focus. Never disable pinch zoom (`user-scalable=no` or
-  `maximum-scale=1`).
-- **Sticky header offset:** anchor headings under a sticky header need
-  `scroll-margin-top` matching the header height + breathing room.
-- **Webfonts:** never add a new font dependency yourself; ensure existing
-  webfonts use `font-display: swap` and `.woff2`.
-
-## 6. Text contrast & icons beside text
-
-- Every text tier (primary, secondary, muted, placeholder) must hold WCAG AA
-  contrast (`>= 4.5:1` for normal text, `>= 3:1` for large text) in every theme
-  the project ships.
-- Size icons proportionally to adjacent text (e.g. `16px` beside `14–16px` text,
-  `14px` beside `12–13px` text), keep `flex-shrink: 0`, and match stroke weight
-  consistently across the icon set.
+- **Zero font-swap layout shift:** keep `font-display: swap` (or `optional` on
+  fast app shells), serve `.woff2` only, and use framework font helpers
+  (e.g. `next/font` or metric-matched `size-adjust` fallbacks) so headings and
+  buttons do not jump when webfonts arrive. Never add unrequested font families.
+- **Minimum `16px` on mobile inputs:** keep `<input>`, `<textarea>`, and
+  `<select>` at `>= 16px` on touch viewports so iOS Safari never auto-zooms the
+  page on focus. Never lock viewport zoom with `maximum-scale=1` or
+  `user-scalable=no`.
+- **Sticky anchor clearance:** headings targeted by `#hash` links beneath sticky
+  headers need `scroll-margin-top` matching header height plus breathing room.
+- **Match icon weight and size to text:** pair `16px` icons with `14–16px` text
+  (`14px` icons with `12–13px` text), `flex-shrink: 0`, `currentColor`, and one
+  consistent stroke width matched to the text weight (`~1.5px` beside regular
+  `400`, `~1.75–2px` beside medium/semibold `500–600`).

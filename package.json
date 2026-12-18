@@ -1,8 +1,35 @@
 {
   "name": "uipolish",
-  "version": "0.1.0",
-  "description": "Polish any frontend from your coding agent: brand-neutral MCP craft sweep and design rules.",
+  "version": "1.1.0",
+  "description": "Polish any frontend from your coding agent without touching your brand: MCP server and installable agent skill.",
   "private": true,
+  "homepage": "https://uipolish.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cortez/uipolish.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cortez/uipolish/issues"
+  },
+  "author": {
+    "name": "Joseph Cortez",
+    "url": "https://cortez.io"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "cursor",
+    "antigravity",
+    "codex",
+    "frontend",
+    "ui",
+    "design-engineering",
+    "accessibility",
+    "css"
+  ],
   "scripts": {
     "dev": "node scripts/bundle-content.mjs && next dev",
     "build": "node scripts/bundle-content.mjs && next build",

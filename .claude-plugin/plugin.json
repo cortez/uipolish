@@ -1,0 +1,25 @@
+{
+  "name": "uipolish",
+  "version": "1.1.0",
+  "description": "Polish any frontend from your coding agent without touching your brand: ordered 12-step UI craft sweep, read-only PR audit, and brand-neutral design rules.",
+  "author": {
+    "name": "Joseph Cortez",
+    "url": "https://cortez.io"
+  },
+  "homepage": "https://uipolish.com",
+  "repository": "https://github.com/cortez/uipolish",
+  "license": "MIT",
+  "keywords": [
+    "ui",
+    "frontend",
+    "design-engineering",
+    "accessibility",
+    "css",
+    "motion",
+    "polish",
+    "mcp",
+    "skills"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

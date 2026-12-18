@@ -1,65 +1,88 @@
-# States
+# States & layout stability
 
-Goal: the interface has a clear, calm answer for every moment — loading, empty,
-error, disabled, and success — not just the happy path with data.
+Goal: every screen and control has a calm, rock-steady answer for loading,
+empty, error, disabled, and success states, with zero layout shift before or
+after interaction.
 
-## 1. Loading
+## 1. Loading & zero-shift busy states
 
-- **No flicker under ~300ms:** fast responses should never flash a spinner or
-  skeleton. Delay showing loading indicators ~300ms; once shown, keep them
-  visible at least 400ms so they don't blink off immediately.
-- **Reserve layout space:** hold the height or `aspect-ratio` of async content
-  and images before they arrive so the page never jumps when data lands.
-- **Stable buttons while busy:** keep the button's width stable during async
-  submission (never shrink or reflow sibling controls). Ignore duplicate clicks
-  while pending (`aria-busy="true"` / `aria-disabled="true"`), and always
-  recover cleanly on error.
-- **Name the work when helpful:** prefer descriptive pending copy ("Saving…",
-  "Searching…") over generic "Loading…".
-- **Skeletons only for known layouts:** match the real content's structure and
-  proportions; keep skeletons still under `prefers-reduced-motion: reduce`.
+- **No flicker under ~300ms:** fast operations must never flash a spinner or
+  skeleton. Wait `~300ms` before showing a busy indicator; once shown, hold it
+  for at least `400ms` so it resolves cleanly instead of blinking.
+- **Lock button width while busy or swapping labels:** never let a button
+  collapse or widen siblings when `"Save changes"` swaps to a spinner or
+  `"Copy"` swaps to `"Copied"`. Stack the resting label and active spinner/label
+  in the same CSS grid cell (`display: inline-grid`; both children
+  `grid-area: 1 / 1`; inactive child `visibility: hidden`, never `display: none`).
+  Block duplicate submissions with `aria-busy="true"` / `disabled` and always
+  unlock cleanly on failure.
+- **Zero-shift active & focus states:**
+  - Never change `border-width` (`1px` → `2px`) on focus, selection, or error;
+    use `outline` or `box-shadow` rings so layout geometry never moves by `2px`.
+  - Never let bolding an active tab or filter pill push neighboring tabs
+    sideways; either keep font-weight constant (using surface/color contrast) or
+    reserve the bold label's width with a hidden `grid-area: 1 / 1` reserve span.
+- **Reserve async & media geometry:** give images, videos, embeds, charts, and
+  async panels explicit `aspect-ratio` or `min-height` matching loaded content
+  so below-the-fold elements never jump as data arrives.
+- **Descriptive pending labels & calm skeletons:** name the work (`"Saving…"`,
+  `"Exporting…"` rather than `"Loading…"`), mirror real layout proportions in
+  skeletons, and freeze skeleton shimmer under `prefers-reduced-motion: reduce`.
 
 ## 2. Empty states
 
-Never leave a bare `"No data"` or `"0 results"` string, or an empty table header
-row with nothing underneath.
+Never ship bare `"No data"`, `"0 results"`, or a stranded table header above
+blank space.
 
-- **True empty state:**
-  1. Clear one-line title ("No projects yet").
-  2. One short sentence of context or next-step guidance.
-  3. One primary action ("Create project") when an action exists.
-- **Search / filter empty state:** echo what was searched or filtered
-  (`No results for “…”`) and offer a one-click reset ("Clear filters").
+- **First-run / true empty state:**
+  1. Concise title naming what lives here (`"No deployments yet"`).
+  2. One short sentence explaining why or how items appear.
+  3. One primary action (`"Deploy project"`) when the user can create one.
+- **Search or filter empty state:** echo the active query (`No results for “…”`)
+  and provide a one-click `"Clear filters"` reset button.
 
-## 3. Errors & validation
+## 3. Form validation & error recovery
 
-- **Validate on blur or submit**, not on every keystroke during the user's first
-  attempt. Clear the error immediately once fixed.
-- **Actionable field errors:** place errors adjacent to the field (`4–6px`
-  below) at readable size, link them via `aria-invalid="true"` and
-  `aria-describedby`, and state how to fix the issue ("Password needs at least
-  8 characters", not "Invalid input"). Reserve or smoothly transition space so
-  forms don't jump jarringly.
-- **Mutation & network failures:** never silently swallow a failed fetch, save,
-  copy, or delete. Preserve the user's input, explain what failed in plain
-  language (no raw HTTP codes or stack traces), and provide a Retry action.
+- **Reward early, punish late:** do not paint red errors on every keystroke
+  while the user is typing a field for the first time. Validate on `blur` or
+  `submit`, then clear the error *immediately* on input once the value becomes
+  valid.
+- **Focus first error on submit:** when form submission fails validation, move
+  focus to the first invalid field and scroll it cleanly into view.
+- **Actionable inline field errors:** place errors `4–6px` below the field, link
+  them via `aria-invalid="true"` and `aria-describedby`, reserve or smoothly
+  disclose height so fields below don't snap-jump, and state the exact fix
+  (`"Enter a valid work email, like name@company.com"`, not `"Invalid input"`).
+- **Never block paste or discard user input:** never intercept `onPaste` on
+  password, email, or OTP fields. When a save, upload, copy, or network mutation
+  fails, keep everything the user typed intact, explain what failed in plain
+  language (no raw HTTP status codes or stack traces), and offer an immediate
+  `Retry` action.
+- **Composer shortcuts:** support `Cmd+Enter` / `Ctrl+Enter` submission on
+  multi-line comment and prompt `<textarea>` fields while keeping `Enter` for
+  newlines (or the established chat convention).
 
 ## 4. Disabled controls
 
-- Prefer an enabled control with clear validation over an unexplained disabled
-  button.
-- When a control is genuinely disabled, make the reason discoverable without
-  hovering, remove hover animations, and ensure reduced opacity stays legible.
+- Prefer keeping submit controls enabled and surfacing clear validation feedback
+  on click over leaving users guessing why a button is disabled.
+- When a control is genuinely unavailable (permissions, prerequisites, pending
+  work), explain why visibly in nearby help text (never in a hover-only `title`
+  attribute), suppress `:hover` / `:active` motion, and keep disabled labels
+  legible.
 
-## 5. Success, feedback & destructive actions
+## 5. Immediate feedback & destructive actions
 
-- **Immediate acknowledgment:** every action should respond visually within
-  ~100ms (press state, optimistic update where safe, or pending state).
-- **Inline feedback over noisy toasts:** if a change is already visible in
-  place, skip the toast. When using toasts, keep copy brief ("Saved"),
-  auto-dismiss after 4–6s (longer if actionable), and allow manual dismissal.
-- **Destructive confirmations:** confirm irreversible actions with specific
-  action verbs ("Delete project", not "OK" or "Yes"), danger styling on the
-  confirm button, and safe default focus on Cancel.
-- **Live regions:** announce visual-only status updates (e.g. "Copied", "Saved")
-  in a `role="status"` / `aria-live="polite"` region for screen readers.
+- **Sub-100ms acknowledgment:** every press or click needs instant tactile
+  feedback (`:active` state, optimistic toggle where safe, or pending state).
+- **Inline confirmation over toast spam:** if the result is already obvious in
+  context (a row appears, a toggle flips, a button shows `"Copied"`), skip the
+  toast. Reserve toasts for background completions or cross-view events, pause
+  timers on hover/focus, and allow dismissal.
+- **Destructive confirmations:** require explicit confirmation for irreversible
+  deletes or revocations, name the target on the danger button (`"Delete project"`,
+  never `"OK"` or `"Yes"`), and place initial focus on `"Cancel"` (or require
+  typing the resource name for high-blast-radius actions).
+- **Screen-reader parity:** announce silent visual updates (`"Copied"`,
+  `"Saved"`, `"3 results"`) inside a persistent `role="status"` /
+  `aria-live="polite"` element that stays mounted in the DOM.

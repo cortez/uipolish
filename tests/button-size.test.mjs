@@ -13,9 +13,7 @@ const ROOTS = ["src"];
 
 // Each exception names the file, a piece of text from the button's opening
 // tag that picks it out, and why it's small.
-const ALLOW = [
-  { file: "src/app/docs/polish/page.tsx", match: 'aria-label="UI Polish on GitHub"', reason: "GitHub, an icon beside the 32px theme toggle on the polish guide." },
-];
+const ALLOW = [];
 
 function tsxFiles(dir) {
   const out = [];

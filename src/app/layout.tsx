@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
-import { ThemeScript } from "@/ui/theme-toggle/theme-script";
+import { Google_Sans_Flex } from "next/font/google";
 import { AUTHOR, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/seo/site";
 import "../../foundation/tokens.css";
 import "./globals.css";
+import home from "./home.module.css";
+import prose from "./docs/polish/prose.module.css";
 
-const bdoGrotesk = localFont({
-  src: [
-    { path: "../assets/fonts/BDOGrotesk-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../assets/fonts/BDOGrotesk-Medium.woff2", weight: "500", style: "normal" },
-  ],
-  variable: "--font-bdo-grotesk",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
+const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-google-sans-flex",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -30,7 +22,6 @@ export const metadata: Metadata = {
   creator: AUTHOR.name,
   publisher: SITE_NAME,
   category: "technology",
-  // Canonicals are per page: one here would be inherited by every page.
   robots: {
     index: true,
     follow: true,
@@ -48,8 +39,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE.url] },
 };
 
-// The site follows the OS theme unless the visitor picks one (ThemeScript,
-// ThemeToggle); the browser chrome follows the OS (--ui-canvas).
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
@@ -60,17 +49,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // ThemeScript sets data-theme on <html> before paint, which React didn't render.
-    <html
-      lang="en"
-      className={`${bdoGrotesk.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={googleSansFlex.variable}>
       <head>
-        <ThemeScript />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="UI Polish for language models" />
+        <link rel="alternate" type="text/markdown" href="/skill.md" title="UI Polish agent skill" />
       </head>
-      <body>{children}</body>
+      <body>
+        <div className={prose.shell}>
+          <a className={home.skip} href="#content">
+            Skip to content
+          </a>
+          <main id="content" tabIndex={-1} className={prose.main}>
+            {children}
+          </main>
+        </div>
+      </body>
     </html>
   );
 }

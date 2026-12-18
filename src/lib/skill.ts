@@ -6,7 +6,7 @@ import { abs } from "@/lib/seo/site";
 // pass, the ten principles, every rule topic and the checklist. Served two
 // ways: /skill.md (agent skill) and /rules.md (plain Markdown).
 
-const ORDER = ["foundations", "spacing", "typography", "surfaces", "states", "accessibility", "motion", "copy", "antipatterns"];
+const ORDER = ["foundations", "spacing", "typography", "surfaces", "states", "accessibility", "motion", "copy", "antipatterns", "details"];
 
 export const SKILL_DESCRIPTION =
   "Universal frontend craft sweep for coding agents: ordered polish pass and brand-neutral rules for spacing, typography, contrast, states, accessibility, motion, responsive layout and copy. Use when polishing, writing, changing or reviewing any user interface.";
@@ -35,5 +35,5 @@ export async function rulesMarkdown() {
 }
 
 export async function skillMarkdown() {
-  return `---\nname: ui-polish\ndescription: ${JSON.stringify(SKILL_DESCRIPTION)}\n---\n\n${await body()}`;
+  return `---\nname: uipolish\ndescription: ${JSON.stringify(SKILL_DESCRIPTION)}\n---\n\n${await body()}`;
 }

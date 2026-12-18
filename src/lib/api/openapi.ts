@@ -1,4 +1,5 @@
 import { ruleTopics } from "@/lib/api/catalog";
+import { FRAMEWORKS, MODES, SURFACES } from "@/lib/polish";
 import { GITHUB_URL, SITE_NAME, abs, siteUrl } from "@/lib/seo/site";
 
 // OpenAPI 3.1 for the read-only REST API.
@@ -14,7 +15,7 @@ export async function openApiDocument() {
     openapi: "3.1.0",
     info: {
       title: `${SITE_NAME} API`,
-      version: "2.0.0",
+      version: "2.1.0",
       summary: "Framework-agnostic, brand-neutral frontend craft rules and polish sweep as JSON.",
       description: `Read-only access to the ${SITE_NAME} polish sweep and craft rules: the same content the MCP server at ${abs("/mcp")} serves. Every error is JSON with a stable \`code\`, a \`message\` and a \`hint\`.`,
       contact: { name: SITE_NAME, url: GITHUB_URL },
@@ -39,9 +40,17 @@ export async function openApiDocument() {
         get: {
           operationId: "getRule",
           tags: ["rules"],
-          summary: "Get the rules for one topic",
-          description: "Concrete checks and guidance for one topic, as Markdown. Read the topic before editing UI that touches it.",
-          parameters: [{ name: "topic", in: "path", required: true, description: "Topic from listRuleTopics.", schema: { type: "string", enum: topics } }],
+          summary: "Get the rules for one topic (or a tailored polish pass)",
+          description:
+            "Concrete checks and guidance for one topic, as Markdown. When topic is `polish`, optional query parameters (`mode`, `framework`, `surface`, `focus`, `scope`) tailor the generated pass or read-only audit.",
+          parameters: [
+            { name: "topic", in: "path", required: true, description: "Topic from listRuleTopics.", schema: { type: "string", enum: topics } },
+            { name: "mode", in: "query", required: false, description: 'For topic=polish: "fix" (default) or "review" (read-only audit).', schema: { type: "string", enum: [...MODES] } },
+            { name: "framework", in: "query", required: false, description: "For topic=polish: frontend stack.", schema: { type: "string", enum: [...FRAMEWORKS] } },
+            { name: "surface", in: "query", required: false, description: "For topic=polish: kind of UI surface.", schema: { type: "string", enum: [...SURFACES] } },
+            { name: "focus", in: "query", required: false, description: "For topic=polish: comma-separated step ids.", schema: { type: "string" } },
+            { name: "scope", in: "query", required: false, description: "For topic=polish: target route, flow or component.", schema: { type: "string" } },
+          ],
           responses: {
             "200": jsonBody(ref("Rule"), "The rules."),
             "404": error("No such topic (code topic_not_found). Includes available topics."),

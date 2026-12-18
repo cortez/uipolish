@@ -1,0 +1,29 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "uipolish",
+  "description": "Universal frontend craft sweep and brand-neutral design rules for coding agents.",
+  "owner": {
+    "name": "Joseph Cortez",
+    "url": "https://cortez.io"
+  },
+  "plugins": [
+    {
+      "name": "uipolish",
+      "description": "Polish any frontend from your coding agent without touching your brand: ordered 12-step craft sweep, read-only UI audit, and 9 framework-agnostic rule guides.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Joseph Cortez",
+        "url": "https://cortez.io"
+      },
+      "homepage": "https://uipolish.com",
+      "repository": "https://github.com/cortez/uipolish",
+      "license": "MIT",
+      "category": "development",
+      "source": "./",
+      "skills": [
+        "./skills/uipolish"
+      ],
+      "mcpServers": "./.mcp.json"
+    }
+  ]
+}

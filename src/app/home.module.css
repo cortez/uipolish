@@ -1,36 +1,4 @@
-/* Centered single-column composition: zero boxes, zero dividers, zero headers.
-   BDO Grotesk at 400, single consistent font size (--ui-text-md). */
-
-.page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100dvh;
-  padding: clamp(var(--ui-space-5), 5vw, var(--ui-space-8));
-  padding-bottom: clamp(var(--ui-space-7), 8vh, var(--ui-space-8));
-  font-size: var(--ui-text-md);
-  line-height: var(--ui-leading-prose);
-}
-
-.col {
-  display: grid;
-  gap: 28px;
-  width: 100%;
-  max-width: 340px;
-}
-
-.col:focus {
-  outline: none;
-}
-
-/* ---------- Hero ---------- */
-
-.hero {
-  display: grid;
-  justify-items: start;
-  gap: 28px;
-  scroll-margin-top: var(--ui-space-6);
-}
+/* Shared logo sparkle geometry, footer link strip, and skip link used across / and /docs/polish. */
 
 .logo {
   color: var(--ui-foreground);
@@ -41,53 +9,33 @@
   transform-origin: center;
 }
 
-.title {
-  margin: 0;
-  max-width: 38ch;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-}
-
-/* ---------- Controls ---------- */
-
-.controls {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-}
-
-/* ---------- Footer ---------- */
-
-.footer {
-  width: fit-content;
-}
-
 .endpoints {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ui-space-1) var(--ui-space-4);
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
 }
 
 .endpoint {
-  display: inline-flex;
-  align-items: center;
-  padding-block: 2px;
-  color: var(--ui-muted);
+  color: var(--ui-foreground);
+  line-height: 1;
   text-decoration: none;
-  transition: color var(--ui-dur-instant) var(--ui-ease-color);
+  white-space: nowrap;
 }
 
 @media (pointer: coarse) {
   .endpoint {
+    display: inline-flex;
+    align-items: center;
     min-height: var(--ui-control-md);
   }
 }
 
 @media (hover: hover) {
   .endpoint:hover {
-    color: var(--ui-foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--ui-border-strong);
+    text-underline-offset: 3px;
   }
 }
 
@@ -96,25 +44,6 @@
   outline: var(--ui-ring-focus);
   outline-offset: 2px;
 }
-
-.tools {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-1);
-  margin-inline-end: calc(var(--ui-space-2) * -1);
-}
-
-.tools > * {
-  --button-fg: var(--ui-muted);
-}
-
-@media (hover: hover) {
-  .tools > *:hover {
-    --button-fg: var(--ui-foreground);
-  }
-}
-
-/* ---------- Skip link ---------- */
 
 .skip {
   position: fixed;
@@ -128,7 +57,7 @@
   border-radius: var(--ui-radius-button);
   background: var(--ui-ink);
   color: var(--ui-on-ink);
-  font-size: var(--ui-text-md);
+  font: inherit;
   text-decoration: none;
 }
 

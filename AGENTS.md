@@ -2,22 +2,22 @@
 
 UI Polish polishes any frontend from your coding agent without touching your
 brand: an MCP server with an ordered 12-step polish pass, framework-agnostic
-design rules, a REST API, and an installable agent skill (`skills/ui-polish`),
+design rules, a REST API, and an installable agent skill (`skills/uipolish`),
 all published from the same source files. Change the source once and every
 surface follows.
 
 To *use* UI Polish in another project, see
-[skills/ui-polish/SKILL.md](skills/ui-polish/SKILL.md) instead.
+[skills/uipolish/SKILL.md](skills/uipolish/SKILL.md) instead.
 
 ## Where things live
 
 - `src/lib/polish.ts`: the ordered 12-step frontend polish pass shared by the
-  MCP `polish` tool, `/docs/polish`, `/llms.txt`, and `skills/ui-polish`.
+  MCP `polish` tool, `/docs/polish`, `/llms.txt`, and `skills/uipolish`.
 - `foundation/opinions.md`: the ten universal craft calls every rule shares.
 - `foundation/rules/*.md`, `checklist.md`: the brand-neutral design rules.
 - `foundation/tokens.css`: the internal site tokens used by `src/`.
 - `foundation/skill-template.md`: the skill template. `npm run skill` writes
-  `skills/ui-polish/` from it, the rules and `src/lib/polish.ts`; never edit
+  `skills/uipolish/` from it, the rules and `src/lib/polish.ts`; never edit
   `skills/` by hand.
 - `scripts/bundle-content.mjs`: bundles `foundation/` into
   `src/lib/content-bundle.json` (gitignored) at build time so runtime handlers
@@ -49,4 +49,4 @@ npm run lint
 npm run build && npm test   # or BASE_URL=http://localhost:3000 npm test
 ```
 
-`npm test` fails if `skills/ui-polish` is out of date with `foundation/`.
+`npm test` fails if `skills/uipolish` is out of date with `foundation/`.

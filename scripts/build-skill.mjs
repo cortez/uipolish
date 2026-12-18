@@ -1,4 +1,4 @@
-// Builds skills/ui-polish/ from foundation/ and src/lib/polish.ts.
+// Builds skills/uipolish/ from foundation/ and src/lib/polish.ts.
 //   node scripts/build-skill.mjs          write
 //   node scripts/build-skill.mjs --check  verify up to date
 
@@ -8,7 +8,7 @@ import { DEFAULT_POLISH_PASS } from "../src/lib/polish.ts";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const FOUNDATION = path.join(ROOT, "foundation");
-const OUT = path.join(ROOT, "skills", "ui-polish");
+const OUT = path.join(ROOT, "skills", "uipolish");
 
 const read = (...p) => readFileSync(path.join(...p), "utf8");
 
@@ -55,7 +55,7 @@ if (process.argv.includes("--check")) {
   const have = current();
   const stale = [...new Set([...want.keys(), ...have.keys()])].filter((k) => want.get(k) !== have.get(k));
   if (stale.length) {
-    console.error(`skills/ui-polish is out of date (${stale.join(", ")}). Run: npm run skill`);
+    console.error(`skills/uipolish is out of date (${stale.join(", ")}). Run: npm run skill`);
     process.exit(1);
   }
 } else {
@@ -64,5 +64,5 @@ if (process.argv.includes("--check")) {
     mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
     writeFileSync(path.join(OUT, rel), content);
   }
-  console.log(`wrote ${want.size} files to skills/ui-polish`);
+  console.log(`wrote ${want.size} files to skills/uipolish`);
 }

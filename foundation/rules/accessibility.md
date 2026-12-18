@@ -1,64 +1,79 @@
 # Accessibility & keyboard
 
 Goal: every interactive flow works effortlessly by keyboard, screen reader,
-touch, and high-contrast modes — without breaking the visual design.
+touch, zoom, and forced-colors modes, without compromising visual clarity.
 
-## 1. Semantic HTML first
+## 1. Semantic HTML & structure
 
-- Use native `<button type="button">` for actions and `<a href>` for
-  navigation. Never ship clickable `<div>` or `<span>` elements.
-- Never nest interactive elements (`<button>` inside a clickable card, `<a>`
-  inside `<a>`). Use a stretched primary link and lift secondary controls with
-  `position: relative`.
-- Use proper document landmarks (`<header>`, `<nav aria-label="…">`, `<main>`,
-  `<footer>`), one `<h1>` per view, and never skip heading levels.
-- Provide a skip-to-content link as the first focusable element on pages with
-  navigation.
+- **Native interactive elements:** use `<button type="button">` for actions
+  (explicitly setting `type` so buttons inside forms don't accidentally submit)
+  and `<a href>` for navigation and URLs (preserving Cmd/Ctrl-click and
+  middle-click to open in a new tab). Never use clickable `<div>` or `<span>`.
+- **Zero nested interactives:** never place a `<button>` or `<a>` inside a
+  clickable card `<a>` or `<button>`. Render the card as a static container
+  (`position: relative`), stretch the primary `<a>` hit area via
+  `::after { content: ""; position: absolute; inset: 0; }`, and lift secondary
+  action buttons above it with `position: relative; z-index: 1`.
+- **Landmarks & heading hierarchy:** include `<header>`, `<nav aria-label="…">`,
+  `<main id="content" tabIndex={-1}>`, and `<footer>`; keep exactly one `<h1>`
+  per view with descending heading levels (`h1` → `h2` → `h3`, never picking a
+  tag for its font size); place a visually hidden `:focus-visible`
+  skip-to-content link first in tab order on pages with navigation.
 
-## 2. Focus management
+## 2. Focus rings & overlay focus traps
 
-- Every interactive control must show a clear, un-animated `:focus-visible`
-  indicator on every surface and theme it sits on (WCAG AA >= 3:1 contrast).
-- Never remove focus outlines (`outline: none`) without a visible replacement.
-  Never let an ancestor's `overflow: hidden` clip focus rings.
-- **Overlays (dialogs, drawers, sheets, popovers):**
-  - Trap focus inside modal dialogs while open (or mark background `inert`).
-  - Close on `Escape`.
-  - Return focus to the exact trigger element when closed.
-  - Lock background scroll cleanly without layout shift.
+- **High-contrast `:focus-visible` everywhere:** every interactive control needs
+  a crisp, un-animated `:focus-visible` ring (`>= 3:1` against adjacent fills)
+  across light, dark, and accent surfaces. Never set `outline: none` without a
+  visible replacement, and never let `overflow: hidden` clip a ring.
+- **Modals, drawers & sheets:**
+  - Prefer native `<dialog>` (`showModal()`) or a battle-tested headless primitive
+    (Radix, Base UI, React Aria, Headless UI).
+  - Mark background siblings `inert` (or trap Tab/Shift+Tab cleanly inside).
+  - Dismiss on `Escape` (unless an inner combobox/menu consumes `Escape` first).
+  - Restore focus to the exact trigger element on close (or the next logical
+    item if the trigger was deleted).
+  - Lock background page scroll cleanly (`scrollbar-gutter: stable` +
+    `overscroll-behavior: contain`) with zero horizontal jump.
 
 ## 3. Keyboard navigation patterns
 
-- Tab order must match visual reading order; never use positive `tabindex`
-  values (`tabindex="1"`, etc.).
-- Composite widgets (tabs, menus, listboxes, radio groups, toolbars) should
-  support Arrow-key navigation (roving `tabindex` or `aria-activedescendant`),
-  `Home`/`End`, and `Enter`/`Space` activation.
-- Scrollable `overflow-x: auto` regions (tables, code blocks) without focusable
-  children need `tabindex="0"` and an accessible name so keyboard users can
-  scroll them.
+- **Natural tab order:** DOM order must follow visual reading order; never use
+  positive `tabindex` (`tabindex="1"`).
+- **Composite widgets (roving `tabindex`):** tab bars, menus, radio groups,
+  segmented controls, and toolbars take a single Tab stop for the group, move
+  between items with Arrow keys + `Home`/`End`, and activate with `Enter`/`Space`.
+- **Keyboard-scrollable regions:** horizontal `overflow-x: auto` wrappers around
+  wide tables or `<pre>` code blocks that contain no focusable children need
+  `tabindex="0"` and `role="region"` + `aria-label` so keyboard users can scroll
+  them with Arrow keys.
 
-## 4. Forms, labels & announcements
+## 4. Forms, mobile keyboards & live announcements
 
-- Pair every input with a visible `<label htmlFor="…">` (never rely on
-  `placeholder` as a label).
-- Group related radios or checkboxes inside `<fieldset>` with a `<legend>`.
-- Link validation errors via `aria-invalid="true"` and `aria-describedby`
-  pointing to the error element's `id`.
-- Add standard `autocomplete` attributes (`email`, `name`, `current-password`,
-  `one-time-code`) so password managers and autofill work smoothly.
-- Give every icon-only button a concise `aria-label`; mark decorative SVGs
-  `aria-hidden="true"`; give images meaningful `alt` (or `alt=""` if
-  decorative).
-- Announce visual-only state updates ("Copied", "Saved", filter result counts)
-  in a `role="status"` / `aria-live="polite"` region; reserve `role="alert"`
-  for urgent errors.
+- **Explicit labels:** pair every field with a visible `<label htmlFor="…">`
+  (or `aria-label` on self-evident search/filter bars). Placeholders vanish on
+  input and never substitute for labels.
+- **Grouping & error wiring:** wrap related checkboxes or radios in `<fieldset>`
+  + `<legend>`; wire errors with `aria-invalid="true"` and `aria-describedby`
+  pointing to the inline error's `id`.
+- **Autofill & mobile virtual keyboards:** set accurate `autocomplete` tokens
+  (`email`, `username`, `current-password`, `new-password`, `one-time-code`,
+  `cc-number`), `inputMode` (`numeric`, `decimal`, `email`, `tel`, `search`,
+  `url`), and `enterKeyHint` (`search`, `send`, `next`, `done`) so password
+  managers and mobile keyboards work without friction.
+- **Non-text labels & live regions:** give icon-only controls a concise
+  `aria-label` naming the action (`"Copy link"`, not `"Copy icon"`), mark
+  decorative SVGs `aria-hidden="true"`, give meaningful images descriptive `alt`
+  (or `alt=""` if purely decorative), and announce silent visual changes
+  (`"Copied"`, `"Saved"`, filter result counts) inside a mounted `role="status"`
+  live region (reserving `role="alert"` for urgent failures).
 
-## 5. Forced colors & zoom
+## 5. Forced colors, reduced transparency & zoom
 
-- Support Windows High Contrast / Forced Colors (`@media (forced-colors: active)`):
-  if controls rely on `box-shadow` or subtle background fills instead of
-  `border`, add a `1px solid transparent` border or forced-colors outline so
-  edges and focus rings never vanish.
-- Verify layouts stay readable and unclipped at `200%` browser zoom (`min-height`
-  instead of rigid fixed heights on text containers; never `user-scalable=no`).
+- **Windows High Contrast (`@media (forced-colors: active)`):** controls that
+  rely on `box-shadow` rings or subtle fills instead of CSS `border` vanish in
+  forced-colors mode unless given `border: 1px solid transparent` (or an
+  explicit forced-colors border/outline).
+- **200% zoom & text scaling:** use `min-height` rather than fixed `height` on
+  text-bearing containers, fluid widths, and `rem`/scalable spacing so nothing
+  clips or overlaps at `200%` browser zoom.

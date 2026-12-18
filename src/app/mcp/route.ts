@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
-import { SERVER_INSTRUCTIONS, TOOLS, callTool } from "@/lib/mcp/tools";
+import {
+  PROMPTS,
+  SERVER_INSTRUCTIONS,
+  TOOLS,
+  callTool,
+  getPrompt,
+  listResources,
+  readResource,
+} from "@/lib/mcp/tools";
 
 export const runtime = "nodejs";
 
 // Minimal MCP server: JSON-RPC 2.0 over one HTTP POST endpoint (Streamable
-// HTTP transport). Serves the polish pass and design rules from static
-// in-memory data with zero file reads per request.
+// HTTP transport). Serves tools, slash prompts, and @-mentionable rule
+// resources from static in-memory data with zero file reads per request.
 
 type JsonRpcRequest = {
   jsonrpc: "2.0";
@@ -21,6 +29,7 @@ type JsonRpcResponse =
 const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
+const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
 
 const SERVER_INFO = { name: "uipolish", version: "1.1.0" };
@@ -29,15 +38,27 @@ const GET_CACHE = { ...CORS, "cache-control": "public, s-maxage=86400, stale-whi
 
 const INITIALIZE_RESULT = {
   protocolVersion: "2024-11-05",
-  capabilities: { tools: { listChanged: false } },
+  capabilities: {
+    tools: { listChanged: false },
+    prompts: { listChanged: false },
+    resources: { listChanged: false },
+  },
   serverInfo: SERVER_INFO,
   instructions: SERVER_INSTRUCTIONS,
 };
 const TOOLS_LIST_RESULT = { tools: TOOLS };
+const PROMPTS_LIST_RESULT = { prompts: PROMPTS };
 const INFO_PAYLOAD = {
   message: "UI Polish MCP server. Polish any frontend from your coding agent. POST JSON-RPC 2.0 requests here.",
   serverInfo: SERVER_INFO,
   tools: TOOLS.map((t) => ({ name: t.name, description: t.description })),
+  prompts: PROMPTS.map((p) => ({ name: p.name, description: p.description })),
+  fallbacks: {
+    skill: "https://uipolish.com/skill.md",
+    llms: "https://uipolish.com/llms.txt",
+    docs: "https://uipolish.com/docs/polish",
+    openapi: "https://uipolish.com/openapi.json",
+  },
 };
 
 const ok = (id: JsonRpcRequest["id"], result: unknown): JsonRpcResponse => ({ jsonrpc: "2.0", id: id ?? null, result });
@@ -53,6 +74,7 @@ async function dispatch(req: JsonRpcRequest): Promise<JsonRpcResponse | null> {
       return ok(req.id, INITIALIZE_RESULT);
     case "initialized":
     case "notifications/initialized":
+    case "notifications/cancelled":
       return null;
     case "ping":
       return ok(req.id, {});
@@ -67,6 +89,25 @@ async function dispatch(req: JsonRpcRequest): Promise<JsonRpcResponse | null> {
       } catch (e) {
         return err(req.id, INTERNAL_ERROR, (e as Error).message);
       }
+    }
+    case "prompts/list":
+      return ok(req.id, PROMPTS_LIST_RESULT);
+    case "prompts/get": {
+      const name = typeof req.params?.name === "string" ? req.params.name : "";
+      const args = (req.params?.arguments as Record<string, unknown>) ?? {};
+      const prompt = getPrompt(name, args);
+      return prompt ? ok(req.id, prompt) : err(req.id, INVALID_PARAMS, `Prompt not found: ${name}`);
+    }
+    case "resources/list":
+      return ok(req.id, { resources: await listResources() });
+    case "resources/templates/list":
+      return ok(req.id, { resourceTemplates: [] });
+    case "resources/read": {
+      const uri = typeof req.params?.uri === "string" ? req.params.uri : "";
+      const resource = await readResource(uri);
+      return resource
+        ? ok(req.id, { contents: [resource] })
+        : err(req.id, INVALID_PARAMS, `Resource not found: ${uri}`);
     }
     default:
       return err(req.id, METHOD_NOT_FOUND, `Method not found: ${req.method}`);

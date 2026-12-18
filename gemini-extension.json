@@ -1,0 +1,13 @@
+{
+  "name": "uipolish",
+  "version": "1.1.0",
+  "description": "Polish any frontend from your coding agent without touching your brand.",
+  "skills": [
+    "skills/uipolish"
+  ],
+  "mcpServers": {
+    "uipolish": {
+      "httpUrl": "https://uipolish.com/mcp"
+    }
+  }
+}
