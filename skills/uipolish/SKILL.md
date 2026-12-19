@@ -17,7 +17,8 @@ When asked to run UI Polish (or polish, refine, or audit a frontend):
 - **With MCP connected** (`https://uipolish.com/mcp`): call `polish` with any
   known `scope`, `paths`, `framework`, `surface` (pass `"ai-app"` only for AI
   apps), `focus` steps, or `mode` (`"fix"` default, or `"review"` for a
-  read-only severity-ranked audit), then follow the ordered sweep:
+  read-only severity-ranked audit), or use `audit_code(code, filename?)` for a
+  fast deterministic static scan on a snippet/file, then follow the ordered sweep:
   1. Inventory routes, tokens, component library, themes and duplicated primitives.
   2. Consolidate duplicated or ad-hoc controls into the project's own canonical
      components without overwriting the project's visual identity.

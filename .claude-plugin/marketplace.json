@@ -9,8 +9,8 @@
   "plugins": [
     {
       "name": "uipolish",
-      "description": "Polish any frontend from your coding agent without touching your brand: ordered 12-step craft sweep, read-only UI audit, and 9 framework-agnostic rule guides.",
-      "version": "1.1.0",
+      "description": "Polish any frontend from your coding agent without touching your brand: ordered 12-step craft sweep, read-only PR audit, deterministic code scanner, and 10 framework-agnostic rule guides.",
+      "version": "1.2.0",
       "author": {
         "name": "Joseph Cortez",
         "url": "https://cortez.io"

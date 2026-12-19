@@ -58,7 +58,16 @@ Zero local process to run. Streamable HTTP MCP server with tools, slash prompts,
   ```
 - **VS Code / Windsurf / Zed / `.mcp.json`:** Click **[Install MCP in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522uipolish%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fuipolish.com%252Fmcp%2522%257D)** or point any Streamable HTTP MCP client at `https://uipolish.com/mcp`.
 
-### 3. Zero-install prompt (paste straight into any chat)
+### 3. Run the instant static scanner (zero setup, `<100ms`)
+
+Scan any frontend repo or just your current PR diff for deterministic craft bugs (`100vh`, `transition: all`, missing `:focus-visible`, clickable `<div>`s, layout transitions, positive `tabIndex`, missing `alt`, small mobile inputs, vague button labels, `z-index` sprawl):
+
+```sh
+npx github:cortez/uipolish
+npx github:cortez/uipolish --diff main --markdown --fail-on high
+```
+
+### 4. Zero-install prompt (paste straight into any chat)
 
 No setup needed. Works in any coding agent immediately:
 
@@ -68,10 +77,27 @@ Use https://uipolish.com/mcp if connected, or read https://uipolish.com/skill.md
 
 ---
 
+## Before & after examples
+
+UI Polish fixes concrete craft defects directly inside your existing stack and tokens:
+
+| Defect | Before | After |
+|---|---|---|
+| **Loading button jumps width** | `<button>{loading ? <Spinner /> : "Save"}</button>` | Stack label & spinner in one `grid-area: 1 / 1` cell (`visibility: hidden`), plus `300ms` busy delay |
+| **Mobile viewport clipping** | `min-height: 100vh;` | `min-height: 100dvh;` + `env(safe-area-inset-bottom)` on fixed chrome |
+| **Keyboard-hostile clickable div** | `<div onClick={open}>Settings</div>` | `<button type="button" onClick={open}>Settings</button>` with `:focus-visible` ring (`≥ 3:1`) |
+| **Popover scales from center** | `transform: scale(0);` | `transform-origin: top right; transform: scale(0.96); opacity: 0;` |
+| **Layout-thrashing transition** | `transition: all 0.3s ease;` | `transition: transform 160ms ease-out, opacity 160ms ease-out;` |
+| **Vague confirmation dialog** | `<button>OK</button>` | `<button>Delete API key</button>` with safe default focus on Cancel |
+
+---
+
 ## Prompts to try
 
 Once installed (or pasted), ask your agent:
 
+- **Pre-PR branch sweep (`/polish-diff` or `/review-diff`):**
+  > `Run /polish-diff against main so only the UI files I changed in this branch get polished.`
 - **Full frontend sweep:**
   > `Run UI Polish on this project. Keep our existing design system and brand.`
 - **Focus on one route or flow:**
@@ -133,8 +159,9 @@ Remote MCP server at `https://uipolish.com/mcp` (Streamable HTTP, JSON-RPC 2.0):
 |---|---|
 | `polish(scope?, paths?, framework?, surface?, focus?, mode?)` | Ordered 12-step frontend craft sweep (`mode: "fix"`, default) or read-only severity-ranked audit (`mode: "review"`); AI interface checks included when `surface: "ai-app"` |
 | `get_rules(topic?, topics?)` | Load one or multiple craft rule files in a single call (`foundations`, `spacing`, `typography`, `surfaces`, `states`, `accessibility`, `motion`, `copy`, `antipatterns`, `details`, `checklist`, `polish`, `all`) |
+| `audit_code(code, filename?)` | Fast, deterministic static scan of any CSS/HTML/JSX/TSX/Vue/Svelte/Astro snippet for high-signal craft bugs with line numbers and exact fixes |
 
-- **Built-in MCP slash prompts (`prompts/list`):** `/polish`, `/review`, `/polish-ai-app`.
+- **Built-in MCP slash prompts (`prompts/list`):** `/polish`, `/review`, `/polish-ai-app`, `/polish-diff`, `/review-diff`.
 - **Built-in MCP `@` resources (`resources/list`):** `uipolish://polish` and `uipolish://rules/{topic}`.
 - **HTTP, Discovery & Markdown endpoints (for agents without MCP):**
   - `https://uipolish.com/skill.md` and `https://uipolish.com/rules.md` (`/rules/{topic}.md` for single topics; `Accept: text/markdown` supported on pages).

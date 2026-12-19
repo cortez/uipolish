@@ -1,3 +1,4 @@
+import { formatAuditMarkdown } from "@/lib/audit";
 import { getChecklist, getRule, listRuleTopics } from "@/lib/content";
 import { DEFAULT_POLISH_PASS, FRAMEWORKS, MODES, STEP_IDS, SURFACES, buildPolishPass } from "@/lib/polish";
 import { rulesMarkdown } from "@/lib/skill";
@@ -5,6 +6,8 @@ import { rulesMarkdown } from "@/lib/skill";
 export const SERVER_INSTRUCTIONS = `UI Polish runs a universal frontend craft sweep from your coding agent, elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy while preserving the project's own brand and design system.
 
 Call polish to run the ordered sweep over the user's frontend (marketing sites, dashboards, SaaS, e-commerce, mobile web, internal tools, AI apps). Pass scope, paths, framework, surface, focus, or mode ("fix" default, or "review" for a read-only severity-ranked audit) when known. Consolidate duplicated primitives into the project's own components and tokens; never overwrite the project's visual identity.
+
+Call audit_code(code, filename?) for an instant deterministic static scan of any CSS, HTML, JSX/TSX, Vue, Svelte, or Astro snippet to catch high-signal craft bugs (transition: all, 100vh, missing :focus-visible, clickable divs, layout transitions, small mobile inputs, vague button labels, z-index sprawl).
 
 During the sweep or before writing new UI, call get_rules(topic) (or pass topics: [...] to load multiple topics in one call) for concrete checks on foundations, typography, spacing, surfaces, states, accessibility, motion, copy, antipatterns, details (optional signature craft recipes like TextMorph label/counter morphing, ::before press scaling, CSS linear() springs, and zero-shift busy states), or checklist.`;
 
@@ -76,6 +79,25 @@ export const TOOLS: Tool[] = [
       },
     },
   },
+  {
+    name: "audit_code",
+    description:
+      "Run a fast, deterministic static UI craft scan on a CSS, HTML, JSX/TSX, Vue, Svelte, or Astro snippet. Flags concrete high-signal defects (transition: all, 100vh, outline: none without :focus-visible, clickable divs, layout transitions, positive tabIndex, missing img alt, small mobile inputs, vague button labels, z-index sprawl) with line numbers and exact fixes.",
+    inputSchema: {
+      type: "object",
+      required: ["code"],
+      properties: {
+        code: {
+          type: "string",
+          description: "Source code snippet or file contents to scan (CSS, SCSS, HTML, JSX/TSX, Vue, Svelte, Astro).",
+        },
+        filename: {
+          type: "string",
+          description: 'Optional filename for the report header, e.g. "src/components/Button.tsx".',
+        },
+      },
+    },
+  },
 ];
 
 export type PromptDef = {
@@ -108,6 +130,22 @@ export const PROMPTS: PromptDef[] = [
     description: "Polish an AI chat, streaming, or agent interface (composer stability, streaming scroll, tool traces, approvals).",
     arguments: [
       { name: "scope", description: 'Target scope, e.g. "chat workspace" or "whole app".' },
+      { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
+    ],
+  },
+  {
+    name: "polish-diff",
+    description: "Run UI Polish strictly on the UI files changed in the current git branch or working tree before opening a PR.",
+    arguments: [
+      { name: "base", description: 'Git base ref to diff against (default: "main").' },
+      { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
+    ],
+  },
+  {
+    name: "review-diff",
+    description: "Run a read-only, severity-ranked UI Polish PR review strictly on the UI files changed in the current git diff.",
+    arguments: [
+      { name: "base", description: 'Git base ref to diff against (default: "main").' },
       { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
     ],
   },
@@ -155,6 +193,32 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           content: {
             type: "text" as const,
             text: buildPolishPass({ scope, framework, surface: "ai-app", mode: "fix" }),
+          },
+        },
+      ],
+    };
+  }
+  if (name === "polish-diff" || name === "review-diff") {
+    const base = typeof args.base === "string" && args.base.trim() ? args.base.trim() : "main";
+    const isReview = name === "review-diff";
+    const preamble = [
+      `First, run \`git diff --name-only ${base}...HEAD\` (plus \`git status --short\` for uncommitted changes) and restrict this ${isReview ? "review" : "polish pass"} strictly to the changed frontend UI files (components, pages, layouts, styles). Do not touch unrelated files.`,
+      "",
+    ].join("\n");
+    return {
+      description: (isReview ? PROMPTS[4] : PROMPTS[3]).description,
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text:
+              preamble +
+              buildPolishPass({
+                scope: `git diff against ${base}`,
+                framework,
+                mode: isReview ? "review" : "fix",
+              }),
           },
         },
       ],
@@ -291,12 +355,27 @@ async function getRules(rawTopic: unknown, rawTopics: unknown): Promise<ToolResu
   return res;
 }
 
+const MAX_AUDIT_CHARS = 200_000;
+
+function runAuditCode(rawCode: unknown, rawFilename: unknown): ToolResult {
+  if (typeof rawCode !== "string" || !rawCode.trim()) {
+    return text('Pass a non-empty `code` string to audit_code.', true);
+  }
+  if (rawCode.length > MAX_AUDIT_CHARS) {
+    return text(`Input exceeds ${MAX_AUDIT_CHARS} characters. Pass one file or snippet at a time.`, true);
+  }
+  const filename = typeof rawFilename === "string" ? rawFilename : undefined;
+  return text(formatAuditMarkdown(rawCode, filename));
+}
+
 export async function callTool(name: string, args: Record<string, unknown>): Promise<ToolResult | null> {
   switch (name) {
     case "polish":
       return text(buildPolishPass(args));
     case "get_rules":
       return getRules(args.topic, args.topics);
+    case "audit_code":
+      return runAuditCode(args.code, args.filename);
     default:
       return null;
   }

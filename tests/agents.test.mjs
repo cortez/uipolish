@@ -173,7 +173,7 @@ describe("Agent guidance and structured data", () => {
     assert.match(text, /## Polish pass/);
     assert.match(text, /\/docs\/polish/);
     assert.match(text, /openapi\.json/);
-    assert.match(text, /^Last updated: 2026-12-18$/m);
+    assert.match(text, /^Last updated: 2026-12-19$/m);
     assert.match(text, /MIT-licensed/i);
     assert.doesNotMatch(text, /for AI products/i);
     assert.doesNotMatch(text, /list_screens|get_screen|list_components|get_component|\/api\/screens|\/api\/components/i);
@@ -243,7 +243,7 @@ describe("Site copy and redirects", () => {
     assert.doesNotMatch(spec.info.summary, /for AI products|^Free\b|Free, MIT-licensed|No account, no key|\b(now|still) free\b/i);
     assert.doesNotMatch(spec.info.description, /for AI products|Free, MIT-licensed|No account|no key|\b(now|still) free\b/i);
     const mcpInfo = await (await get("/mcp")).json();
-    assert.equal(mcpInfo.serverInfo.version, "1.1.0");
+    assert.equal(mcpInfo.serverInfo.version, "1.2.0");
     assert.match(mcpInfo.message, /Polish any frontend from your coding agent/);
     assert.doesNotMatch(mcpInfo.message, /for AI products|Free, MIT-licensed|No account|no key|\b(now|still) free\b/i);
     assert.equal(mcpInfo.tools[0].name, "polish");
@@ -264,12 +264,12 @@ describe("Site copy and redirects", () => {
     assert.equal(buf.readUInt32BE(20), 630);
   });
 
-  test("server.json is 1.1.0 with the new plain description", () => {
+  test("server.json is 1.2.0 with the new plain description", () => {
     const serverMeta = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
     assert.equal(serverMeta.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
     assert.equal(serverMeta.name, "com.uipolish/mcp");
     assert.equal(serverMeta.title, "UI Polish");
-    assert.equal(serverMeta.version, "1.1.0");
+    assert.equal(serverMeta.version, "1.2.0");
     assert.equal(serverMeta.description, "Polish any frontend from your coding agent.");
     assert.equal(serverMeta.websiteUrl, "https://uipolish.com");
     assert.equal(serverMeta.repository?.url, "https://github.com/cortez/uipolish");
@@ -307,15 +307,15 @@ describe("Site copy and redirects", () => {
 });
 
 describe("MCP", () => {
-  test("tools/list exposes only polish and get_rules", async () => {
+  test("tools/list exposes polish, get_rules, and audit_code", async () => {
     const res = await rpc("tools/list", {});
     const names = res.result.tools.map((t) => t.name);
-    assert.deepEqual(names, ["polish", "get_rules"]);
+    assert.deepEqual(names, ["polish", "get_rules", "audit_code"]);
   });
 
-  test("initialize leads with polish and reports 1.1.0", async () => {
+  test("initialize leads with polish and reports 1.2.0", async () => {
     const res = await rpc("initialize", { protocolVersion: "2024-11-05", clientInfo: { name: "test" } });
-    assert.equal(res.result.serverInfo.version, "1.1.0");
+    assert.equal(res.result.serverInfo.version, "1.2.0");
     assert.match(res.result.instructions, /Call polish to run/i);
     assert.doesNotMatch(res.result.instructions, /for AI products|list_screens|get_screen|list_components|get_component/i);
   });
@@ -427,14 +427,45 @@ describe("MCP", () => {
     assert.doesNotMatch(batchedOut, /--ui-/);
   });
 
+  test("audit_code detects craft defects and returns clean output on valid code", async () => {
+    const dirty = [
+      ".hero { min-height: 100vh; transition: all 0.3s ease; z-index: 9999; }",
+      "<div onClick={save}><img src='/a.png' /><button>OK</button></div>",
+    ].join("\n");
+    const res = await rpc("tools/call", {
+      name: "audit_code",
+      arguments: { code: dirty, filename: "Hero.tsx" },
+    });
+    assert.equal(res.result.isError, undefined);
+    const out = res.result.content[0].text;
+    assert.match(out, /# UI Polish audit: `Hero\.tsx`/);
+    assert.match(out, /no-100vh/);
+    assert.match(out, /no-transition-all/);
+    assert.match(out, /no-clickable-div/);
+    assert.match(out, /no-missing-img-alt/);
+    assert.match(out, /no-vague-button-label/);
+    assert.match(out, /no-z-index-sprawl/);
+    assert.doesNotMatch(out, /--ui-/);
+
+    const clean = await rpc("tools/call", {
+      name: "audit_code",
+      arguments: { code: ".btn { min-height: 100dvh; transition: opacity 160ms ease-out; }" },
+    });
+    assert.equal(clean.result.isError, undefined);
+    assert.match(clean.result.content[0].text, /No deterministic craft defects detected/);
+  });
+
   test("exposes MCP slash prompts and rule resources", async () => {
     const prompts = await rpc("prompts/list", {});
     assert.deepEqual(
       prompts.result.prompts.map((p) => p.name),
-      ["polish", "review", "polish-ai-app"],
+      ["polish", "review", "polish-ai-app", "polish-diff", "review-diff"],
     );
     const gotPrompt = await rpc("prompts/get", { name: "review", arguments: { scope: "nav" } });
     assert.match(gotPrompt.result.messages[0].content.text, /^# UI Polish review/m);
+    const diffPrompt = await rpc("prompts/get", { name: "review-diff", arguments: { base: "main" } });
+    assert.match(diffPrompt.result.messages[0].content.text, /git diff --name-only main\.\.\.HEAD/);
+    assert.match(diffPrompt.result.messages[0].content.text, /# UI Polish review/);
 
     const resources = await rpc("resources/list", {});
     assert.ok(resources.result.resources.some((r) => r.uri === "uipolish://rules/motion"));

@@ -39,7 +39,7 @@ export async function llmsText(full: boolean): Promise<string> {
 
   w("## How to call it");
   w(
-    `Prefer MCP or the Agent Skill: connect ${MCP_URL} (exposes \`polish\`, \`get_rules\`, slash prompts \`polish\` / \`review\` / \`polish-ai-app\`, and \`uipolish://rules/*\` resources) or install the skill via \`${SKILLS_INSTALL}\` (also served as one file at ${abs("/skill.md")}). Without MCP, read ${abs("/docs/polish")} (${abs("/docs/polish.md")}), individual rule Markdown files at \`${abs("/rules/{topic}.md")}\`, or the read-only REST API described by ${abs("/openapi.json")}: \`GET /api/rules\`, \`GET /api/rules/{topic}\`.`,
+    `Prefer MCP or the Agent Skill: connect ${MCP_URL} (exposes \`polish\`, \`get_rules\`, \`audit_code\`, slash prompts \`polish\` / \`review\` / \`polish-ai-app\` / \`polish-diff\` / \`review-diff\`, and \`uipolish://rules/*\` resources) or install the skill via \`${SKILLS_INSTALL}\` (also served as one file at ${abs("/skill.md")}). Without MCP, read ${abs("/docs/polish")} (${abs("/docs/polish.md")}), individual rule Markdown files at \`${abs("/rules/{topic}.md")}\`, or the read-only REST API described by ${abs("/openapi.json")}: \`GET /api/rules\`, \`GET /api/rules/{topic}\`.`,
   );
 
   w("## Links");

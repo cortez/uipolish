@@ -32,7 +32,7 @@ const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
 
-const SERVER_INFO = { name: "uipolish", version: "1.1.0" };
+const SERVER_INFO = { name: "uipolish", version: "1.2.0" };
 const CORS = { "access-control-allow-origin": "*" };
 const GET_CACHE = { ...CORS, "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" };
 

@@ -34,7 +34,7 @@ test("distribution manifests stay consistent on uipolish naming and paths", () =
 
   const claudePlugin = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf8"));
   assert.equal(claudePlugin.name, "uipolish");
-  assert.equal(claudePlugin.version, "1.1.0");
+  assert.equal(claudePlugin.version, "1.2.0");
   readFileSync("skills/uipolish/SKILL.md");
 
   const marketplace = JSON.parse(readFileSync(".claude-plugin/marketplace.json", "utf8"));
