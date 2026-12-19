@@ -11,16 +11,18 @@ function utcDayKey(offsetDays = 0): string {
   return `mcp:calls:${d.toISOString().slice(0, 10)}`;
 }
 
-function upstashConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/+$/, "");
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+function upstashConfig(readOnly = false): { url: string; token: string } | null {
+  const url = (process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL)?.replace(/\/+$/, "");
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ??
+    (readOnly ? process.env.KV_REST_API_READ_ONLY_TOKEN ?? process.env.KV_REST_API_TOKEN : process.env.KV_REST_API_TOKEN);
   if (!url || !token) return null;
   return { url, token };
 }
 
 /** Increment today's UTC bucket on real MCP `tools/call` requests (never pings). */
 export async function recordMcpToolCall(): Promise<void> {
-  const cfg = upstashConfig();
+  const cfg = upstashConfig(false);
   if (!cfg) return;
   const key = utcDayKey(0);
   try {
@@ -42,7 +44,7 @@ export async function recordMcpToolCall(): Promise<void> {
 }
 
 async function getWeeklyMcpCalls(): Promise<number | null> {
-  const cfg = upstashConfig();
+  const cfg = upstashConfig(true);
   if (!cfg) return null;
   const keys = Array.from({ length: 7 }, (_, i) => utcDayKey(i));
   try {
