@@ -7,7 +7,7 @@ export function GET() {
   const card = {
     name: "com.uipolish/mcp",
     title: SITE_NAME,
-    version: "1.1.0",
+    version: "1.2.0",
     description: "Polish any frontend from your coding agent without touching your brand.",
     websiteUrl: siteUrl(),
     repository: {
