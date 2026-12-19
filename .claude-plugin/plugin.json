@@ -9,6 +9,7 @@
   "homepage": "https://uipolish.com",
   "repository": "https://github.com/cortez/uipolish",
   "license": "MIT",
+  "logo": "assets/logo.svg",
   "keywords": [
     "ui",
     "frontend",

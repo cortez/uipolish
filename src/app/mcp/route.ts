@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import {
   PROMPTS,
   SERVER_INSTRUCTIONS,
@@ -8,6 +8,7 @@ import {
   listResources,
   readResource,
 } from "@/lib/mcp/tools";
+import { recordMcpToolCall } from "@/lib/stats";
 
 export const runtime = "nodejs";
 
@@ -85,6 +86,7 @@ async function dispatch(req: JsonRpcRequest): Promise<JsonRpcResponse | null> {
       const args = (req.params?.arguments as Record<string, unknown>) ?? {};
       try {
         const result = await callTool(name, args);
+        if (result && !result.isError) after(() => recordMcpToolCall());
         return result ? ok(req.id, result) : err(req.id, METHOD_NOT_FOUND, `Tool not found: ${name}`);
       } catch (e) {
         return err(req.id, INTERNAL_ERROR, (e as Error).message);
