@@ -107,6 +107,14 @@ export default function PolishGuidePage() {
           <a href={GITHUB_URL} target="_blank" rel="noopener" className={home.endpoint}>
             GitHub
           </a>
+          <a
+            href="https://glama.ai/mcp/connectors/com.uipolish/mcp"
+            target="_blank"
+            rel="noopener"
+            className={home.endpoint}
+          >
+            Glama
+          </a>
         </nav>
       </footer>
     </article>
