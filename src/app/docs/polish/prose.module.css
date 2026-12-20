@@ -62,15 +62,10 @@
   gap: var(--ui-space-2);
 }
 
-.statValue {
-  font-variant-numeric: tabular-nums;
-}
-
 .homeMeta {
   margin: 0;
   color: var(--ui-muted);
   font-size: var(--ui-text-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 /* Docs: simple, borderless single-column reading layout. */

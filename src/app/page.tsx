@@ -42,7 +42,7 @@ export default async function Home() {
             aria-label={stars ? `UI Polish on GitHub (${stars} ${stars === 1 ? "star" : "stars"})` : "UI Polish on GitHub"}
           >
             <Mark name="github" size={16} />
-            {stars ? <span className={prose.statValue}>{formatCompactCount(stars)}</span> : null}
+            {stars ? formatCompactCount(stars) : null}
           </ButtonLink>
         </div>
         {weeklyCalls ? (
