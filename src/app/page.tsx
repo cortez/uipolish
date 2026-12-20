@@ -5,7 +5,7 @@ import { ConnectCommand } from "@/components/connect-command";
 import { Mark } from "@/components/marks";
 import { JsonLd, homeLd } from "@/lib/seo/json-ld";
 import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE, pageMetadata } from "@/lib/seo/site";
-import { formatCompactCount, getSiteStats } from "@/lib/stats";
+import { formatCompactCount, getWeeklyMcpCalls } from "@/lib/stats";
 import { ButtonLink } from "@/ui/button/button-link";
 import prose from "./docs/polish/prose.module.css";
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Home() {
-  const { weeklyCalls, stars } = await getSiteStats();
+  const weeklyCalls = await getWeeklyMcpCalls();
 
   return (
     <div className={prose.home}>
@@ -34,15 +34,8 @@ export default async function Home() {
           <ButtonLink href="/docs/polish" as={Link} variant="secondary">
             Docs
           </ButtonLink>
-          <ButtonLink
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener"
-            variant="ghost"
-            aria-label={stars ? `UI Polish on GitHub (${stars} ${stars === 1 ? "star" : "stars"})` : "UI Polish on GitHub"}
-          >
+          <ButtonLink href={GITHUB_URL} target="_blank" rel="noopener" variant="secondary" aria-label="UI Polish on GitHub">
             <Mark name="github" size={16} />
-            {stars ? formatCompactCount(stars) : null}
           </ButtonLink>
         </div>
         {weeklyCalls ? (

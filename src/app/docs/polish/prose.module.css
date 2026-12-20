@@ -32,7 +32,7 @@
   outline-offset: 4px;
 }
 
-/* Home: centered 420px left-aligned block. */
+/* Home: centered 420px block. */
 .home {
   flex: 1;
   display: grid;
@@ -44,9 +44,10 @@
 .homeHero {
   display: grid;
   align-content: center;
-  justify-items: start;
+  justify-items: center;
   gap: var(--ui-space-6);
   width: 100%;
+  text-align: center;
 }
 
 .statement {
@@ -60,6 +61,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ui-space-2);
+}
+
+.homeHero .homeActions {
+  justify-content: center;
 }
 
 .homeMeta {

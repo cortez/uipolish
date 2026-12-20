@@ -1,7 +1,5 @@
-// Lightweight, zero-dependency live stats for the homepage:
-// - Rolling 7-day MCP `tools/call` count via Upstash Redis REST API (optional)
-// - Hourly-cached GitHub star count via GitHub REST API
-// Both degrade cleanly to `null` when unconfigured or unreachable.
+// Lightweight, zero-dependency rolling 7-day MCP `tools/call` count via
+// Upstash Redis REST API (optional; degrades cleanly to `null`).
 
 const DAY_MS = 86_400_000;
 const KEY_TTL_SECONDS = 8 * 86_400;
@@ -43,7 +41,7 @@ export async function recordMcpToolCall(): Promise<void> {
   }
 }
 
-async function getWeeklyMcpCalls(): Promise<number | null> {
+export async function getWeeklyMcpCalls(): Promise<number | null> {
   const cfg = upstashConfig(true);
   if (!cfg) return null;
   const keys = Array.from({ length: 7 }, (_, i) => utcDayKey(i));
@@ -63,31 +61,8 @@ async function getWeeklyMcpCalls(): Promise<number | null> {
   }
 }
 
-async function getGitHubStars(): Promise<number | null> {
-  try {
-    const res = await fetch("https://api.github.com/repos/cortez/uipolish", {
-      headers: {
-        accept: "application/vnd.github+json",
-        "user-agent": "uipolish.com",
-      },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(1500),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { stargazers_count?: unknown };
-    return typeof data.stargazers_count === "number" && data.stargazers_count > 0 ? data.stargazers_count : null;
-  } catch {
-    return null;
-  }
-}
-
 export function formatCompactCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
   return String(n);
-}
-
-export async function getSiteStats(): Promise<{ weeklyCalls: number | null; stars: number | null }> {
-  const [weeklyCalls, stars] = await Promise.all([getWeeklyMcpCalls(), getGitHubStars()]);
-  return { weeklyCalls, stars };
 }
