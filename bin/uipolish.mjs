@@ -23,6 +23,12 @@ const IGNORE_DIRS = new Set([
   ".turbo",
 ]);
 
+const SCALE_STEPS = new Set([
+  0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96, 112, 128,
+]);
+
+const RADIUS_STEPS = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 9999]);
+
 const RULES = [
   {
     id: "no-zoom-lock",
@@ -36,7 +42,7 @@ const RULES = [
     severity: "HIGH",
     topic: "spacing",
     pattern: /\b(100vh|min-h-screen|h-screen)\b/,
-    fix: "Use 100dvh or 100svh (h-dvh / min-h-dvh) so mobile browser bars do not clip content.",
+    fix: "Use 100svh for static page sections (min-h-svh) or 100dvh for full-screen overlays (h-dvh) so mobile browser bars never clip or shift layout.",
     ignore: (line) => /100[ds]vh/.test(line),
   },
   {
@@ -47,7 +53,7 @@ const RULES = [
     fix: "Never strip focus outlines without an accessible :focus-visible replacement (>= 3:1 contrast).",
     ignore: (_line, allLines, idx) => {
       const windowText = allLines.slice(Math.max(0, idx - 2), Math.min(allLines.length, idx + 4)).join("\n");
-      return /focus-visible|box-shadow|ring-|\bmain:focus\b/.test(windowText);
+      return /focus-visible|box-shadow|ring-|\bmain:focus\b|tabIndex=\{-1\}|tabindex="-1"/.test(windowText);
     },
   },
   {
@@ -73,6 +79,13 @@ const RULES = [
     fix: 'Add a meaningful alt attribute (or alt="" if purely decorative).',
   },
   {
+    id: "no-100vw",
+    severity: "MEDIUM",
+    topic: "spacing",
+    pattern: /(\b(?:min-)?width\s*:\s*100vw\b|\bw-screen\b|\bw-\[100vw\])/,
+    fix: "Use width: 100% (w-full) instead of 100vw / w-screen, which includes scrollbar width and causes horizontal overflow or ~15px CLS.",
+  },
+  {
     id: "no-transition-all",
     severity: "MEDIUM",
     topic: "motion",
@@ -84,17 +97,25 @@ const RULES = [
     severity: "MEDIUM",
     topic: "motion",
     pattern: /\btransition(?:-property)?\s*:[^;]*\b(width|height|top|left|right|bottom|margin|padding)\b/,
-    fix: "Animate compositor properties (transform, opacity) instead of layout properties.",
+    fix: "Animate compositor properties (transform, opacity, clip-path) or grid-template-rows instead of layout properties.",
+  },
+  {
+    id: "no-border-width-shift",
+    severity: "MEDIUM",
+    topic: "states",
+    pattern: /\b(?:hover|focus|focus-visible|focus-within|active):border-(?:2|4|\[[2-9]px\])/,
+    fix: "Never grow border-width on hover/focus/active (causes 2px CLS); use ring-*, box-shadow, outline, or a constant border width.",
+    ignore: (line) => /(?:^|[\s"'])border-(?:2|4)\b/.test(line),
   },
   {
     id: "no-small-mobile-input",
     severity: "MEDIUM",
     topic: "accessibility",
-    pattern: /<(input|textarea|select)\b[^>]*\btext-(xs|\[1[0-5]px\])\b/i,
-    fix: "Keep mobile form inputs >= 16px (text-base on mobile) to prevent iOS focus zoom.",
+    pattern: /<(input|textarea|select)\b[^>]*\btext-(xs|\[1[0-5](?:\.\d+)?px\])\b/i,
+    fix: "Keep mobile form inputs >= 16px (text-base sm:text-sm) to prevent iOS Safari focus zoom.",
     ignore: (line) =>
       /\btext-base\b|\bsm:text-/.test(line) &&
-      !/\btext-xs\b/.test(
+      !/\btext-(?:xs|\[1[0-5](?:\.\d+)?px\])\b/.test(
         line
           .split(/\s+/)
           .filter((t) => !t.includes(":"))
@@ -109,11 +130,41 @@ const RULES = [
     fix: "Use a specific verb + noun label (e.g. 'Save changes', 'Delete key') instead of generic copy.",
   },
   {
+    id: "no-font-weight-shift",
+    severity: "LOW",
+    topic: "states",
+    pattern: /\b(?:hover|focus-visible|active):font-(?:medium|semibold|bold|extrabold)\b/,
+    fix: "Avoid changing font-weight on hover/active (widens glyphs and shifts neighbors); change color/background or reserve bold width in a 1/1 grid cell.",
+  },
+  {
+    id: "no-off-scale-spacing",
+    severity: "LOW",
+    topic: "spacing",
+    pattern:
+      /\b(?:(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y)-\[(\d+)px\]|(?:padding(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|margin(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|gap|row-gap|column-gap)\s*:\s*(?:\d+px\s+)*?(\d+)px)\b/,
+    fix: "Snap arbitrary off-grid spacing/padding literals to the project's 4px/8px spacing scale (4, 8, 12, 16, 20, 24, 32, 40, 48, 64).",
+    ignore: (_line, _all, _idx, m) => {
+      const px = Number(m[1] ?? m[2]);
+      return Number.isNaN(px) || SCALE_STEPS.has(px);
+    },
+  },
+  {
+    id: "no-off-scale-radius",
+    severity: "LOW",
+    topic: "surfaces",
+    pattern: /\b(?:rounded-\[(\d+)px\]|border-radius\s*:\s*(\d+)px)\b/,
+    fix: "Snap off-scale corner radii to the project's radius tokens (e.g. 4, 6, 8, 12, 16, 20, 24px) and compute nested corners concentrically (inner = outer - padding).",
+    ignore: (_line, _all, _idx, m) => {
+      const px = Number(m[1] ?? m[2]);
+      return Number.isNaN(px) || RADIUS_STEPS.has(px);
+    },
+  },
+  {
     id: "no-z-index-sprawl",
     severity: "LOW",
     topic: "antipatterns",
     pattern: /(\bz-index\s*:\s*\d{4,}\b|\bz-\[\d{4,}\])/,
-    fix: "Replace magic z-index values (>= 1000) with a small, consistent layer scale.",
+    fix: "Replace magic z-index values (>= 1000) with a small, consistent layer scale (10-50).",
   },
   {
     id: "no-scale-zero",
@@ -137,6 +188,267 @@ const RULES = [
     fix: "Use the real typographic ellipsis character (…) instead of three dots (...) in UI copy.",
   },
 ];
+
+const TW_RADIUS_PX = {
+  "rounded-none": 0,
+  "rounded-xs": 2,
+  "rounded-sm": 4,
+  rounded: 4,
+  "rounded-md": 6,
+  "rounded-lg": 8,
+  "rounded-xl": 12,
+  "rounded-2xl": 16,
+  "rounded-3xl": 24,
+  "rounded-4xl": 32,
+  "rounded-full": 9999,
+};
+
+const TW_PAD_SCALE = {
+  "0": 0,
+  px: 1,
+  "0.5": 2,
+  "1": 4,
+  "1.5": 6,
+  "2": 8,
+  "2.5": 10,
+  "3": 12,
+  "3.5": 14,
+  "4": 16,
+  "5": 20,
+  "6": 24,
+};
+
+const VOID_TAGS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+]);
+
+function parseTwRadius(classText) {
+  const tokens = classText.split(/\s+/);
+  let found = null;
+  for (const raw of tokens) {
+    if (raw.includes(":")) continue;
+    if (raw in TW_RADIUS_PX) {
+      found = { token: raw, px: TW_RADIUS_PX[raw] };
+      continue;
+    }
+    const arbPx = /^rounded-\[(\d+(?:\.\d+)?)px\]$/.exec(raw);
+    if (arbPx) {
+      found = { token: raw, px: Number(arbPx[1]) };
+      continue;
+    }
+    const arbRem = /^rounded-\[(\d+(?:\.\d+)?)rem\]$/.exec(raw);
+    if (arbRem) {
+      found = { token: raw, px: Number(arbRem[1]) * 16 };
+    }
+  }
+  return found;
+}
+
+function parseTwPadding(classText) {
+  const tokens = classText.split(/\s+/);
+  let uniform = null;
+  let pxVal = null;
+  let pyVal = null;
+
+  for (const raw of tokens) {
+    if (raw.includes(":")) continue;
+    const mScale = /^(p|px|py)-(px|\d+(?:\.5)?)$/.exec(raw);
+    if (mScale && mScale[2] in TW_PAD_SCALE) {
+      const val = { token: raw, px: TW_PAD_SCALE[mScale[2]] };
+      if (mScale[1] === "p") uniform = val;
+      else if (mScale[1] === "px") pxVal = val;
+      else pyVal = val;
+      continue;
+    }
+    const mArb = /^(p|px|py)-\[(\d+(?:\.\d+)?)px\]$/.exec(raw);
+    if (mArb) {
+      const val = { token: raw, px: Number(mArb[2]) };
+      if (mArb[1] === "p") uniform = val;
+      else if (mArb[1] === "px") pxVal = val;
+      else pyVal = val;
+    }
+  }
+
+  if (uniform && uniform.px >= 2 && uniform.px <= 24) return uniform;
+  if (pxVal && pyVal) {
+    const minPad = Math.min(pxVal.px, pyVal.px);
+    const maxPad = Math.max(pxVal.px, pyVal.px);
+    if (minPad >= 2 && maxPad <= 24) {
+      return { token: `${pxVal.token} ${pyVal.token}`, px: minPad };
+    }
+  }
+  return null;
+}
+
+function scanStructuralCraft(code, lines, rel) {
+  const out = [];
+  const lineAt = (offset) => {
+    let ln = 1;
+    for (let i = 0; i < offset && i < code.length; i++) {
+      if (code.charCodeAt(i) === 10) ln++;
+    }
+    return ln;
+  };
+
+  const stack = [];
+  const tagRe = /<\/?([A-Za-z][\w.:-]*)(\s(?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*\})*)?\s*(\/?)>/g;
+
+  for (const m of code.matchAll(tagRe)) {
+    const full = m[0];
+    const tag = m[1];
+    const attrs = m[2] ?? "";
+    const selfClosing = m[3] === "/" || VOID_TAGS.has(tag.toLowerCase());
+    const isClosing = full.startsWith("</");
+    const idx = m.index ?? 0;
+
+    if (isClosing) {
+      for (let s = stack.length - 1; s >= 0; s--) {
+        if (stack[s].tag === tag) {
+          stack.length = s;
+          break;
+        }
+      }
+      continue;
+    }
+
+    const classParts = [];
+    for (const cm of attrs.matchAll(/\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/g)) {
+      classParts.push(cm[1] ?? cm[2] ?? cm[3] ?? cm[4] ?? "");
+    }
+    const classText = classParts.join(" ");
+    const radius = classText ? parseTwRadius(classText) : null;
+    const padding = classText ? parseTwPadding(classText) : null;
+    const tagLine = lineAt(idx);
+
+    const parent = stack.at(-1);
+    if (
+      parent?.radius &&
+      parent.padding &&
+      parent.radius.px >= 6 &&
+      parent.radius.px < 9999 &&
+      radius &&
+      radius.px > 0 &&
+      radius.px < 9999
+    ) {
+      const expectedInner = Math.max(0, parent.radius.px - parent.padding.px);
+      if (radius.px >= parent.radius.px || radius.px > expectedInner + 2) {
+        const relOffset = full.indexOf(radius.token);
+        const exactLine = relOffset >= 0 ? lineAt(idx + relOffset) : tagLine;
+        out.push({
+          file: rel,
+          line: exactLine,
+          rule: "no-pinched-nested-radius",
+          severity: "MEDIUM",
+          topic: "surfaces",
+          match: `${parent.radius.token} + ${parent.padding.token} -> ${radius.token}`,
+          fix: `Align nested corners concentrically (inner = max(0, outer - padding)): parent is ${parent.radius.px}px with ${parent.padding.px}px inset, so inner radius should be ~${expectedInner}px instead of ${radius.px}px.`,
+        });
+      }
+    }
+
+    if (
+      tag === "textarea" &&
+      classText.trim().length > 0 &&
+      !/\bresize-(?:none|y|vertical)\b|\bfield-sizing-content\b/.test(classText) &&
+      !/\bresize\s*:/.test(attrs)
+    ) {
+      out.push({
+        file: rel,
+        line: tagLine,
+        rule: "no-uncontrolled-textarea-resize",
+        severity: "LOW",
+        topic: "surfaces",
+        match: lines[tagLine - 1]?.trim().slice(0, 80) ?? "<textarea>",
+        fix: "Add resize-none (paired with auto-grow or min/max-height) or intentional resize-y so raw browser resize handles cannot break container alignment.",
+      });
+    }
+
+    if (
+      tag.toLowerCase() === "img" &&
+      !/\bwidth\s*=/.test(attrs) &&
+      !/\bheight\s*=/.test(attrs) &&
+      !/\bfill\b/.test(attrs) &&
+      !/\b(?:aspect-|size-|h-\d|h-\[|w-\d|w-\[)/.test(classText) &&
+      !/\bstyle\s*=/.test(attrs)
+    ) {
+      out.push({
+        file: rel,
+        line: tagLine,
+        rule: "no-missing-img-dimensions",
+        severity: "MEDIUM",
+        topic: "states",
+        match: lines[tagLine - 1]?.trim().slice(0, 80) ?? "<img>",
+        fix: "Set intrinsic width and height attributes (or aspect-ratio / explicit wrapper size) on <img> to eliminate load-time CLS.",
+      });
+    }
+
+    if (!selfClosing) {
+      stack.push({ tag, radius, padding });
+    }
+  }
+
+  const cssBlockRe = /([^{}@]+)\{([^{}]*)\}/g;
+  const cssBoxes = [];
+
+  for (const bm of code.matchAll(cssBlockRe)) {
+    const selector = bm[1].trim();
+    const body = bm[2];
+    if (!selector || selector.startsWith("@") || selector.includes("//")) continue;
+    const rMatch = /\bborder-radius\s*:\s*(\d+(?:\.\d+)?)px\b/.exec(body);
+    if (!rMatch) continue;
+    const radiusPx = Number(rMatch[1]);
+    if (Number.isNaN(radiusPx) || radiusPx <= 0 || radiusPx >= 999) continue;
+
+    const pMatch = /\bpadding\s*:\s*(\d+(?:\.\d+)?)px\b/.exec(body);
+    const padPx = pMatch ? Number(pMatch[1]) : null;
+    const bodyStart = (bm.index ?? 0) + bm[0].indexOf(body);
+    const radiusLine = lineAt(bodyStart + (rMatch.index ?? 0));
+
+    for (let i = cssBoxes.length - 1; i >= Math.max(0, cssBoxes.length - 4); i--) {
+      const prev = cssBoxes[i];
+      if (prev.padPx === null || prev.padPx < 2 || prev.padPx > 24 || prev.radiusPx < 6) continue;
+      const base = prev.selector.split(",")[0].trim();
+      if (!base.startsWith(".")) continue;
+      const isChildSelector =
+        selector.startsWith(`${base} `) ||
+        selector.startsWith(`${base} >`) ||
+        selector.startsWith(`${base}-`) ||
+        selector.startsWith(`${base}__`);
+      if (isChildSelector) {
+        const expected = Math.max(0, prev.radiusPx - prev.padPx);
+        if (radiusPx >= prev.radiusPx || radiusPx > expected + 2) {
+          out.push({
+            file: rel,
+            line: radiusLine,
+            rule: "no-pinched-nested-radius",
+            severity: "MEDIUM",
+            topic: "surfaces",
+            match: `${base} (${prev.radiusPx}px, pad ${prev.padPx}px) -> ${selector} (${radiusPx}px)`,
+            fix: `Align nested CSS border-radius concentrically (inner = max(0, outer - padding)): ${base} is ${prev.radiusPx}px with ${prev.padPx}px padding, so ${selector} should use ~${expected}px instead of ${radiusPx}px.`,
+          });
+          break;
+        }
+      }
+    }
+
+    cssBoxes.push({ selector, radiusPx, padPx, radiusLine });
+  }
+
+  return out;
+}
 
 const SEVERITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 };
 
@@ -217,7 +529,7 @@ function scanFile(filePath, cwd) {
     for (const rule of RULES) {
       const m = rule.pattern.exec(line);
       if (!m) continue;
-      if (rule.ignore?.(line, lines, i)) continue;
+      if (rule.ignore?.(line, lines, i, m)) continue;
       findings.push({
         file: rel,
         line: i + 1,
@@ -229,6 +541,8 @@ function scanFile(filePath, cwd) {
       });
     }
   }
+
+  findings.push(...scanStructuralCraft(content, lines, rel));
   return findings;
 }
 

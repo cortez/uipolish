@@ -173,7 +173,7 @@ describe("Agent guidance and structured data", () => {
     assert.match(text, /## Polish pass/);
     assert.match(text, /\/docs\/polish/);
     assert.match(text, /openapi\.json/);
-    assert.match(text, /^Last updated: 2026-12-19$/m);
+    assert.match(text, /^Last updated: 2026-12-21$/m);
     assert.match(text, /MIT-licensed/i);
     assert.doesNotMatch(text, /for AI products/i);
     assert.doesNotMatch(text, /list_screens|get_screen|list_components|get_component|\/api\/screens|\/api\/components/i);
@@ -342,8 +342,13 @@ describe("MCP", () => {
       assert.ok(out.includes(step), `missing step: ${step}`);
     }
     assert.match(out, /get_rules\("foundations"\)/);
+    assert.match(out, /get_rules\("surfaces"\)/);
     assert.match(out, /get_rules\("typography"\)/);
     assert.match(out, /get_rules\("motion"\)/);
+    assert.match(out, /get_rules\("details"\)/);
+    assert.match(out, /Zero-Broken-Motion Contract/);
+    assert.match(out, /Mandatory two-pass review gate/);
+    assert.match(out, /innerRadius = max\(0px, outerRadius - inset\)/);
     assert.match(out, /Preserve the project's design system/i);
     assert.match(out, /Final report format/);
     assert.doesNotMatch(out, /AI interface checks/i);
@@ -427,10 +432,16 @@ describe("MCP", () => {
     assert.doesNotMatch(batchedOut, /--ui-/);
   });
 
-  test("audit_code detects craft defects and returns clean output on valid code", async () => {
+  test("audit_code detects craft, geometry, and CLS defects, rejects shell substitutions, and passes clean code", async () => {
     const dirty = [
-      ".hero { min-height: 100vh; transition: all 0.3s ease; z-index: 9999; }",
-      "<div onClick={save}><img src='/a.png' /><button>OK</button></div>",
+      ".hero { min-height: 100vh; width: 100vw; padding: 13px; border-radius: 11px; transition: all 0.3s ease; z-index: 9999; }",
+      ".card { border-radius: 16px; padding: 8px; } .card-inner { border-radius: 16px; }",
+      '<div className="rounded-xl p-3">',
+      '  <div className="rounded-xl bg-white hover:border-2 hover:font-bold">',
+      '    <textarea className="w-full rounded-lg p-2" />',
+      '    <div onClick={save}><img src="/a.png" /><button>OK</button></div>',
+      "  </div>",
+      "</div>",
     ].join("\n");
     const res = await rpc("tools/call", {
       name: "audit_code",
@@ -440,6 +451,14 @@ describe("MCP", () => {
     const out = res.result.content[0].text;
     assert.match(out, /# UI Polish audit: `Hero\.tsx`/);
     assert.match(out, /no-100vh/);
+    assert.match(out, /no-100vw/);
+    assert.match(out, /no-off-scale-spacing/);
+    assert.match(out, /no-off-scale-radius/);
+    assert.match(out, /no-pinched-nested-radius/);
+    assert.match(out, /no-border-width-shift/);
+    assert.match(out, /no-font-weight-shift/);
+    assert.match(out, /no-uncontrolled-textarea-resize/);
+    assert.match(out, /no-missing-img-dimensions/);
     assert.match(out, /no-transition-all/);
     assert.match(out, /no-clickable-div/);
     assert.match(out, /no-missing-img-alt/);
@@ -447,9 +466,28 @@ describe("MCP", () => {
     assert.match(out, /no-z-index-sprawl/);
     assert.doesNotMatch(out, /--ui-/);
 
+    const shellMisuse = await rpc("tools/call", {
+      name: "audit_code",
+      arguments: { code: "$(cat src/app/page.tsx)", filename: "src/app/page.tsx" },
+    });
+    assert.equal(shellMisuse.result.isError, true);
+    assert.match(shellMisuse.result.content[0].text, /shell substitutions/);
+
+    const pathMisuse = await rpc("tools/call", {
+      name: "audit_code",
+      arguments: { code: "src/app/page.tsx" },
+    });
+    assert.equal(pathMisuse.result.isError, true);
+    assert.match(pathMisuse.result.content[0].text, /looks like a file path/);
+
     const clean = await rpc("tools/call", {
       name: "audit_code",
-      arguments: { code: ".btn { min-height: 100dvh; transition: opacity 160ms ease-out; }" },
+      arguments: {
+        code: [
+          ".btn { min-height: 100dvh; transition: opacity 160ms ease-out; }",
+          '<div className="rounded-2xl p-2"><div className="rounded-lg"><textarea className="resize-none w-full" /><img src="/a.png" alt="" width={40} height={40} /></div></div>',
+        ].join("\n"),
+      },
     });
     assert.equal(clean.result.isError, undefined);
     assert.match(clean.result.content[0].text, /No deterministic craft defects detected/);

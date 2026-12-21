@@ -1,102 +1,93 @@
 # Motion & microinteractions
 
-Goal: purposeful, interruptible, CSS-first motion that makes interactions feel
-instant and physical without taxing repeat users or dropping frames.
+Goal: purposeful, lightweight, CSS-first motion that makes UI components feel
+alive, responsive, and cohesive—engineered so animations can **never** appear
+broken on initial mount, resize, rapid interruption, or reduced motion.
 
-## 1. Restraint & frequency first
+## 1. Restraint, frequency & where motion elevates UI
 
-Before animating anything, judge how often a user triggers it:
+Judge frequency and purpose before animating anything:
 
-- **100+ times a day (keyboard shortcuts, command palettes, tab switching via
-  keys):** zero open/close animation. Instant response feels sharpest.
-- **Dozens of times a day (hover states, list selection, toggles):** instant or
-  `<= 150ms` opacity/color transition; never entrance choreography or bounce.
-- **Occasional overlays & state changes (popovers, drawers, modals, toasts,
-  disclosures):** crisp, short spatial transitions (`120–280ms`).
-- **Motion is never the sole cue:** every animated state change also needs a
-  static indicator (color, icon, border, or text).
+- **100+ times a day (keyboard shortcuts, command palettes, keyboard list/tab
+  jumps):** zero open/close animation (`0ms`). Instant response is sharpest.
+- **Static containers & content:** never lift (`translateY`), move, or scale
+  cards, rows, dropdown triggers, or images on `:hover` or click.
+- **Where lightweight motion genuinely elevates a UI:** when polishing flat,
+  snapping primitives, upgrade high-leverage moments using fail-safe recipes
+  (see [details.md](details.md)):
+  - **Segmented controls, tabs & active nav pills:** a smooth sliding active
+    pill (`clip-path` mask or `ResizeObserver`-backed `translate3d` indicator).
+  - **Accordions, expandable forms & tiered sidebars:** `grid-template-rows: 0fr → 1fr`
+    height disclosure paired with a single rotating chevron SVG (`180ms`).
+  - **Menus, selects, popovers & tooltips:** trigger-anchored `@starting-style`
+    / `data-starting-style` scale (`0.96 → 1`) + opacity (`150–200ms`), with
+    `0ms` warmup on adjacent tooltips.
+  - **Stateful action feedback:** tactile button press (`scale(0.97–0.985)` on
+    `:active:not(:disabled)`), grid-stacked blur-crossfade icon swaps
+    (`Copy` → `Check`), and optional `TextMorph` label/digit rolls.
+- **One entrance per container:** if a drawer, modal, or sidebar slides in, its
+  children arrive *with* it—never animate a container and stagger its inner rows
+  on top. Motion is never the sole cue; pair every state change with color,
+  icon, or text.
 
-## 2. Timing, easing & interruptibility
+## 2. The Zero-Broken-Motion Contract (non-negotiable)
 
-Match the project's motion tokens if defined; otherwise establish a tight scale:
+An animation that flashes, flies in from `(0, 0)`, lags on resize, drops text
+contrast, or locks clicks is worse than no animation. **Every animation must
+pass all six guarantees—or remain static:**
 
-- **Press down (`:active`):** instant (`0–80ms`), `scale(0.97–0.985)` on buttons
-  (never below `0.95`, and skip scale on menu triggers or disabled controls).
-- **Color & hover shifts:** `100–150ms`, ease-out (`cubic-bezier(0.2, 0, 0, 1)`).
-- **Tooltips, menus & popovers:** `130–180ms` enter, `100–120ms` exit.
-- **Dialogs, sheets & disclosures:** `200–280ms` enter, `150–200ms` exit.
-- **Ceiling:** keep UI transitions at or under `380ms` (drawers/sheets up to
-  `450ms` when physics-driven).
-- **Exits faster than entrances, never `ease-in` on enter:** entrances start
-  fast with a strong ease-out (`cubic-bezier(0.2, 1, 0.3, 1)` or
-  `cubic-bezier(0.23, 1, 0.32, 1)`); exits accelerate away (`cubic-bezier(0.4, 0, 1, 1)`)
-  over a shorter duration. Never use `ease-in` on an arriving element (it delays
-  initial movement and feels laggy), and reserve `linear` for continuous sweeps
-  or progress bars.
-- **CSS transitions over `@keyframes` for interactive state:** transitions can
-  be interrupted and smoothly reverse mid-flight when a user clicks rapidly or
-  presses `Escape`; `@keyframes` snap and restart from zero. Use
-  `@starting-style` (or `data-state` / `data-starting-style` attributes) for
-  zero-JS entry transitions.
+1. **Zero mount flash or `(0, 0)` fly-in:** default active tabs, icons, toggles,
+   and step-1 views must paint in their settled state on frame 0 (including SSR
+   and hydration). Measured sliding indicators must show a static active
+   fallback until measured and enable `transition` only on the frame *after*
+   initial measurement (`data-ready="true"`), and Motion groups must set
+   `initial={false}` on stateful UI.
+2. **Live `ResizeObserver` sync without lag:** any measured pill or underline
+   must re-measure via `ResizeObserver` when fonts swap, labels change, or the
+   viewport resizes, updating geometry immediately without an awkward resize
+   transition.
+3. **Bulletproof mid-flight interruption:** clicking 5× in a second, switching
+   to tab C while tab B is mid-slide, or pressing `Escape` at 30% open must
+   reverse smoothly from the current position. Use CSS transitions (or
+   velocity-preserving springs), never `@keyframes` on toggles, never
+   `isAnimating` click guards, and set `pointer-events: none` the instant an
+   overlay begins closing so clicks behind it are never swallowed.
+4. **Legible at every intermediate frame:** active text must never turn
+   unreadable while a dark or accent pill slides underneath it (use dual-layer
+   `clip-path` masking when active text inverts color against the pill).
+5. **Zero layout shift:** animate only compositor-friendly properties
+   (`transform`, `opacity`, `clip-path`) plus `grid-template-rows` for
+   disclosures. Never animate `width`, `height`, `top`, `left`, `margin`,
+   `padding`, `border-width`, or `box-shadow` on surrounding flow.
+6. **Clean reduced-motion & pointer gating:** ship `@media (prefers-reduced-motion: reduce)`
+   and `@media (hover: hover) and (pointer: fine)` alongside the rule, never as
+   an afterthought.
 
-## 3. Popovers, tooltips, icons & disclosures
+## 3. Timing, easing & origin
 
-- **Origin-aware popovers, centered modals:**
-  - Anchor dropdowns, menus, comboboxes, and popovers to their trigger
-    (`transform-origin: var(--transform-origin)` in Base UI,
-    `var(--radix-popover-content-transform-origin)` /
-    `var(--radix-dropdown-menu-content-transform-origin)` in Radix, or explicit
-    placement side). Keep unanchored centered modals at `transform-origin: center`.
-  - **Never animate from `scale(0)`:** start overlays from `scale(0.95–0.98)`
-    paired with `opacity: 0` so elements emerge naturally rather than popping out
-    of a single pixel.
-- **Tooltip warmup:** delay the first tooltip `~300–400ms` so sweeping the
-  pointer across a toolbar doesn't trigger visual noise; once a tooltip is open,
-  subsequent adjacent tooltips should open immediately (`0ms` delay,
-  `transition-duration: 0ms`).
-- **Contextual icon swaps:** when morphing stateful icons (Copy → Check,
-  Play → Pause, Sun → Moon), crossfade with `opacity` (`0 → 1`), `scale`
-  (`0.6–0.8 → 1`), and subtle `filter: blur(2px)` (keeping both icons mounted or
-  suppressing initial-render animation via `initial={false}`).
-- **Auto-height disclosures:** animate `grid-template-rows: 0fr → 1fr` on the
-  wrapper (with `overflow: hidden` on the inner child) instead of `height` or
-  `max-height`.
-- **One-shot scroll reveals:** fire scroll entrances at most once, disconnect
-  the observer, keep travel tiny (`4–8px`), and never leave above-the-fold
-  content stuck at `opacity: 0` before JS hydrates.
+Match the project's existing motion tokens if defined; otherwise use crisp,
+deliberate curves (built-in CSS `ease-out` is too weak for spatial motion):
 
-## 4. Compositor performance
+- **Strong UI ease-out (entrances & state snaps):** `cubic-bezier(0.23, 1, 0.32, 1)`
+- **On-screen glide (sliding tab pills & view morphs):** `cubic-bezier(0.22, 1, 0.36, 1)` or `cubic-bezier(0.77, 0, 0.175, 1)`
+- **Sheet / drawer curve:** `cubic-bezier(0.32, 0.72, 0, 1)`
+- **Durations (exits ~25–35% faster than entrances, never `ease-in` on enter):**
+  - Press down (`:active`): `0–80ms` down, `160ms` release (`scale(0.97–0.985)`, never `< 0.95`, never on menu triggers or cards).
+  - Hover / color shifts: `100–150ms` ease-out.
+  - Tooltips: `125–150ms` enter, `100ms` exit (`0ms` when `[data-instant]` warm).
+  - Menus, selects & popovers: `150–200ms` enter, `110–140ms` exit, anchored to `transform-origin` (`var(--transform-origin)` / `var(--radix-popover-content-transform-origin)`), starting from `scale(0.96)` + `opacity: 0` (never `scale(0)`).
+  - Sliding segmented/tab indicators & disclosures: `180–240ms`.
+  - Modals (`transform-origin: center`): `200–250ms` enter, `150ms` exit.
+  - Drawers & toasts: `320–420ms` (stay under `380ms` for all standard UI).
 
-- **Declare transitions on the base selector** (never only on `:hover`) and
-  **never write `transition: all`**: always list exact properties
-  (`transition-property: transform, opacity` or `background-color, color`).
-- **Compositor-only properties:** animate `transform` and `opacity` (plus subtle
-  color transitions, `clip-path: inset(...)`, and `grid-template-rows` for
-  disclosures). Never animate `width`, `height`, `top`, `left`, `margin`,
-  `padding`, `border-width`, `box-shadow`, or large-area `filter: blur()`.
-- **Avoid CSS-variable cascade thrashing:** during pointer/drag tracking, write
-  `element.style.transform = ...` directly on the moving node rather than
-  updating an inherited `--drag-y` variable on a parent with dozens of children.
-- Use `will-change: transform` sparingly (only where first-frame stutter occurs),
-  and batch DOM measurements (`getBoundingClientRect`) before DOM writes.
+## 4. Compositor performance & reduced motion
 
-## 5. Reduced motion (non-negotiable)
-
-Every animation, transition, JS spring, and smooth-scroll rule must honor
-`@media (prefers-reduced-motion: reduce)` by resolving cleanly to its end state
-(keeping brief opacity/color fades that aid comprehension while stripping spatial
-movement, zoom, and parallax):
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-  html { scroll-behavior: auto; }
-}
-```
-
-In component CSS and JS (`matchMedia("(prefers-reduced-motion: reduce)").matches`),
-strip `transform` travel and jump or gently crossfade directly to the settled
-state, never leaving content invisible.
+- **Exact `transition-property` on the base selector:** never declare transitions
+  only on `:hover` (snaps on pointer leave), never use `transition: all`, and
+  never update an inherited CSS variable on a parent during drag (set
+  `element.style.transform` directly on the moving node).
+- **Reduced motion preserves comprehension:** under
+  `@media (prefers-reduced-motion: reduce)` (and `matchMedia` in JS), collapse
+  spatial travel, sliding pills, and stagger delays into instant state updates
+  or brief (`<= 150ms`) opacity fades—never leaving elements stuck at
+  `opacity: 0` and resetting `scroll-behavior: auto`.

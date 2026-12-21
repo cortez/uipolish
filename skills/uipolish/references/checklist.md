@@ -1,78 +1,81 @@
 # Pre-ship checklist
 
-Run these yes/no checks over every screen or component in scope before calling a
-polish sweep done. Each check names the rule topic that explains it.
+Run these yes/no checks over **every** route, modal, and component in scope
+before calling a polish sweep done. Fix every "no"—including `LOW` visual and
+geometric details—before reporting.
 
 ## Brand & consolidation
 
-1. Did we preserve the project's own brand palette, font families, corner style,
-   and component library instead of imposing a rival design system? (foundations)
-2. Were duplicated or hand-rolled UI primitives, repeated literal values, and
-   duplicate actions or echoed copy in the same view consolidated or removed?
-   (foundations, antipatterns)
+1. Did we inspect every view and component in scope (not just a few grep hits)
+   while preserving the project's brand palette, fonts, corner personality, and
+   component library? (foundations)
+2. Were duplicated or hand-rolled UI primitives, repeated literal values,
+   box-in-a-box double containers, and duplicate actions or echoed copy in the
+   same view consolidated or removed? (foundations, spacing, antipatterns)
 
-## Interaction & accessibility
+## Geometry, padding & surfaces
 
-3. Does every interactive element use native `<button>` or `<a>` (with zero
-   nested interactives), clear hover, `:active`, and un-animated `:focus-visible`
-   states, and do non-interactive elements have none of them?
-   (foundations, antipatterns)
-4. Are transitions declared on the base selector, with hover styles gated by
-   `@media (hover: hover)` and no actions hidden behind hover alone?
-   (antipatterns)
-5. Do icon-only controls have `aria-label`, images have `alt`, modals trap focus
-   and restore it on `Escape`, scrollable tables/code have keyboard access, and
-   silent updates (Copied, Saved) use `role="status"`?
-   (accessibility, antipatterns)
-6. Are touch targets at least `40×40px`, mobile form inputs at least `16px`
-   (with appropriate `autocomplete` and `inputMode`), and paste left enabled on
-   all fields? (spacing, typography, accessibility)
+3. Are nested border-radii strictly concentric (`innerRadius = max(0, outerRadius - inset)`
+   for insets `<= 24px`, or pill-in-pill) across every card, modal, menu,
+   popover, segmented control, and input—with zero matching parent/child radii?
+   (surfaces)
+4. Are container paddings uniform across sibling cards, rows, and modals, snapped
+   to the spacing scale (inner group gap `<=` half outer gap, parent `gap` over
+   child margins), with equal top, bottom, and inline-edge clearance on inner
+   buttons, chips, and `<kbd>` hints (`inlineInset = (outerHeight - innerHeight) / 2`)?
+   (spacing, surfaces)
+5. Do all buttons, inputs, selects, switches, and `1 : 1` square/circle
+   icon-only buttons sharing a header, toolbar, or row share one exact pixel
+   height, align to shared outer column edges, keep `<textarea>` resize handles
+   tamed (`resize: none`), and avoid `overflow: hidden` clipping shadows or
+   rings? (spacing, surfaces)
+6. Does every text, icon, and UI border meet WCAG AA contrast in every shipped
+   theme, using surface lightness (not dark drop shadows) for dark-mode
+   elevation and pure neutral `1px` inner outlines on edge-bleeding images?
+   (surfaces)
 
-## States & copy
+## Zero CLS & async states
 
-7. Does every async fetch and mutation handle idle, loading (delayed ~300ms,
-   held >= 400ms), done, and failed with retry without discarding user input?
-   (states)
-8. Do buttons hold their exact width while busy or swapping labels (e.g. grid
-   cell stacking), do active tabs/inputs avoid border-width jumps, and do async
-   containers and media reserve space so nothing shifts? (states)
-9. Do empty lists, tables, and search/filter results show a clear title,
-   guidance, and next action (or "Clear filters") instead of bare "No data"?
-   (states)
-10. Do form errors validate on blur/submit (not first-attempt keystrokes), focus
-    the first invalid field on submit, clear immediately on fix, link via
-    `aria-invalid` + `aria-describedby`, and state how to fix the error? (states)
-11. Do buttons and dialogs use specific action verbs ("Delete project", not
-    "OK"), singular/plural agreement ("1 item" vs "2 items"), real typographic
-    punctuation, and safe default focus on destructive confirmations?
-    (copy, states)
+7. Is initial-load and hydration CLS zero: matched webfont fallbacks, explicit
+   `width`/`height` or `aspect-ratio` on every `<img>`, `<video>`, inline
+   `<svg>`, and avatar wrapper, line-height-matched skeletons, `keepPreviousData`
+   on filter/sort, `scrollbar-gutter: stable`, no `100vw`, and zero
+   `if (!mounted) return null` swaps? (states, spacing)
+8. Is post-interaction CLS zero: `1 / 1` CSS grid-stacked busy/copy labels,
+   `tabular-nums` on dynamic/aligned numbers, reserved bold width on tabs/menus,
+   constant border width (no `1px → 2px` jump), reserved or out-of-flow
+   conditional buttons/errors/counts, floating overlays for modal autocompletes,
+   and zero hover lift/scale on cards or images? (states, antipatterns)
+9. Does every async fetch and mutation handle idle, loading (delayed `~300ms`,
+   held `>= 400ms`), done, and failed with retry/fallback without stranding the
+   user or discarding input, and do empty states give a clear title, guidance,
+   and action (or "Clear filters")? (states)
+10. Do form errors validate on blur/submit (clearing immediately on fix), focus
+    the first invalid field, wire `aria-invalid` + `aria-describedby`, allow
+    paste everywhere, and use specific action verbs ("Delete project", not "OK"),
+    clean `0`/`1`/`n` plurals, and real typographic punctuation? (states, copy)
 
-## Layout, type & surfaces
+## Typography, accessibility & touch
 
-12. Are spacing values snapped to the project's scale, with inner group gaps <=
-    half outer gaps, parent `gap` replacing sibling margins, optical icon
-    alignment, and equal control heights in shared rows? (spacing)
-13. Are headings set with tight line-height (`1.1–1.25`) and `text-wrap: balance`,
-    body copy with `text-wrap: pretty` and ~65ch measure, body text under 20px
-    untracked, and dynamic/aligned numbers using `font-variant-numeric: tabular-nums`?
-    (typography)
-14. Does every text, icon, and UI border meet WCAG AA contrast in every theme
-    the project ships, with dark-mode elevation using surface lightness rather
-    than dark drop shadows, and crisp neutral outlines on edge-bleeding images?
-    (surfaces)
-15. Are nested border-radii concentric (`inner = outer - padding`) and aligned
-    to the project's radius scale? (surfaces)
-16. Does the layout survive worst-case content (long unbroken emails/URLs,
-    `0` items, `999,999+` counts, `200%` zoom) and `375px` mobile viewports with
-    zero horizontal page scroll, `100dvh`, and `env(safe-area-inset-*)`?
-    (spacing, antipatterns)
+11. Are headings set with tight line-height (`1.1–1.25`) and `text-wrap: balance`,
+    body copy with `text-wrap: pretty`, `~65ch` measure, and zero tracking under
+    `20px`, without premature `...` truncation on readable labels? (typography)
+12. Does every interactive element use native `<button>` or `<a>` (with `type="button"`
+    in forms, zero nested interactives, and zero hover/pointer styles on static
+    elements), with crisp `:focus-visible` (`>= 3:1`), `aria-label` on icon
+    controls, `alt` on images, modal `inert` focus traps + `Escape` restore, and
+    mounted `role="status"` announcements? (foundations, accessibility, antipatterns)
+13. Does the layout hold at `375px` mobile and `200%` zoom with zero horizontal
+    scroll, `100svh`/`100dvh`, `env(safe-area-inset-*)`, `>= 40×40px` touch
+    targets, `>= 16px` touch inputs (`autocomplete` + `inputMode`), `@media (hover: hover)`
+    gating, and worst-case 60-char unbroken strings? (spacing, accessibility, antipatterns)
 
-## Motion
+## Fail-safe motion
 
-17. Are high-frequency keyboard actions un-animated, interactive state changes
-    using interruptible CSS transitions (never `transition: all`), popovers
-    anchored to their trigger (`transform-origin`, never `scale(0)`), and exits
-    faster than entrances? (motion)
-18. Does every animation and smooth-scroll rule honor
-    `@media (prefers-reduced-motion: reduce)` by resolving cleanly to its end
-    state? (motion)
+14. Are high-frequency keyboard actions instant (`0ms`), while tabs/segmented
+    controls, disclosures (`grid-template-rows` + rotating chevron), popovers
+    (`transform-origin`, never `scale(0)`), and stateful icon swaps use
+    interruptible CSS transitions that **never** flash or fly from `(0, 0)` on
+    mount, lag on resize (`ResizeObserver`), swallow clicks while closing
+    (`pointer-events: none`), desync text contrast, or ignore
+    `@media (prefers-reduced-motion: reduce)`? (motion, details)

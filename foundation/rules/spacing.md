@@ -1,18 +1,27 @@
 # Spacing & layout
 
-Goal: spacing that communicates structure before a word is read, crisp shared
-edges, optical balance, and layouts that hold together from `375px` mobile
-screens to wide monitors with zero horizontal overflow.
+Goal: spacing that communicates structure before a word is read, exact padding
+and concentric inset geometry, crisp shared edges, uniform control heights, and
+layouts that hold together from `375px` mobile screens to wide monitors with
+zero horizontal overflow or layout shift.
 
-## 1. Spacing scale & grouping hierarchy
+## 1. Spacing scale, padding consistency & grouping hierarchy
 
-- **Snap to one scale:** use the project's spacing tokens (typically 4px/8px
-  steps: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64`). Replace arbitrary literals
-  (`13px`, `17px`, `22px`, `28px`, `mt-[19px]`) with scale steps.
+- **Snap every gap and padding to one scale:** use the project's spacing tokens
+  (typically 4px/8px steps: `4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64`). Replace
+  arbitrary off-grid literals (`11px`, `13px`, `15px`, `17px`, `19px`, `22px`,
+  `p-[13px]`, `gap-[15px]`) with clean scale steps.
 - **Grouping ratio (inner <= half outer):** space *inside* a group must be at
   most half the space *between* groups, or everything reads as flat noise:
   - Label → field (`4–8px`) < field → field (`16–24px`) < section → section (`48–64px`).
   - Title → subtitle (`4–8px`) < header → body (`16–24px`).
+- **Consistent container padding tiers (no random one-offs):** sibling cards,
+  list rows, panels, and modals across the app must reuse one deliberate padding
+  tier (`16px`, `20px`, or `24px`) with uniform top, bottom, and inline insets—never
+  mixing `p-3`, `p-5`, and `px-4 py-6` across equivalent surfaces.
+- **Eliminate box-in-a-box nesting:** never wrap a bordered/padded card inside
+  another bordered/padded container ("double containers") when whitespace, a
+  single surface, or a subtle background tint carries the grouping cleanly.
 - **Group with space before lines:** rely on whitespace first, subtle surface
   fills second, and divider lines last. Never stack heavy borders and large
   margins on the same list or form sections.
@@ -22,25 +31,44 @@ screens to wide monitors with zero horizontal overflow.
   *before* a heading should be `2–3×` the space *after* it so the heading binds
   visually to the section it introduces.
 
-## 2. Alignment, optical balance & control geometry
+## 2. Padding ratios, 3-sided concentric insets & control parity
 
-- **Share clean edges:** headings, body copy, cards, and form fields in a column
-  must share one crisp leading edge. Prefer logical properties (`padding-inline`,
-  `margin-inline-start`, `inset-inline-end`) so layouts mirror cleanly in RTL.
-- **Optical over geometric alignment:**
-  - In pill or rounded buttons with a leading icon, reduce leading inline
-    padding by `2–4px` relative to trailing inline padding (e.g. `16px` start,
-    `20px` end) so the icon and text look balanced inside the curve.
+- **Equal 3-sided inset for inner buttons, chips & `<kbd>` hints:** whenever an
+  input, search bar, pill, or toolbar row holds a trailing (or leading) button,
+  badge, or `<kbd>` shortcut, its **top, bottom, and outer-edge inline gap must
+  match**:
+  - `inlineInset = (outerHeight - innerHeight) / 2`
+  - Example: a `36px` (`h-9`) search trigger holding a `24px` (`h-6`) `<kbd>`
+    has `6px` top and bottom clearance, so trailing inline padding must also be
+    `6px` (`pe-1.5`), **not** `12px` (`px-3`), and its corner radius must be
+    concentric (`innerRadius = max(0px, outerRadius - 6px)`, or `rounded-full`
+    inside `rounded-full`).
+- **Control padding & optical balance:**
+  - Keep button and badge padding balanced (`~1 : 2` block-to-inline ratio, e.g.
+    `8px 16px` or fixed height `36px`/`40px` with `12–16px` inline padding) so
+    controls never look cramped or top-heavy.
+  - When a button or pill has a leading (or trailing) icon, reduce inline
+    padding on the icon side by `2–4px` relative to the text side (`12px` icon
+    side, `16px` text side) so visual weight sits centered inside the corner.
+  - Size **icon-only controls** (`...` menu, close, GitHub, theme, filter icon)
+    as exact `1 : 1` squares or circles (`width === height`, `padding: 0`,
+    `display: inline-grid; place-items: center`) matching the exact height of
+    neighboring buttons.
   - Nudge asymmetric glyphs (play triangles `+1px` inline, directional chevrons)
-    toward their visual center of mass.
-  - Align avatars, icons, and checkboxes beside multi-line text to the first
-    line (`align-items: flex-start` with optical top offset) rather than the
-    vertical midpoint of a tall block.
-- **Equal heights in shared rows:** buttons, inputs, selects, and segmented
-  controls sharing a toolbar or form row must share one exact height (`32px`,
-  `36px`, `40px`, or `44px` on the project's scale).
-- **Uniform card insets:** keep card padding consistent across top, bottom, and
-  sides unless an intentional header/footer bar spans full-bleed.
+    toward their visual center of mass, and align avatars, icons, and checkboxes
+    beside multi-line text to the first line (`align-items: flex-start` with
+    optical top offset).
+- **Exact height parity in shared rows & grids:**
+  - Every button, input, select, segmented control, switch pill, and icon
+    button sharing a header, toolbar, or form row must share one exact pixel
+    height (`32px`, `36px`, `40px`, or `44px`—verify `offsetHeight` matches to
+    the pixel).
+  - Cards sharing a multi-column grid row must align top and bottom edges
+    (`align-items: stretch` / `height: 100%`) rather than ragged uneven heights.
+- **Shared outer column edges:** page headers, breadcrumbs, filter toolbars,
+  and content cards/tables below them must align to the exact same left and
+  right container edges. Prefer logical properties (`padding-inline`,
+  `margin-inline-start`, `inset-inline-end`) so RTL mirrors cleanly.
 
 ## 3. Adaptive breakpoints & progressive disclosure
 
@@ -55,16 +83,21 @@ screens to wide monitors with zero horizontal overflow.
 
 ## 4. Responsive & mobile-native polish
 
-- **Zero horizontal page scroll at `375px`:**
+- **Zero horizontal page scroll at `375px` (and never `100vw`):**
+  - Never use `width: 100vw` (`w-screen`), which includes vertical scrollbar
+    width and causes horizontal overflow or ~15px layout shifts; use `width: 100%`.
   - Use fluid grid tracks (`minmax(0, 1fr)`) instead of bare `1fr` or fixed
     widths wider than `320px`.
   - Add `min-width: 0` on flex/grid children holding long strings, emails, URLs,
     or code, plus `overflow-wrap: anywhere` on user-supplied identifiers.
   - Contain wide tables and `<pre>` code blocks inside their own
     `overflow-x: auto` wrapper.
-- **Viewport height & safe areas:**
-  - Use `100dvh` (or `100svh` for stable initial heroes) instead of `100vh` so
-    mobile browser toolbars never clip bottom actions or composers.
+- **Viewport height (`svh` vs `dvh`) & safe areas:**
+  - Never use `100vh` (clips bottom actions under mobile browser bars).
+  - Use `100svh` (`min-h-svh`) for static page sections and heroes so mobile
+    toolbar collapse does not resize and shift layout mid-scroll; use `100dvh`
+    (`h-dvh`) for full-screen modals, sheets, and chat shells that track the
+    live visual viewport.
   - Ensure `<meta name="viewport">` includes `viewport-fit=cover` when fixed
     bottom bars, drawers, or floating actions sit near screen edges, and pad
     them with `max(16px, env(safe-area-inset-bottom))`.
@@ -73,7 +106,7 @@ screens to wide monitors with zero horizontal overflow.
     destructive or primary targets.
   - Gate all hover-only fills, underlines, and reveals behind
     `@media (hover: hover)` so tapped controls never stick in a hovered state on
-    phones.
-  - Never hide required actions (edit, copy, delete, menu) behind hover alone.
-- **Sticky restraint:** keep sticky chrome compact, and unstick non-essential
-  headers or sidebars on short or narrow viewports where they starve content.
+    phones, and never hide required actions behind hover alone.
+- **Sticky restraint:** keep sticky chrome compact (never resize its in-flow
+  height on scroll, which shifts content below), and unstick non-essential
+  headers or sidebars on short or narrow viewports.

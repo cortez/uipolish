@@ -7,9 +7,9 @@
 [![Website](https://img.shields.io/badge/Site-uipolish.com-111111?style=flat-square)](https://uipolish.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
 
-Coding agents ship features fast, then leave behind duplicated ad-hoc buttons, off-scale gaps, loose heading line-heights, missing `:focus-visible` rings, buttons that jump width while loading, popovers scaling from `center`, sticky mobile `:hover` states, and broken dark-mode contrast. Most UI skills try to fix this by overwriting your product with generic templates.
+Coding agents ship features fast, then leave behind duplicated ad-hoc buttons, pinched nested border-radii (`rounded-xl` inside `rounded-xl p-3`), lopsided input/chip paddings, load and post-click CLS jumps, flat snapping tabs and disclosures, missing `:focus-visible` rings, popovers scaling from `center`, sticky mobile `:hover` states, and broken dark-mode contrast. Most UI skills try to fix this by overwriting your product with generic templates.
 
-**UI Polish** works strictly inside your existing stack, tokens, palette, fonts, and component library. It consolidates duplicated primitives into your own canonical components and runs an ordered 12-step frontend craft sweep (or read-only PR audit).
+**UI Polish** works strictly inside your existing stack, tokens, palette, fonts, and component library. It builds a complete component ledger, consolidates duplicated primitives into your own canonical components, aligns micro-geometry and CLS to zero, adds lightweight fail-safe component motion, and verifies every view with a two-pass review gate.
 
 [uipolish.com](https://uipolish.com) · [12-Step Polish Guide](https://uipolish.com/docs/polish) · [Agent Skill](skills/uipolish/SKILL.md) · [Craft Rules](foundation/rules) · [Pre-ship Checklist](foundation/checklist.md)
 
@@ -60,7 +60,7 @@ Zero local process to run. Streamable HTTP MCP server with tools, slash prompts,
 
 ### 3. Run the instant static scanner (zero setup, `<100ms`)
 
-Scan any frontend repo or just your current PR diff for deterministic craft bugs (`100vh`, `transition: all`, missing `:focus-visible`, clickable `<div>`s, layout transitions, positive `tabIndex`, missing `alt`, small mobile inputs, vague button labels, `z-index` sprawl):
+Scan any frontend repo or just your current PR diff for deterministic craft bugs (pinched nested border-radii, off-scale spacing/radius literals, uncontrolled `<textarea>` resize, `100vh`/`100vw`, image/border/font-weight CLS shifts, `transition: all`, missing `:focus-visible`, clickable `<div>`s, layout transitions, positive `tabIndex`, missing `alt`, small mobile inputs, vague button labels, `z-index` sprawl):
 
 ```sh
 npx github:cortez/uipolish
@@ -83,12 +83,12 @@ UI Polish fixes concrete craft defects directly inside your existing stack and t
 
 | Defect | Before | After |
 |---|---|---|
-| **Loading button jumps width** | `<button>{loading ? <Spinner /> : "Save"}</button>` | Stack label & spinner in one `grid-area: 1 / 1` cell (`visibility: hidden`), plus `300ms` busy delay |
-| **Mobile viewport clipping** | `min-height: 100vh;` | `min-height: 100dvh;` + `env(safe-area-inset-bottom)` on fixed chrome |
+| **Pinched nested corners & insets** | `<div className="rounded-xl p-2"><div className="rounded-xl">` | Concentric `rounded-2xl p-2` (`16px − 8px`) → `rounded-lg` (`8px`), plus equal 3-sided `<kbd>`/chip insets |
+| **Load & interaction CLS** | `<button>{loading ? <Spinner /> : "Save"}</button>`, unsized `<img>`, `hover:border-2` | `1 / 1` grid-stacked button labels (`300ms` delay), intrinsic media/skeleton sizing, floating modal autocompletes |
+| **Flat or glitchy tab/disclosure UI** | Snapping tabs, two flipping chevron SVGs, `(0, 0)` pill fly-in on mount | Fail-safe `clip-path` / `ResizeObserver` sliding pill (`data-ready` zero-flash mount) & `grid-template-rows: 0fr → 1fr` |
+| **Mobile viewport & scrollbar shift** | `min-height: 100vh; width: 100vw;` | `100svh` (static) / `100dvh` (overlays), `width: 100%`, `scrollbar-gutter: stable` + `env(safe-area-inset-bottom)` |
 | **Keyboard-hostile clickable div** | `<div onClick={open}>Settings</div>` | `<button type="button" onClick={open}>Settings</button>` with `:focus-visible` ring (`≥ 3:1`) |
-| **Popover scales from center** | `transform: scale(0);` | `transform-origin: top right; transform: scale(0.96); opacity: 0;` |
-| **Layout-thrashing transition** | `transition: all 0.3s ease;` | `transition: transform 160ms ease-out, opacity 160ms ease-out;` |
-| **Vague confirmation dialog** | `<button>OK</button>` | `<button>Delete API key</button>` with safe default focus on Cancel |
+| **Popover scales from center** | `transform: scale(0); transition: all 0.3s;` | `transform-origin: var(--transform-origin); transform: scale(0.96); opacity: 0;` + `pointer-events: none` on close |
 
 ---
 
@@ -115,18 +115,18 @@ Works in any frontend stack (**React, Next.js, Vue, Svelte, Astro, Remix, Solid,
 
 | # | Step | What it catches & fixes | Rules |
 |---|---|---|---|
-| 1 | **Inventory** | Maps routes, tokens, component library, themes, and global CSS hygiene (`scrollbar-gutter`, `color-scheme`, smoothing) | [foundations](foundation/rules/foundations.md) |
-| 2 | **Consolidate primitives** | Unifies scattered one-off buttons, inputs, modals, and literal colors/radii into your own canonical components | [foundations](foundation/rules/foundations.md), [surfaces](foundation/rules/surfaces.md) |
-| 3 | **Layout & spacing** | Snaps off-scale gaps (`13px`, `28px`) to 4px/8px rhythm, enforces inner ≤ ½ outer grouping, aligns shared edges & optical icon insets | [spacing](foundation/rules/spacing.md) |
-| 4 | **Typography** | Tightens heading leading (`1.1–1.25`), untracks body text `< 20px`, sets `text-wrap: balance`/`pretty`, `65ch` measure, `tabular-nums` | [typography](foundation/rules/typography.md) |
-| 5 | **Color & dark mode** | Enforces WCAG AA contrast in every theme, dark-mode lightness elevation (no dark drop shadows), crisp `1px` neutral image outlines | [surfaces](foundation/rules/surfaces.md) |
-| 6 | **States & zero CLS** | 300ms busy delay, CSS grid `1 / 1` width-locked busy buttons, `TextMorph` label/counter swaps, 3-part empty states, blur/submit validation that keeps user input | [states](foundation/rules/states.md), [details](foundation/rules/details.md) |
+| 1 | **Inventory** | Builds a full route & component ledger (never grep-and-bail), maps tokens/themes, sets `scrollbar-gutter` & CSS hygiene | [foundations](foundation/rules/foundations.md) |
+| 2 | **Consolidate primitives** | Unifies one-off buttons, inputs, modals, and box-in-a-box double containers into your canonical components | [foundations](foundation/rules/foundations.md), [surfaces](foundation/rules/surfaces.md) |
+| 3 | **Layout, radii & padding** | Concentric nested radii (`inner = outer − inset`), equal 3-sided `<kbd>`/chip insets, uniform card paddings, pixel-exact row heights & `resize-none` textareas | [spacing](foundation/rules/spacing.md), [surfaces](foundation/rules/surfaces.md) |
+| 4 | **Typography** | Tightens heading leading (`1.1–1.25`), untracks body `< 20px`, sets `text-wrap: balance`/`pretty`, `65ch` measure, `tabular-nums` & matched font fallbacks | [typography](foundation/rules/typography.md) |
+| 5 | **Color & dark mode** | Enforces WCAG AA contrast in every theme, dark-mode lightness elevation, unclipped card shadows, crisp `1px` neutral image outlines | [surfaces](foundation/rules/surfaces.md) |
+| 6 | **States & zero CLS** | Eliminates load, hydration & post-click CLS (`1 / 1` grid-stacked buttons, line-height skeletons, `keepPreviousData`, floating modal autocompletes, 4 async states) | [states](foundation/rules/states.md), [details](foundation/rules/details.md) |
 | 7 | **Accessibility & keyboard** | Native `<button>`/`<a>`, zero nested interactives, `:focus-visible` (`≥ 3:1`), modal `inert` focus traps, roving Arrow-key nav, `role="status"` | [accessibility](foundation/rules/accessibility.md), [antipatterns](foundation/rules/antipatterns.md) |
-| 8 | **Motion** | Instant keyboard actions, interruptible CSS transitions, `::before` press-layer scaling, CSS `linear()` springs, origin-aware popovers, tooltip warmup, reduced motion | [motion](foundation/rules/motion.md), [details](foundation/rules/details.md) |
-| 9 | **Responsive & touch** | Zero horizontal scroll at `375px`, `100dvh`, `env(safe-area-inset-*)`, `≥ 40×40px` touch targets, `≥ 16px` mobile inputs, `@media (hover: hover)` | [spacing](foundation/rules/spacing.md), [antipatterns](foundation/rules/antipatterns.md) |
+| 8 | **Motion** | Zero-Broken-Motion upgrades: fail-safe sliding tab/segmented pills, `grid-template-rows` disclosures + rotating chevrons, origin-aware popovers, `0ms` keyboard actions | [motion](foundation/rules/motion.md), [details](foundation/rules/details.md) |
+| 9 | **Responsive & touch** | Zero horizontal scroll at `375px`, no `100vw`, `100svh`/`100dvh`, `env(safe-area-inset-*)`, `≥ 40×40px` touch targets, `≥ 16px` mobile inputs, `@media (hover: hover)` | [spacing](foundation/rules/spacing.md), [antipatterns](foundation/rules/antipatterns.md) |
 | 10 | **Copy & microcopy** | Specific verb+noun labels (`Delete project`, not `OK`), cause+fix errors, singular/plural grammar, real typographic punctuation | [copy](foundation/rules/copy.md), [states](foundation/rules/states.md) |
-| 11 | **Consistency & stress test** | Concentric nested radii (`inner = outer - padding`), unified icon stroke weights, strips affordance lies, tests worst-case strings & counts | [antipatterns](foundation/rules/antipatterns.md), [checklist](foundation/checklist.md) |
-| 12 | **Report** | Runs project checks (typecheck, lint, build) and returns a concise, scannable summary | [checklist](foundation/checklist.md) |
+| 11 | **Second-pass review** | Adversarial re-audit of every component in the ledger for missed micro-geometry, CLS, mid-flight motion interruption & worst-case strings | [surfaces](foundation/rules/surfaces.md), [antipatterns](foundation/rules/antipatterns.md), [checklist](foundation/checklist.md) |
+| 12 | **Report** | Verifies live `1440px`/`375px` DOM & `layout-shift` observer (when runnable) plus typecheck/lint/tests/build, and returns a concise summary | [checklist](foundation/checklist.md) |
 
 ---
 

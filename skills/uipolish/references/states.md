@@ -1,88 +1,112 @@
-# States & layout stability
+# States & layout stability (Zero CLS)
 
 Goal: every screen and control has a calm, rock-steady answer for loading,
-empty, error, disabled, and success states, with zero layout shift before or
-after interaction.
+empty, error, disabled, and success states, with zero Cumulative Layout Shift
+(CLS) on initial load, hydration, data arrival, or user interaction.
 
-## 1. Loading & zero-shift busy states
+## 1. Load, hydration & media stability (Zero load CLS)
 
-- **No flicker under ~300ms:** fast operations must never flash a spinner or
-  skeleton. Wait `~300ms` before showing a busy indicator; once shown, hold it
-  for at least `400ms` so it resolves cleanly instead of blinking.
-- **Lock button width while busy or swapping labels:** never let a button
-  collapse or widen siblings when `"Save changes"` swaps to a spinner or
-  `"Copy"` swaps to `"Copied"`. Stack the resting label and active spinner/label
-  in the same CSS grid cell (`display: inline-grid`; both children
-  `grid-area: 1 / 1`; inactive child `visibility: hidden`, never `display: none`).
-  Block duplicate submissions with `aria-busy="true"` / `disabled` and always
-  unlock cleanly on failure.
-- **Zero-shift active & focus states:**
-  - Never change `border-width` (`1px` → `2px`) on focus, selection, or error;
-    use `outline` or `box-shadow` rings so layout geometry never moves by `2px`.
-  - Never let bolding an active tab or filter pill push neighboring tabs
-    sideways; either keep font-weight constant (using surface/color contrast) or
-    reserve the bold label's width with a hidden `grid-area: 1 / 1` reserve span.
-- **Reserve async & media geometry:** give images, videos, embeds, charts, and
-  async panels explicit `aspect-ratio` or `min-height` matching loaded content
-  so below-the-fold elements never jump as data arrives.
-- **Descriptive pending labels & calm skeletons:** name the work (`"Saving…"`,
-  `"Exporting…"` rather than `"Loading…"`), mirror real layout proportions in
-  skeletons, and freeze skeleton shimmer under `prefers-reduced-motion: reduce`.
+Make every element's final box dimensions known before fonts, images, scripts,
+or async responses arrive:
 
-## 2. Empty states
+- **Fonts:** keep `font-display: swap` (or `optional` on app shells) paired with
+  metric-matched fallback `@font-face` overrides (`size-adjust`, `ascent-override`,
+  `descent-override`, or framework helpers like `next/font`) so headings and
+  controls never reflow when webfonts load.
+- **Images, SVGs, video & avatars:**
+  - Set explicit intrinsic `width` and `height` attributes (or `aspect-ratio`)
+    on every `<img>`, `<video>`, `<iframe>`, and inline `<svg>` (un-sized inline
+    SVGs briefly render at `300×150` before CSS loads).
+  - Size the **avatar wrapper** (not just the `<img>`), so fallback initials and
+    loaded photos occupy the exact same box.
+  - Ensure `next/image` with `fill` always sits inside a parent with explicit
+    dimensions or `aspect-ratio`.
+- **Skeletons & async lists:**
+  - Size text skeleton rows to the full **`line-height`** box (not `font-size`,
+    which is 4–8px shorter per line and jumps when real text swaps in), or
+    render the real component in a skeleton state (`<Row loading />`).
+  - Keep previous list/table data mounted while filtering, sorting, or
+    paginating (`keepPreviousData` / subtle pending dim) instead of collapsing
+    the container to a tiny spinner and popping back.
+  - Use `table-layout: fixed` with explicit column widths and `tabular-nums` on
+    data tables so columns never reflow as rows stream or sort.
+- **SSR & hydration parity:**
+  - Never write `if (!mounted) return null` on layout-occupying UI; render a
+    server-safe shell of the exact final dimensions.
+  - Resolve theme (`<head>` pre-paint inline script), sidebar collapsed state
+    (cookie, not `localStorage`), and responsive visibility (CSS media queries,
+    never JS `useMediaQuery` layout swaps) before first paint, and avoid
+    `Date.now()` / locale mismatches between server and client HTML.
+- **Scrollbars & top banners:** set `scrollbar-gutter: stable` on `html` (and
+  compensate fixed headers if a modal locks `body` scroll) so opening dialogs or
+  loading long lists never shifts the page sideways by ~15px. Render cookie,
+  version, or status banners on the server or as fixed overlays—never inject
+  them into document flow above the user after paint.
+
+## 2. Interaction & state stability (Zero post-click CLS)
+
+The most frustrating layout shifts happen *after* load, right as the user types
+or clicks:
+
+- **No flicker under ~300ms:** wait `~300ms` before showing a busy indicator;
+  once shown, hold it for at least `400ms` so fast actions never flash.
+- **Lock button width while busy or swapping labels:** never let a button resize
+  when `"Save changes"` swaps to a spinner or `"Copy"` swaps to `"Copied"`.
+  Stack every label/spinner state in one CSS grid cell (`display: inline-grid`;
+  children `grid-area: 1 / 1`; inactive children `visibility: hidden`, never
+  `display: none`), lock submission with `aria-busy="true"`, and unlock on error.
+- **Reserve conditional controls, counts & status slots:**
+  - Never insert a `"Continue"` button, `"Saved"` badge, character counter, or
+    inline validation error into tight flow in a way that jumps inputs or
+    submit buttons while typing. Reserve the line height, place status inside
+    the button/slot, or anchor growth where nothing shifts (`min-width` in `ch`
+    or trailing end of a row).
+  - Inside modals, cards, and popovers, render autocomplete suggestions,
+    datepickers, and dropdown menus as **floating overlays** (`position: absolute`
+    or portaled) rather than in-flow blocks that violently resize the modal on
+    every keystroke.
+- **Zero-shift hover, active & tab states:**
+  - Never change `border-width` (`1px` → `2px`) on hover, focus, selection, or
+    error; use `box-shadow` rings, `outline`, or a constant border width.
+  - Never let bolding an active or hovered tab, nav link, or menu item push
+    siblings sideways: keep `font-weight` constant (using color/pill fill) or
+    reserve the bold width (`::after { content: attr(data-text); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; display: block; }`).
+  - Never move, lift (`translateY`), or scale static cards, table rows, or
+    images on `:hover`.
+
+## 3. Empty states
 
 Never ship bare `"No data"`, `"0 results"`, or a stranded table header above
 blank space.
 
-- **First-run / true empty state:**
-  1. Concise title naming what lives here (`"No deployments yet"`).
-  2. One short sentence explaining why or how items appear.
-  3. One primary action (`"Deploy project"`) when the user can create one.
+- **First-run / true empty state:** concise title naming what lives here
+  (`"No deployments yet"`), one short sentence of guidance, and one primary
+  action (`"Deploy project"`) when the user can create one (avoid redundant
+  icon-inside-an-identical-icon clichés).
 - **Search or filter empty state:** echo the active query (`No results for “…”`)
   and provide a one-click `"Clear filters"` reset button.
 
-## 3. Form validation & error recovery
+## 4. Form validation, error recovery & disabled controls
 
-- **Reward early, punish late:** do not paint red errors on every keystroke
-  while the user is typing a field for the first time. Validate on `blur` or
-  `submit`, then clear the error *immediately* on input once the value becomes
-  valid.
-- **Focus first error on submit:** when form submission fails validation, move
-  focus to the first invalid field and scroll it cleanly into view.
-- **Actionable inline field errors:** place errors `4–6px` below the field, link
-  them via `aria-invalid="true"` and `aria-describedby`, reserve or smoothly
-  disclose height so fields below don't snap-jump, and state the exact fix
-  (`"Enter a valid work email, like name@company.com"`, not `"Invalid input"`).
-- **Never block paste or discard user input:** never intercept `onPaste` on
-  password, email, or OTP fields. When a save, upload, copy, or network mutation
-  fails, keep everything the user typed intact, explain what failed in plain
-  language (no raw HTTP status codes or stack traces), and offer an immediate
-  `Retry` action.
-- **Composer shortcuts:** support `Cmd+Enter` / `Ctrl+Enter` submission on
-  multi-line comment and prompt `<textarea>` fields while keeping `Enter` for
-  newlines (or the established chat convention).
-
-## 4. Disabled controls
-
-- Prefer keeping submit controls enabled and surfacing clear validation feedback
-  on click over leaving users guessing why a button is disabled.
-- When a control is genuinely unavailable (permissions, prerequisites, pending
-  work), explain why visibly in nearby help text (never in a hover-only `title`
-  attribute), suppress `:hover` / `:active` motion, and keep disabled labels
-  legible.
+- **Reward early, punish late:** validate on `blur` or `submit` (never nag on
+  first-attempt keystrokes), then clear the error *immediately* on input once
+  valid. On failed submit, move focus to the first invalid field.
+- **Actionable, non-stranding errors:** wire inline errors via
+  `aria-invalid="true"` + `aria-describedby`, state what failed and how to fix
+  it in plain language, preserve every character the user typed, never block
+  `onPaste`, and always provide an immediate `Retry` or manual fallback path so
+  a failed async/AI step never strands the user.
+- **Composer shortcuts & disabled restraint:** support `Cmd/Ctrl+Enter` on
+  multi-line composers; prefer enabled buttons with clear validation over silent
+  disabled states, and when disabled, explain why visibly nearby.
 
 ## 5. Immediate feedback & destructive actions
 
-- **Sub-100ms acknowledgment:** every press or click needs instant tactile
-  feedback (`:active` state, optimistic toggle where safe, or pending state).
-- **Inline confirmation over toast spam:** if the result is already obvious in
-  context (a row appears, a toggle flips, a button shows `"Copied"`), skip the
-  toast. Reserve toasts for background completions or cross-view events, pause
-  timers on hover/focus, and allow dismissal.
-- **Destructive confirmations:** require explicit confirmation for irreversible
-  deletes or revocations, name the target on the danger button (`"Delete project"`,
-  never `"OK"` or `"Yes"`), and place initial focus on `"Cancel"` (or require
-  typing the resource name for high-blast-radius actions).
-- **Screen-reader parity:** announce silent visual updates (`"Copied"`,
-  `"Saved"`, `"3 results"`) inside a persistent `role="status"` /
-  `aria-live="polite"` element that stays mounted in the DOM.
+- **Sub-100ms acknowledgment & toast restraint:** give every press instant
+  `:active` feedback (or optimistic state where safe). Skip toasts when inline
+  context already confirms the action (`"Copied"` on the button, new row in the
+  list); keep toasts as fixed overlays that never push flow.
+- **Destructive confirmations & live regions:** name the exact target on danger
+  buttons (`"Delete project"`, never `"OK"`), default focus to `"Cancel"`, and
+  announce silent updates (`"Copied"`, `"Saved"`, result counts) in a mounted
+  `role="status"` live region.
