@@ -72,9 +72,9 @@ const STEP_TRANSITION_MS = [1020, 1560, 1020, 1560, 1020, 1560] as const;
 
 const SSR_BAY: BayRect = {
   left: 552,
-  top: 375,
+  top: 359,
   right: 888,
-  bottom: 525,
+  bottom: 541,
 };
 
 function lerp(a: number, b: number, t: number): number {

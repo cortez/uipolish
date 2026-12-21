@@ -28,12 +28,7 @@ export default async function Home() {
 
       <PolishStage>
         <header id="connect" className={site.homeHero}>
-          <div className={site.homeTop}>
-            <BrandMark />
-            {weeklyCalls ? (
-              <p className={site.meta}>{formatCompactCount(weeklyCalls)} MCP calls / wk</p>
-            ) : null}
-          </div>
+          <BrandMark />
 
           <div className={site.homeBody}>
             <h1 className={site.homeTitle}>
@@ -54,6 +49,10 @@ export default async function Home() {
                 <Mark name="github" size={16} />
               </ButtonLink>
             </div>
+
+            {weeklyCalls ? (
+              <p className={site.meta}>{formatCompactCount(weeklyCalls)} MCP calls this week</p>
+            ) : null}
           </div>
         </header>
       </PolishStage>

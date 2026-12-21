@@ -104,17 +104,9 @@
 
 .homeHero {
   display: grid;
+  justify-items: start;
   gap: var(--ui-space-5);
   width: 100%;
-}
-
-.homeTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-4);
-  width: 100%;
-  min-width: 0;
 }
 
 .homeBody {
@@ -129,12 +121,10 @@
 }
 
 .meta {
+  margin: 0;
   color: var(--ui-muted);
-  font-size: var(--ui-text-xs);
-  line-height: var(--ui-leading-xs);
-  letter-spacing: var(--ui-tracking-caps);
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-sm);
 }
 
 /* Docs: borderless single-column reading layout. */
