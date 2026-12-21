@@ -1,0 +1,257 @@
+/* Shared shell, brand mark, action rows, homepage hero, and docs prose.
+   Zero component-specific button overrides — every control uses @/ui/button. */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.skip {
+  position: fixed;
+  top: var(--ui-space-3);
+  left: var(--ui-space-3);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  height: var(--ui-control-md);
+  padding-inline: var(--ui-space-4);
+  border-radius: var(--ui-radius-button);
+  background: var(--ui-ink);
+  color: var(--ui-on-ink);
+  font: var(--ui-weight-medium) var(--ui-text-md) / 1 var(--ui-font-sans);
+  letter-spacing: var(--ui-tracking-control);
+  text-decoration: none;
+}
+
+.skip:not(:focus-visible) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-foreground);
+  text-decoration: none;
+}
+
+.brandLink:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 4px;
+}
+
+.logo {
+  color: var(--ui-foreground);
+}
+
+.logo :is([data-star], [data-spark]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Shared title role across / and /docs/polish. */
+.title {
+  font-size: var(--ui-text-2xl);
+  line-height: var(--ui-leading-2xl);
+  letter-spacing: var(--ui-tracking-title);
+}
+
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-border-strong);
+    text-underline-offset: 3px;
+  }
+}
+
+/* Shared control row across /, /docs/polish header, and rule-file links. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+/* Home: full-viewport living UI stage with centered content island. */
+.home {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.homeHero {
+  display: grid;
+  gap: var(--ui-space-5);
+  width: 100%;
+}
+
+.homeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  width: 100%;
+  min-width: 0;
+}
+
+.homeBody {
+  display: grid;
+  gap: var(--ui-space-4);
+  width: 100%;
+}
+
+.homeTitle {
+  composes: title;
+  max-width: 26.5ch;
+}
+
+.meta {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-xs);
+  letter-spacing: var(--ui-tracking-caps);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Docs: borderless single-column reading layout. */
+.article {
+  box-sizing: content-box;
+  display: grid;
+  gap: var(--ui-space-8);
+  width: calc(100% - 2 * clamp(var(--ui-space-4), 3vw, var(--ui-space-6)));
+  max-width: 560px;
+  padding: clamp(var(--ui-space-5), 4vw, var(--ui-space-7)) clamp(var(--ui-space-4), 3vw, var(--ui-space-6)) var(--ui-space-8);
+}
+
+.hero {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-5);
+}
+
+.lede {
+  max-width: 48ch;
+  color: var(--ui-muted);
+}
+
+.steps {
+  display: grid;
+  gap: var(--ui-space-8);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--ui-space-4);
+  scroll-margin-top: var(--ui-space-6);
+}
+
+.groups {
+  display: grid;
+  gap: var(--ui-space-5);
+  padding-top: var(--ui-space-1);
+}
+
+.group {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.groupLabel {
+  color: var(--ui-muted);
+  font-size: var(--ui-text-sm);
+  line-height: var(--ui-leading-sm);
+  font-weight: var(--ui-weight-medium);
+}
+
+.list {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding-inline-start: var(--ui-space-4);
+}
+
+.article :is(.lede, .list) a {
+  color: var(--ui-foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--ui-border-strong);
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.18em;
+}
+
+@media (hover: hover) {
+  .article :is(.lede, .list) a:hover {
+    text-decoration-color: var(--ui-foreground);
+  }
+}
+
+.article :not(pre) > code {
+  overflow-wrap: anywhere;
+  padding: 2px 6px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--ui-fill-solid);
+  color: var(--ui-foreground);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  padding-top: var(--ui-space-4);
+}
+
+.footerLink {
+  color: var(--ui-muted);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (pointer: coarse) {
+  .footerLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ui-control-md);
+  }
+}
+
+@media (hover: hover) {
+  .footerLink:hover {
+    color: var(--ui-foreground);
+  }
+}
+
+.footerLink:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 2px;
+}

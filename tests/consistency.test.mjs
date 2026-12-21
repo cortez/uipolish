@@ -28,9 +28,7 @@ const ROOTS = ["src"];
 
 // Each exception names the file, the selector it applies to (or "*") and
 // the check, with the reason it's allowed.
-const ALLOW = [
-  { file: "src/ui/button/button.module.css", selector: "*", check: "color", reason: "The danger button's hover and press darken toward black, whatever the hue." },
-];
+const ALLOW = [];
 
 function cssFiles(dir) {
   const out = [];
@@ -188,7 +186,11 @@ test("the edge tokens are solid colors", () => {
   // and the quiet edge of what holds or divides. Both solid.
   for (const name of ["--ui-border-strong", "--ui-border"]) {
     const value = new RegExp(`${name}:\\s*([^;]+);`).exec(tokens)?.[1] ?? "";
-    assert.match(value, /^light-dark\(oklch\([\d.]+ 0 0\), oklch\([\d.]+ 0 0\)\)$/, `${name} must be solid, got ${value}`);
+    assert.match(
+      value,
+      /^(?:oklch\([\d.]+ 0 0\)|light-dark\(oklch\([\d.]+ 0 0\), oklch\([\d.]+ 0 0\)\))$/,
+      `${name} must be solid, got ${value}`,
+    );
   }
   assert.match(tokens, /--ui-border-subtle:\s*var\(--ui-border\);/, "--ui-border-subtle must alias --ui-border");
 });

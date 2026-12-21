@@ -187,4 +187,4 @@ If UI Polish helps your coding agent ship cleaner interfaces, **star this repo**
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Site UI uses Google Sans Flex (SIL Open Font License 1.1).
+MIT. See [LICENSE](LICENSE).

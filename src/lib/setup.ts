@@ -3,7 +3,7 @@ export const SKILL_URL = "https://uipolish.com/skill.md";
 export const SKILLS_INSTALL = "npx skills add cortez/uipolish";
 
 /** Universal zero-setup prompt: uses MCP when connected, or falls back directly to skill.md. */
-export const AGENT_PROMPT = `Use ${MCP_URL} if connected, or read ${SKILL_URL}, and run a UI Polish pass on this project. Keep our design system and brand.`;
+export const AGENT_PROMPT = `Use ${MCP_URL} if connected (call \`polish\` and \`audit_code\`), or read ${SKILL_URL}, and run a full UI Polish pass on this codebase while keeping our brand and design system intact: consolidate duplicated UI primitives, enforce concentric border-radii (outer = inner + padding) and 3-sided insets, equalize sibling control heights and 1:1 icon buttons, eliminate double-boxed containers, fix load and interaction layout shift (CLS), add lightweight interruptible motion where appropriate, and verify every changed screen in a second review pass.`;
 
 export type ClientSetup = {
   id: string;

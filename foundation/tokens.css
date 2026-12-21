@@ -15,7 +15,7 @@
 
 :root,
 [data-theme] {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Space */
   --ui-space-1: 4px;
@@ -90,7 +90,7 @@
   /* Buttons are round: a pill with text, a circle with an icon alone.
      A product that wants buttons to match its fields sets this to
      var(--ui-radius-control). */
-  --ui-radius-button: var(--ui-radius-pill);
+  --ui-radius-button: var(--ui-radius-sm);
 
   /* Control heights */
   --ui-control-sm: 32px;
@@ -112,6 +112,7 @@
   --ui-font-display: var(--ui-font-sans);
   --ui-font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", "Segoe UI Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
+  --ui-text-xs: 11px;
   --ui-text-sm: 12px;
   --ui-text-md: 14px;
   /* Titles: page and section headings, a screen's title, a big figure. */
@@ -119,9 +120,10 @@
   /* Three sizes and no more: display is the title size, kept as a name so
      code that reads it still resolves. */
   --ui-text-display: var(--ui-text-2xl);
+  --ui-leading-xs: 16px;
   --ui-leading-sm: 16px;
   --ui-leading-md: 20px;
-  --ui-leading-2xl: 28px;
+  --ui-leading-2xl: 1.24;
   --ui-leading-display: var(--ui-leading-2xl);
 
   --ui-leading-prose: 1.5;
@@ -149,8 +151,8 @@
 
   /* Tracking. None for body text: any letter-spacing turns optional ligatures off. */
   /* Titles draw in a hair; body text is never tracked. */
-  --ui-tracking-heading: -0.01em;
-  --ui-tracking-title: -0.01em;
+  --ui-tracking-heading: -0.02em;
+  --ui-tracking-title: -0.02em;
   --ui-tracking-control: -0.01em;
   --ui-tracking-caps: 0.06em;
 
@@ -195,8 +197,8 @@
   --ui-dur-base: 200ms;    /* blocks arriving; height closing; strokes drawing */
   --ui-dur-panel: 280ms;   /* height opening */
 
-  /* Enter: popovers, menus, tooltips, toasts, rows arriving. Between quint- and expo-out. */
-  --ui-ease-enter: cubic-bezier(0.2, 1, 0.3, 1);
+  /* Enter: popovers, menus, tooltips, toasts, rows arriving. Poised quintic-out. */
+  --ui-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Exit: anything leaving. Accelerates out; pair with the shorter step. */
   --ui-ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -248,81 +250,50 @@
      don't flash a spinner or a dim. Matches use-delayed-busy.ts. */
   --ui-delay-busy: 300ms;
 
-  /* Color. Text roles hold 4.5:1 on canvas and surface in both themes, and
-     no more than they need: the darkest text isn't black and the lightest
-     isn't white, so a page reads firm without glaring. */
-  --ui-canvas: light-dark(oklch(0.99 0 0), oklch(0.145 0 0));
-  --ui-surface: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --ui-foreground: light-dark(oklch(0.21 0 0), oklch(0.93 0 0));
-  --ui-muted: light-dark(oklch(0.5 0 0), oklch(0.71 0 0));
-  --ui-subtle: light-dark(oklch(0.55 0 0), oklch(0.62 0 0));
-  /* Edges: two solid neutrals. --ui-border-strong is the outline of
-     anything you click or type in (a field, an outline button, an empty
-     checkbox, a track): clear enough to find. --ui-border is a step
-     lighter, for what only holds or divides (a card's or a list's frame,
-     a table's and a list's row rules, a code block): those separate by
-     the surface they sit on more than by a line, so their line stays
-     quiet. Solid, not a see-through tint: a tint came out darker over the
-     page than over a card, so the same token drew two lines.
-     --ui-border-subtle is --ui-border, kept so existing code resolves.
-     Only hover, focus and selected step darker, to --ui-field-focus.
-     Colored ones mix a hue at --ui-border-tint: the status edges below, or
-     a component's own hue (a phase, a brand) at the same strength. */
-  --ui-border-strong: light-dark(oklch(0.93 0 0), oklch(0.28 0 0));
-  /* An empty checkbox or radio: the same edge as a field or an outline
-     button, over the soft fill, so every outline on a form is one line. */
+  /* Single-appearance #ececec (oklch(0.942 0 0)) monochrome palette with one
+     whisper-low-contrast container/button fill (#e4e4e4). */
+  --ui-canvas: oklch(0.942 0 0);
+  --ui-surface: oklch(0.954 0 0);
+  --ui-foreground: oklch(0.18 0 0);
+  --ui-muted: oklch(0.45 0 0);
+  --ui-subtle: oklch(0.5 0 0);
+  --ui-border-strong: oklch(0.865 0 0);
   --ui-border-control: var(--ui-border-strong);
   --ui-fill-control: var(--ui-fill-solid);
-  --ui-border: light-dark(oklch(0.955 0 0), oklch(0.245 0 0));
+  --ui-border: oklch(0.892 0 0);
   --ui-border-subtle: var(--ui-border);
-  /* Soft: a colored edge is a quiet line in its hue, never an outline
-     that competes with the fill or the text inside it. */
   --ui-border-tint: 30%;
-  --ui-fill: color-mix(in oklch, var(--ui-foreground) 4.5%, transparent);
-  --ui-fill-strong: color-mix(in oklch, var(--ui-foreground) 8%, transparent);
-  /* The same two fills, opaque, for what must hide what's under it (a
-     sticky cell, an avatar, a shell around panels): never a third gray. */
-  --ui-fill-solid: color-mix(in oklch, var(--ui-foreground) 4.5%, var(--ui-surface));
-  --ui-fill-strong-solid: color-mix(in oklch, var(--ui-foreground) 8%, var(--ui-surface));
-  /* A field takes this fill while it has focus or its list is open; its
-     edge stays as it rests. In dark the soft fill moved too little to see,
-     so it takes the strong one, as tints need more there. */
-  --ui-field-focus-fill: light-dark(var(--ui-fill-solid), var(--ui-fill-strong-solid));
+  --ui-fill: color-mix(in oklch, var(--ui-foreground) 3%, transparent);
+  --ui-fill-strong: color-mix(in oklch, var(--ui-foreground) 6%, transparent);
+  --ui-fill-solid: color-mix(in oklch, var(--ui-foreground) 3%, var(--ui-canvas));
+  --ui-fill-strong-solid: color-mix(in oklch, var(--ui-foreground) 6%, var(--ui-canvas));
+  --ui-field-focus-fill: var(--ui-fill-solid);
   --ui-ink: var(--ui-foreground);
-  --ui-on-ink: light-dark(oklch(0.99 0 0), oklch(0.17 0 0));
-  /* Secondary text on ink (a shortcut in a tooltip): the muted step. */
-  --ui-on-ink-muted: color-mix(in oklch, var(--ui-on-ink) 60%, var(--ui-ink));
-  /* A control that's on (a ticked checkbox, a chosen radio, a switch, a
-     slider's range, the chosen day) fills with the one accent, so "on" is
-     the same vivid color everywhere and never reads as a disabled black. */
-  --ui-control-on: var(--ui-accent);
-  --ui-on-control-on: var(--ui-on-accent);
-  /* Vivid hues: red, blue, green and orange near the most saturated a
-     screen shows, tuned per theme; fills and icons hold 3:1, text 4.5:1. */
-  --ui-accent: light-dark(oklch(0.56 0.245 263), oklch(0.56 0.23 262));
-  --ui-on-accent: oklch(0.99 0 0);
-  --ui-success: light-dark(oklch(0.62 0.2 148), oklch(0.74 0.22 148));
-  /* Text on a success fill (a Merge button): ink, which reads on the vivid green in both themes. */
+  --ui-on-ink: oklch(0.92 0 0);
+  --ui-on-ink-muted: color-mix(in oklch, var(--ui-on-ink) 64%, var(--ui-ink));
+  --ui-control-on: var(--ui-foreground);
+  --ui-on-control-on: var(--ui-on-ink);
+  --ui-accent: oklch(0.48 0.21 263);
+  --ui-on-accent: oklch(0.98 0 0);
+  --ui-success: oklch(0.52 0.17 148);
   --ui-on-success: oklch(0.17 0 0);
-  --ui-warning: light-dark(oklch(0.66 0.2 48), oklch(0.8 0.18 65));
-  --ui-danger: light-dark(oklch(0.565 0.235 27), oklch(0.57 0.235 27));
-  --ui-on-danger: oklch(0.99 0 0);
-  --ui-accent-text: light-dark(oklch(0.5 0.25 264), oklch(0.78 0.15 258));
-  --ui-success-text: light-dark(oklch(0.5 0.16 148), oklch(0.82 0.2 150));
-  --ui-warning-text: light-dark(oklch(0.52 0.155 48), oklch(0.86 0.16 75));
-  --ui-danger-text: light-dark(oklch(0.49 0.215 27), oklch(0.76 0.18 22));
-  --ui-scrim: light-dark(oklch(0.2 0 0 / 0.2), oklch(0 0 0 / 0.5));
-  --ui-selection: color-mix(in oklch, var(--ui-accent) 24%, transparent);
+  --ui-warning: oklch(0.56 0.17 48);
+  --ui-danger: oklch(0.5 0.21 27);
+  --ui-on-danger: oklch(0.98 0 0);
+  --ui-accent-text: oklch(0.42 0.21 264);
+  --ui-success-text: oklch(0.42 0.14 148);
+  --ui-warning-text: oklch(0.44 0.14 48);
+  --ui-danger-text: oklch(0.43 0.19 27);
+  --ui-scrim: oklch(0.18 0 0 / 0.28);
+  --ui-selection: color-mix(in oklch, var(--ui-foreground) 16%, transparent);
   --ui-border-accent: color-mix(in oklch, var(--ui-accent) var(--ui-border-tint), transparent);
   --ui-border-success: color-mix(in oklch, var(--ui-success) var(--ui-border-tint), transparent);
   --ui-border-warning: color-mix(in oklch, var(--ui-warning) var(--ui-border-tint), transparent);
   --ui-border-danger: color-mix(in oklch, var(--ui-danger) var(--ui-border-tint), transparent);
-  /* Tints: the one fill behind status text (a badge, a tag, a changed
-     line). Stronger in dark, where a low-alpha hue disappears. */
-  --ui-accent-tint: light-dark(color-mix(in oklch, var(--ui-accent) 16%, transparent), color-mix(in oklch, var(--ui-accent) 26%, transparent));
-  --ui-success-tint: light-dark(color-mix(in oklch, var(--ui-success) 16%, transparent), color-mix(in oklch, var(--ui-success) 26%, transparent));
-  --ui-warning-tint: light-dark(color-mix(in oklch, var(--ui-warning) 16%, transparent), color-mix(in oklch, var(--ui-warning) 26%, transparent));
-  --ui-danger-tint: light-dark(color-mix(in oklch, var(--ui-danger) 16%, transparent), color-mix(in oklch, var(--ui-danger) 26%, transparent));
+  --ui-accent-tint: color-mix(in oklch, var(--ui-accent) 16%, transparent);
+  --ui-success-tint: color-mix(in oklch, var(--ui-success) 16%, transparent);
+  --ui-warning-tint: color-mix(in oklch, var(--ui-warning) 16%, transparent);
+  --ui-danger-tint: color-mix(in oklch, var(--ui-danger) 16%, transparent);
 
   /* Focus: a line just inside the control's edge; fields darken their edge instead. */
   --ui-ring-focus: 1px solid color-mix(in oklch, currentColor 45%, transparent);
@@ -364,35 +335,23 @@
      field's or a code block's, which carry no shadow. */
   --ui-shadow-resting:
     var(--ui-edge),
-    0 12px 32px -12px light-dark(oklch(0.21 0 0 / 0.09), transparent);
+    0 12px 32px -12px oklch(0.18 0 0 / 0.08);
   --ui-shadow-raised:
-    0 1px 2px light-dark(oklch(0.21 0 0 / 0.05), transparent),
-    0 4px 12px -4px light-dark(oklch(0.21 0 0 / 0.06), transparent),
-    0 16px 40px -12px light-dark(oklch(0.21 0 0 / 0.12), transparent);
-  /* Floating surfaces (toasts, menus, popovers, tooltips, the palette) are
-     light glass: the surface at 96% over a 12px blur of what's behind. */
+    0 1px 2px oklch(0.18 0 0 / 0.05),
+    0 4px 12px -4px oklch(0.18 0 0 / 0.06),
+    0 16px 40px -12px oklch(0.18 0 0 / 0.1);
   --ui-surface-glass: color-mix(in oklch, var(--ui-surface) 96%, transparent);
   --ui-glass-blur: 12px;
-  /* What floats over the page (menus, popovers, dialogs, toasts): lifted,
-     but soft. The deep layer is wide and faint, so a menu reads as above
-     the page without a dark pool under it. */
   --ui-shadow-floating:
     var(--ui-edge),
-    0 1px 2px light-dark(oklch(0.21 0 0 / 0.04), transparent),
-    0 8px 24px -8px light-dark(oklch(0.21 0 0 / 0.08), transparent),
-    0 24px 56px -24px light-dark(oklch(0.21 0 0 / 0.09), transparent);
-  /* Every button, filled or not: the resting shadow's soft spread at a
-     control's scale. It starts below the edge, so a button's bottom line
-     is the same line as its top, never a darker one. */
-  --ui-shadow-control: 0 3px 6px -4px light-dark(oklch(0.21 0 0 / 0.08), transparent);
-  /* A knob (a switch's thumb, a slider's): white on a pale track, it's
-     found by its lift, so it takes a firmer, closer shadow and a faint
-     dark rim than a button does. In dark it's a light gray on a dark
-     track and needs none. */
+    0 1px 2px oklch(0.18 0 0 / 0.04),
+    0 8px 24px -8px oklch(0.18 0 0 / 0.08),
+    0 24px 56px -24px oklch(0.18 0 0 / 0.09);
+  --ui-shadow-control: 0 3px 6px -4px oklch(0.18 0 0 / 0.07);
   --ui-shadow-knob:
-    0 0 0 var(--ui-hairline) light-dark(oklch(0.21 0 0 / 0.08), transparent),
-    0 1px 2px light-dark(oklch(0.21 0 0 / 0.14), transparent),
-    0 2px 6px -1px light-dark(oklch(0.21 0 0 / 0.12), transparent);
+    0 0 0 var(--ui-hairline) oklch(0.18 0 0 / 0.08),
+    0 1px 2px oklch(0.18 0 0 / 0.14),
+    0 2px 6px -1px oklch(0.18 0 0 / 0.12);
   /* A ring in the surface's color that cuts a dot or avatar out of what it
      overlaps (a status dot on an avatar, a stack of faces). */
   --ui-knockout: 2px;
@@ -408,8 +367,10 @@
   }
 }
 
-[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"],
+[data-theme="dark"] {
+  color-scheme: light;
+}
 
 /* Code drops ligatures, so != and => stay two characters. */
 :where(code, kbd, pre, samp) {

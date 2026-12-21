@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     // A docs site: opening it installed should keep the address bar.
     display: "browser",
-    background_color: "#fafafa",
-    theme_color: "#fafafa",
+    background_color: "#ececec",
+    theme_color: "#ececec",
     categories: ["developer tools", "productivity"],
     icons: [
       { src: "/icon.svg", type: "image/svg+xml", sizes: "any", purpose: "any" },

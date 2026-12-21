@@ -1,9 +1,0 @@
-.button {
-  padding-inline: var(--ui-space-4) 20px;
-}
-
-.icon {
-  width: var(--ui-icon-sm);
-  height: var(--ui-icon-sm);
-  color: currentColor;
-}

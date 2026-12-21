@@ -1,16 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans_Flex } from "next/font/google";
+import { TASA_Orbiter } from "next/font/google";
 import { AUTHOR, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/seo/site";
 import "../../foundation/tokens.css";
 import "./globals.css";
-import home from "./home.module.css";
-import prose from "./docs/polish/prose.module.css";
+import site from "./site.module.css";
 
-const googleSansFlex = Google_Sans_Flex({
+const tasaOrbiter = TASA_Orbiter({
   subsets: ["latin"],
-  variable: "--font-google-sans-flex",
+  variable: "--font-tasa-orbiter",
   display: "swap",
-  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -40,26 +38,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#070707" },
-  ],
+  colorScheme: "light",
+  themeColor: "#ececec",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={googleSansFlex.variable}>
+    <html lang="en" className={tasaOrbiter.variable}>
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="UI Polish for language models" />
         <link rel="alternate" type="text/markdown" href="/skill.md" title="UI Polish agent skill" />
       </head>
       <body>
-        <div className={prose.shell}>
-          <a className={home.skip} href="#content">
+        <div className={site.shell}>
+          <a className={site.skip} href="#content">
             Skip to content
           </a>
-          <main id="content" tabIndex={-1} className={prose.main}>
+          <main id="content" tabIndex={-1} className={site.main}>
             {children}
           </main>
         </div>

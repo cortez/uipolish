@@ -1,82 +1,62 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Button } from "@/ui/button/button";
-import { Icon } from "@/ui/icons/icons";
-import { TextMorph } from "@/ui/text-morph/text-morph";
-import styles from "@/ui/text/text.module.css";
 import { copyText } from "@/ui/text/copy-text";
+import { CopyButton } from "./copy-button";
 
-/** Copies the page as Markdown, from its twin at /md/<path>, to paste into
- *  an agent or a note. */
+/** Copies the current doc page as Markdown from /md<path>, sharing the exact
+ *  same Button, TextMorph, and [C] keyboard shortcut as the homepage. */
 export function CopyPage() {
   const path = usePathname();
-  const [state, setState] = useState<"idle" | "copied" | "blocked">("idle");
-  const timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  // Fetched when a click is likely (pointer over the button, or focus on
-  // it), not with every page view, so a click usually copies text already in
-  // hand and the label changes on the click itself.
   const ready = useRef<{ path: string; text: string } | null>(null);
   const warming = useRef<string | null>(null);
-  function warm() {
+
+  const warm = useCallback(() => {
     if (ready.current?.path === path || warming.current === path) return;
     warming.current = path;
     fetch(`/md${path}`)
       .then((res) => (res.ok ? res.text() : null))
-      .then((text) => {
-        if (text !== null) ready.current = { path, text };
+      .then((md) => {
+        if (md !== null) ready.current = { path, text: md };
       })
       .catch(() => {})
       .finally(() => {
         if (warming.current === path) warming.current = null;
       });
-  }
+  }, [path]);
 
-  function show(next: typeof state) {
-    setState(next);
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState("idle"), 1600);
-  }
-
-  async function copy() {
+  const performCopy = useCallback(async () => {
     const cached = ready.current?.path === path ? ready.current.text : null;
-    if (cached !== null) {
-      show((await copyText(cached)) ? "copied" : "blocked");
-      return;
-    }
-    // Not fetched yet (a click straight after arriving): fetch it now.
-    const markdown = () =>
+    if (cached !== null) return copyText(cached);
+
+    const fetchMd = () =>
       fetch(`/md${path}`).then((res) => {
         if (!res.ok) throw new Error(String(res.status));
         return res.text();
       });
-    let next: typeof state = "copied";
+
     try {
-      // Safari only allows a write that starts inside the click, so the
-      // clipboard is handed the pending text rather than waiting for it.
       if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        const blob = markdown().then((text) => new Blob([text], { type: "text/plain" }));
+        const blob = fetchMd().then((md) => new Blob([md], { type: "text/plain" }));
         await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
-      } else if (!(await copyText(await markdown()))) {
-        throw new Error("Couldn’t copy");
+        return true;
       }
+      return copyText(await fetchMd());
     } catch {
-      // Refused (an in-app browser): try once more the older way.
-      next = (await copyText(await markdown().catch(() => ""))) ? "copied" : "blocked";
+      return copyText(await fetchMd().catch(() => ""));
     }
-    show(next);
-  }
+  }, [path]);
 
   return (
-    <Button variant="secondary" onClick={copy} onPointerEnter={warm} onFocus={warm}>
-      <Icon name={state === "copied" ? "check" : "copy"} />
-      <TextMorph>{state === "copied" ? "Copied" : state === "blocked" ? "Couldn’t copy" : "Copy page"}</TextMorph>
-      <span role="status" className={styles.srOnly}>
-        {state === "copied" ? "Page copied as Markdown" : state === "blocked" ? `Couldn’t copy. The page is at /md${path}.` : ""}
-      </span>
-    </Button>
+    <CopyButton
+      idleLabel="Copy page [C]"
+      copiedLabel="Copied page [✓]"
+      blockedLabel={`Read /md${path} [!]`}
+      copiedStatus="Page copied as Markdown"
+      blockedStatus={`Couldn’t copy. The page is at /md${path}.`}
+      performCopy={performCopy}
+      onWarm={warm}
+    />
   );
 }
