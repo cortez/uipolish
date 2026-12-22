@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { ConnectCommand } from "@/components/connect-command";
-import { Mark } from "@/components/marks";
 import { PolishStage } from "@/components/polish-stage";
 import { JsonLd, homeLd } from "@/lib/seo/json-ld";
 import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE, pageMetadata } from "@/lib/seo/site";
-import { formatCompactCount, getWeeklyMcpCalls } from "@/lib/stats";
-import { ButtonLink } from "@/ui/button/button-link";
 import site from "./site.module.css";
 
 export const revalidate = 3600;
@@ -19,43 +16,32 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
 });
 
-export default async function Home() {
-  const weeklyCalls = await getWeeklyMcpCalls();
-
+export default function Home() {
   return (
     <div className={site.home}>
       <JsonLd nodes={homeLd()} />
 
-      <PolishStage>
-        <header id="connect" className={site.homeHero}>
+      <header id="connect" className={site.splitTop}>
+        <div className={site.splitBrand}>
           <BrandMark />
+        </div>
+        <div className={site.splitIntro}>
+          <h1 className={site.homeDesc}>
+            Polish any frontend from your coding agent without touching your brand.
+          </h1>
+          <nav className={site.inlineLinks} aria-label="Links">
+            <ConnectCommand />
+            <Link href="/docs/polish" className={site.textLink}>
+              Docs
+            </Link>
+            <a href={GITHUB_URL} target="_blank" rel="noopener" className={site.textLink}>
+              GitHub
+            </a>
+          </nav>
+        </div>
+      </header>
 
-          <div className={site.homeBody}>
-            <h1 className={site.homeTitle}>
-              Polish any frontend from your coding agent without touching your brand.
-            </h1>
-
-            <div className={site.actions}>
-              <ConnectCommand />
-              <ButtonLink href="/docs/polish" as={Link}>
-                Docs
-              </ButtonLink>
-              <ButtonLink
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener"
-                aria-label="UI Polish on GitHub"
-              >
-                <Mark name="github" size={16} />
-              </ButtonLink>
-            </div>
-
-            {weeklyCalls ? (
-              <p className={site.meta}>{formatCompactCount(weeklyCalls)} MCP calls this week</p>
-            ) : null}
-          </div>
-        </header>
-      </PolishStage>
+      <PolishStage />
     </div>
   );
 }

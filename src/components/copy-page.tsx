@@ -6,7 +6,7 @@ import { copyText } from "@/ui/text/copy-text";
 import { CopyButton } from "./copy-button";
 
 /** Copies the current doc page as Markdown from /md<path>, sharing the exact
- *  same Button, TextMorph, and [C] keyboard shortcut as the homepage. */
+ *  same CopyButton, TextMorph, and [C] keyboard shortcut as the homepage. */
 export function CopyPage() {
   const path = usePathname();
   const ready = useRef<{ path: string; text: string } | null>(null);

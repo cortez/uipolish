@@ -18,13 +18,13 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "88px 96px",
-          background: "#fafafa",
-          color: "#181818",
+          background: "#0d0d0d",
+          color: "#e8e8e8",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center" }}>
-          <Logo height={48} style={{ color: "#181818" }} />
+          <Logo height={48} style={{ color: "#e8e8e8" }} />
         </div>
 
         <div
@@ -36,7 +36,7 @@ export default function OpenGraphImage() {
             fontSize: 64,
             lineHeight: 1.12,
             letterSpacing: "-0.02em",
-            color: "#181818",
+            color: "#e8e8e8",
           }}
         >
           <div>Polish any frontend</div>

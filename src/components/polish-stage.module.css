@@ -1,14 +1,10 @@
-/* Full-viewport single-tone borderless gray UI architecture (--ui-fill-solid
-   on --ui-canvas), framing one dead-centered stationary content island with
-   zero borders, zero second gray shade, and zero hover effects. */
+/* Full-width single-tone borderless gray UI stage (--ui-fill-solid on --ui-canvas). */
 
-.viewport {
+.stage {
   position: relative;
-  display: grid;
-  place-items: center;
+  flex: 1;
   width: 100%;
-  min-height: 100svh;
-  padding: var(--ui-space-4);
+  min-height: 360px;
   overflow: hidden;
 }
 
@@ -21,24 +17,4 @@
   pointer-events: none;
   fill: var(--ui-fill-solid);
   stroke: none;
-}
-
-/* Stationary dead-centered content section — zero borders, zero layout shift,
-   0.000px movement across all 6 chapters. */
-.anchorBay {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: fit-content;
-  max-width: min(100%, 440px);
-  padding: clamp(var(--ui-space-5), 2.5vw, var(--ui-space-6));
-}
-
-@media (max-width: 759px) {
-  .anchorBay {
-    max-width: min(100%, 360px);
-    padding: var(--ui-space-4) var(--ui-space-5);
-  }
 }

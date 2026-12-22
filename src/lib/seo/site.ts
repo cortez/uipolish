@@ -54,7 +54,6 @@ export function pageMetadata({
   };
 }
 
-export const NO_INDEX = { index: false, follow: false } as const;
 
 /** The one "last updated" date: llms.txt, sitemap lastmod
  *  and TechArticle dateModified. */

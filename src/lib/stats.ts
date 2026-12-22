@@ -1,5 +1,5 @@
-// Lightweight, zero-dependency rolling 7-day MCP `tools/call` count via
-// Upstash Redis REST API (optional; degrades cleanly to `null`).
+// Lightweight, zero-dependency MCP `tools/call` telemetry via Upstash Redis REST API
+// (optional; degrades cleanly to a no-op when unconfigured).
 
 const DAY_MS = 86_400_000;
 const KEY_TTL_SECONDS = 8 * 86_400;
@@ -9,18 +9,16 @@ function utcDayKey(offsetDays = 0): string {
   return `mcp:calls:${d.toISOString().slice(0, 10)}`;
 }
 
-function upstashConfig(readOnly = false): { url: string; token: string } | null {
+function upstashConfig(): { url: string; token: string } | null {
   const url = (process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL)?.replace(/\/+$/, "");
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN ??
-    (readOnly ? process.env.KV_REST_API_READ_ONLY_TOKEN ?? process.env.KV_REST_API_TOKEN : process.env.KV_REST_API_TOKEN);
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   if (!url || !token) return null;
   return { url, token };
 }
 
 /** Increment today's UTC bucket on real MCP `tools/call` requests (never pings). */
 export async function recordMcpToolCall(): Promise<void> {
-  const cfg = upstashConfig(false);
+  const cfg = upstashConfig();
   if (!cfg) return;
   const key = utcDayKey(0);
   try {
@@ -39,30 +37,4 @@ export async function recordMcpToolCall(): Promise<void> {
   } catch {
     // Best-effort telemetry; never impact MCP latency or availability.
   }
-}
-
-export async function getWeeklyMcpCalls(): Promise<number | null> {
-  const cfg = upstashConfig(true);
-  if (!cfg) return null;
-  const keys = Array.from({ length: 7 }, (_, i) => utcDayKey(i));
-  try {
-    const res = await fetch(`${cfg.url}/mget/${keys.map(encodeURIComponent).join("/")}`, {
-      headers: { authorization: `Bearer ${cfg.token}` },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(1500),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { result?: (string | number | null)[] };
-    if (!Array.isArray(data.result)) return null;
-    const total = data.result.reduce<number>((sum, v) => sum + (Number(v) || 0), 0);
-    return total > 0 ? total : null;
-  } catch {
-    return null;
-  }
-}
-
-export function formatCompactCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
-  return String(n);
 }

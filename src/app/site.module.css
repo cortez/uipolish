@@ -1,5 +1,4 @@
-/* Shared shell, brand mark, action rows, homepage hero, and docs prose.
-   Zero component-specific button overrides — every control uses @/ui/button. */
+/* Shared shell, brand mark, 50/50 split header, inline text links, and docs prose. */
 
 .shell {
   display: flex;
@@ -11,7 +10,6 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
 }
 
@@ -67,85 +65,130 @@
   transform-origin: center;
 }
 
-/* Shared title role across / and /docs/polish. */
-.title {
+/* Shared 50/50 split header on /.
+   Logo sits at exact equal top/left inset (24px desktop, 16px mobile) with
+   generous breathing room beneath before the full-width animation stage. */
+.splitTop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  column-gap: var(--ui-space-4);
+  width: 100%;
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-5);
+}
+
+.splitBrand {
+  display: flex;
+  align-items: center;
+}
+
+.splitIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+/* Shared inline link row and underlined link-text control. */
+.inlineLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-muted);
+  font: var(--ui-weight-regular) var(--ui-text-md) / var(--ui-leading-prose) var(--ui-font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--ui-border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+  transition:
+    color var(--ui-dur-instant) var(--ui-ease-color),
+    text-decoration-color var(--ui-dur-instant) var(--ui-ease-color);
+}
+
+@media (pointer: coarse) {
+  .textLink {
+    min-height: var(--ui-control-md);
+  }
+}
+
+@media (hover: hover) {
+  .textLink:hover {
+    color: var(--ui-foreground);
+    text-decoration-color: var(--ui-foreground);
+  }
+}
+
+.textLink:focus-visible {
+  border-radius: var(--ui-radius-xs);
+  outline: var(--ui-ring-focus);
+  outline-offset: 3px;
+}
+
+/* Home: top 50/50 bar + full-width organic UI stage. */
+.home {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 100svh;
+}
+
+.homeDesc {
+  max-width: 44ch;
+  color: var(--ui-foreground);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-prose);
+  font-weight: var(--ui-weight-regular);
+  text-wrap: pretty;
+}
+
+/* Docs: matching 50/50 split with sticky top-left logo and right-half prose. */
+.docs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  column-gap: var(--ui-space-4);
+  width: 100%;
+  min-width: 0;
+  padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-8);
+}
+
+.docsBrand {
+  position: sticky;
+  top: var(--ui-space-5);
+  display: flex;
+  align-items: center;
+}
+
+.docHeading {
+  color: var(--ui-foreground);
   font-size: var(--ui-text-2xl);
   line-height: var(--ui-leading-2xl);
   letter-spacing: var(--ui-tracking-title);
 }
 
-.title a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .title a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--ui-border-strong);
-    text-underline-offset: 3px;
-  }
-}
-
-/* Shared control row across /, /docs/polish header, and rule-file links. */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-2);
-}
-
-/* Home: full-viewport living UI stage with centered content island. */
-.home {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-}
-
-.homeHero {
-  display: grid;
-  justify-items: start;
-  gap: var(--ui-space-5);
-  width: 100%;
-}
-
-.homeBody {
-  display: grid;
-  gap: var(--ui-space-4);
-  width: 100%;
-}
-
-.homeTitle {
-  composes: title;
-  max-width: 26.5ch;
-}
-
-.meta {
-  margin: 0;
+.lede {
+  max-width: 52ch;
   color: var(--ui-muted);
-  font-size: var(--ui-text-sm);
-  line-height: var(--ui-leading-sm);
 }
 
-/* Docs: borderless single-column reading layout. */
-.article {
-  box-sizing: content-box;
+.docsContent {
+  grid-column: 2;
   display: grid;
   gap: var(--ui-space-8);
-  width: calc(100% - 2 * clamp(var(--ui-space-4), 3vw, var(--ui-space-6)));
-  max-width: 560px;
-  padding: clamp(var(--ui-space-5), 4vw, var(--ui-space-7)) clamp(var(--ui-space-4), 3vw, var(--ui-space-6)) var(--ui-space-8);
-}
-
-.hero {
-  display: grid;
-  justify-items: start;
-  gap: var(--ui-space-5);
-}
-
-.lede {
-  max-width: 48ch;
-  color: var(--ui-muted);
+  max-width: 56ch;
+  min-width: 0;
 }
 
 .steps {
@@ -161,6 +204,25 @@
   display: grid;
   gap: var(--ui-space-4);
   scroll-margin-top: var(--ui-space-6);
+}
+
+.stepHeading {
+  font-size: var(--ui-text-2xl);
+  line-height: var(--ui-leading-2xl);
+  letter-spacing: var(--ui-tracking-title);
+}
+
+.stepHeading a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .stepHeading a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-border-strong);
+    text-underline-offset: 3px;
+  }
 }
 
 .groups {
@@ -188,7 +250,7 @@
   padding-inline-start: var(--ui-space-4);
 }
 
-.article :is(.lede, .list) a {
+.docs :is(.lede, .list) a {
   color: var(--ui-foreground);
   text-decoration: underline;
   text-decoration-color: var(--ui-border-strong);
@@ -197,12 +259,12 @@
 }
 
 @media (hover: hover) {
-  .article :is(.lede, .list) a:hover {
+  .docs :is(.lede, .list) a:hover {
     text-decoration-color: var(--ui-foreground);
   }
 }
 
-.article :not(pre) > code {
+.docs :not(pre) > code {
   overflow-wrap: anywhere;
   padding: 2px 6px;
   border-radius: var(--ui-radius-xs);
@@ -210,38 +272,29 @@
   color: var(--ui-foreground);
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-2) var(--ui-space-4);
+.docsFooter {
   padding-top: var(--ui-space-4);
 }
 
-.footerLink {
-  color: var(--ui-muted);
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color var(--ui-dur-instant) var(--ui-ease-color);
-}
-
-@media (pointer: coarse) {
-  .footerLink {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--ui-control-md);
+@media (max-width: 759px) {
+  .splitTop {
+    grid-template-columns: 1fr;
+    row-gap: var(--ui-space-5);
+    padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-4);
   }
-}
 
-@media (hover: hover) {
-  .footerLink:hover {
-    color: var(--ui-foreground);
+  .docs {
+    grid-template-columns: 1fr;
+    row-gap: var(--ui-space-5);
+    padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-8);
   }
-}
 
-.footerLink:focus-visible {
-  border-radius: var(--ui-radius-xs);
-  outline: var(--ui-ring-focus);
-  outline-offset: 2px;
+  .docsBrand {
+    position: static;
+  }
+
+  .docsContent {
+    grid-column: 1;
+    max-width: none;
+  }
 }

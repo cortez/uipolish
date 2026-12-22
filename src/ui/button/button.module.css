@@ -1,7 +1,7 @@
 .button {
   --button-bg: var(--ui-fill-solid);
   --button-bg-hover: var(--ui-fill-strong-solid);
-  --button-bg-press: color-mix(in oklch, var(--ui-foreground) 9%, var(--ui-canvas));
+  --button-bg-press: color-mix(in oklch, var(--ui-foreground) 12%, var(--ui-canvas));
   --button-fg: var(--ui-foreground);
   --ui-icon-stroke: var(--ui-icon-stroke-medium);
 
