@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import site from "@/app/site.module.css";
 import { sparkleLogo, SPARK_DURATION } from "@/lib/sparkle";
+import { Button } from "@/ui/button/button";
 import { TextMorph } from "@/ui/text-morph/text-morph";
 import text from "@/ui/text/text.module.css";
 
@@ -60,25 +60,22 @@ export function CopyButton({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [trigger]);
 
-  const label =
-    state === "copied"
-      ? copiedLabel
-      : state === "blocked"
-        ? blockedLabel
-        : idleLabel;
-
   return (
     <>
-      <button
-        type="button"
-        className={site.textLink}
+      <Button
         onClick={trigger}
         onPointerEnter={onWarm}
         onFocus={onWarm}
         aria-keyshortcuts="c"
       >
-        <TextMorph>{label}</TextMorph>
-      </button>
+        <TextMorph>
+          {state === "copied"
+            ? copiedLabel
+            : state === "blocked"
+              ? blockedLabel
+              : idleLabel}
+        </TextMorph>
+      </Button>
       <span role="status" className={text.srOnly}>
         {state === "copied"
           ? copiedStatus

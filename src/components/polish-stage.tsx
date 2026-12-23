@@ -1,40 +1,81 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
 import {
   BLOCK_COUNT,
+  type BayRect,
   type BoxPrim,
   FullViewportContourEngine,
   buildSceneBoxes,
-  renderExactBoxesPath,
 } from "./wireframe-scenes";
 import styles from "./polish-stage.module.css";
 
-/* Critically damped spring settle: f(t) = 1 - (1 + w*t) * e^(-w*t), normalized to [0, 1]. */
-const SPRING_W = 6.4;
-const SPRING_NORM = 1 / (1 - (1 + SPRING_W) * Math.exp(-SPRING_W));
+/* Custom Newton-Raphson cubic-bezier evaluators:
+   - easePolish: cubic-bezier(0.32, 0.72, 0, 1) — Apple fluid layout snap (zero overshoot, zero bumps)
+   - easeFlow:   cubic-bezier(0.55, 0, 0.15, 1) — smooth asymmetric S-curve for advected fluid morphs */
+function createBezier(x1: number, y1: number, x2: number, y2: number) {
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
 
-function easeOrganicSettle(t: number): number {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  return (1 - (1 + SPRING_W * t) * Math.exp(-SPRING_W * t)) * SPRING_NORM;
+  const sampleX = (t: number) => ((ax * t + bx) * t + cx) * t;
+  const sampleY = (t: number) => ((ay * t + by) * t + cy) * t;
+  const slopeX = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+
+  return (x: number): number => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 6; i++) {
+      const dx = sampleX(t) - x;
+      if (Math.abs(dx) < 1e-6) return sampleY(t);
+      const d = slopeX(t);
+      if (Math.abs(d) < 1e-6) break;
+      t -= dx / d;
+    }
+    let lo = 0;
+    let hi = 1;
+    t = x;
+    for (let i = 0; i < 10; i++) {
+      const sx = sampleX(t);
+      if (Math.abs(sx - x) < 1e-6) break;
+      if (x > sx) lo = t;
+      else hi = t;
+      t = (lo + hi) * 0.5;
+    }
+    return sampleY(t);
+  };
 }
 
+const easePolish = createBezier(0.32, 0.72, 0, 1);
+
 /* Poised, unhurried 3-act cadence (0% CPU during resting holds):
-   0 (Rough Dashboard)    --[1180ms organic spring polish]------> 1 (Polished Dashboard)
-   1 (Polished Dashboard) --[2100ms sweeping dual-harmonic tide]-> 2 (Rough Marketing Page)
-   2 (Rough Marketing)    --[1180ms organic spring polish]------> 3 (Polished Marketing Page)
-   3 (Polished Marketing) --[2100ms sweeping dual-harmonic tide]-> 4 (Rough 3-Pane Studio)
-   4 (Rough Studio)       --[1180ms organic spring polish]------> 5 (Polished 3-Pane Studio)
-   5 (Polished Studio)    --[2100ms sweeping dual-harmonic tide]-> 0 (Rough Dashboard) */
-const STEP_HOLD_MS = [1350, 2600, 1350, 2600, 1350, 2600] as const;
-const STEP_TRANSITION_MS = [1180, 2100, 1180, 2100, 1180, 2100] as const;
+   0 (Bad Dashboard)      --[1020ms organic liquid polish]------> 1 (Polished Dashboard w/ Full-Height Sidebar)
+   1 (Polished Dashboard) --[1560ms Chladni standing-wave flow]-> 2 (Bad Marketing Page)
+   2 (Bad Marketing Page) --[1020ms organic liquid polish]------> 3 (Polished Marketing Page)
+   3 (Polished Marketing) --[1560ms Chladni standing-wave flow]-> 4 (Bad 3-Pane Studio)
+   4 (Bad 3-Pane Studio)  --[1020ms organic liquid polish]------> 5 (Polished 3-Pane Studio)
+   5 (Polished Studio)    --[1560ms Chladni standing-wave flow]-> 0 (Bad Dashboard) */
+const STEP_HOLD_MS = [1350, 2100, 1350, 2100, 1350, 2100] as const;
+const STEP_TRANSITION_MS = [1020, 1560, 1020, 1560, 1020, 1560] as const;
+
+const SSR_BAY: BayRect = {
+  left: 552,
+  top: 359,
+  right: 888,
+  bottom: 541,
+};
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -66,20 +107,48 @@ function makeScratchBoxes(): BoxPrim[] {
   return arr;
 }
 
-export function PolishStage() {
+function buildDonutClipPath(W: number, H: number, bay: BayRect): string {
+  return `M0 0H${W}V${H}H0ZM${bay.left} ${bay.top}V${bay.bottom}H${bay.right}V${bay.top}Z`;
+}
+
+export function PolishStage({ children }: { children: ReactNode }) {
+  const rawId = useId();
+  const clipId = `living-ui-clip-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const bayRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const clipPathElRef = useRef<SVGPathElement | null>(null);
   const contourPathRef = useRef<SVGPathElement | null>(null);
   const engineRef = useRef<FullViewportContourEngine | null>(null);
 
   const ssrInitial = useMemo(() => {
-    const boxes = buildSceneBoxes(1, 1440, 760);
-    return renderExactBoxesPath(boxes);
+    const engine = new FullViewportContourEngine();
+    const boxes = buildSceneBoxes(1, 1440, 900, SSR_BAY, false);
+    const d = engine.renderPath({
+      W: 1440,
+      H: 900,
+      bay: SSR_BAY,
+      boxesA: boxes,
+      boxesB: null,
+      kSmin: 0,
+      rBoost: 0,
+      morphBlend: 0,
+      waveWeight: 0,
+      waveAct: 0,
+      waveDrift: 0,
+    });
+    return {
+      d,
+      clip: buildDonutClipPath(1440, 900, SSR_BAY),
+    };
   }, []);
 
   const runtimeRef = useRef<{
     W: number;
     H: number;
+    bay: BayRect;
+    isMobile: boolean;
     reduced: boolean;
     step: number;
     phase: "hold" | "transition";
@@ -88,7 +157,9 @@ export function PolishStage() {
     scratchBoxes: BoxPrim[];
   }>({
     W: 1440,
-    H: 760,
+    H: 900,
+    bay: SSR_BAY,
+    isMobile: false,
     reduced: false,
     step: 0,
     phase: "hold",
@@ -102,17 +173,30 @@ export function PolishStage() {
     const pathEl = contourPathRef.current;
     if (!pathEl || rt.scenes.length < 6) return;
 
-    const fromStep = rt.step;
-
-    if (rt.phase === "hold" || rt.reduced) {
-      pathEl.setAttribute("d", renderExactBoxesPath(rt.scenes[fromStep]));
-      return;
-    }
-
     if (!engineRef.current) {
       engineRef.current = new FullViewportContourEngine();
     }
     const engine = engineRef.current;
+    const fromStep = rt.step;
+
+    if (rt.phase === "hold" || rt.reduced) {
+      const d = engine.renderPath({
+        W: rt.W,
+        H: rt.H,
+        bay: rt.bay,
+        boxesA: rt.scenes[fromStep],
+        boxesB: null,
+        kSmin: 0,
+        rBoost: 0,
+        morphBlend: 0,
+        waveWeight: 0,
+        waveAct: 0,
+        waveDrift: 0,
+      });
+      pathEl.setAttribute("d", d);
+      return;
+    }
+
     const toStep = (fromStep + 1) % 6;
     const dur = STEP_TRANSITION_MS[fromStep];
     const rawU = clamp01(rt.phaseElapsedMs / dur);
@@ -121,13 +205,12 @@ export function PolishStage() {
     const isPolishPass = fromStep % 2 === 0;
 
     if (isPolishPass) {
-      // Rough UI -> Polished UI: fluid critically damped spring cascade with gentle
-      // organic surface-tension breath as containers settle into alignment.
+      // Bad UI -> Polished UI: subtle organic surface-tension breathe as containers settle into alignment
       for (let i = 0; i < BLOCK_COUNT; i++) {
         const a = fromBoxes[i];
         const b = toBoxes[i];
-        const dly = Math.min(0.24, b.delay);
-        const u = easeOrganicSettle(windowProgress(rawU, dly, 1));
+        const dly = Math.min(0.18, b.delay);
+        const u = easePolish(windowProgress(rawU, dly, 1));
         const hx = lerp(a.hx, b.hx, u);
         const hy = lerp(a.hy, b.hy, u);
         const dst = rt.scratchBoxes[i];
@@ -140,54 +223,58 @@ export function PolishStage() {
 
       const sinPi = Math.sin(Math.PI * rawU);
       const bell2 = sinPi * sinPi;
-      const kScale = rt.W < 760 ? 0.65 : 1;
+      const kScale = rt.isMobile ? 0.65 : 1;
 
       const d = engine.renderPath({
         W: rt.W,
         H: rt.H,
+        bay: rt.bay,
         boxesA: rt.scratchBoxes,
         boxesB: null,
-        kSmin: 18 * kScale * bell2,
-        rBoost: 14 * bell2,
+        kSmin: 10 * kScale * bell2,
+        rBoost: 10 * bell2,
         morphBlend: 0,
-        waveWeight: 0.08 * bell2,
+        waveWeight: 0.05 * bell2,
         waveAct: Math.floor(fromStep / 2),
-        waveDrift: (smootherstep(0, 1, rawU) - 0.5) * 0.85,
+        waveDrift: (smootherstep(0, 1, rawU) - 0.5) * 0.6,
       });
       pathEl.setAttribute("d", d);
       return;
     }
 
     // Polished Page -> Next Page Archetype:
-    // Sweeping dual-harmonic Chladni organic wave dissolves the outgoing layout into
-    // interconnected silk ribbons and coalesces the incoming architecture behind the tide.
+    // Pill-rounding leads wave onset and lingers through wave settle so flat gutters never
+    // half-bridge into needle slits, while the full-viewport Chladni standing wave dissolves
+    // the entire UI into sweeping interconnected organic ribbons at the peak.
     const pillEnv =
-      smootherstep(0, 0.22, rawU) * (1 - smootherstep(0.78, 1, rawU));
+      smootherstep(0, 0.24, rawU) * (1 - smootherstep(0.76, 1, rawU));
     const waveEnv =
-      smootherstep(0.04, 0.36, rawU) * (1 - smootherstep(0.64, 0.96, rawU));
-    const morphBlend = smootherstep(0.16, 0.84, rawU);
+      smootherstep(0.05, 0.38, rawU) * (1 - smootherstep(0.62, 0.95, rawU));
+    const morphBlend = smootherstep(0.2, 0.8, rawU);
     const driftS = smootherstep(0, 1, rawU);
 
     const d = engine.renderPath({
       W: rt.W,
       H: rt.H,
+      bay: rt.bay,
       boxesA: fromBoxes,
       boxesB: toBoxes,
-      kSmin: 104 * waveEnv,
-      rBoost: 240 * pillEnv,
+      kSmin: 92 * waveEnv,
+      rBoost: 220 * pillEnv,
       morphBlend,
-      waveWeight: 0.86 * waveEnv,
+      waveWeight: 0.88 * waveEnv,
       waveAct: Math.floor(fromStep / 2),
-      waveDrift: (driftS - 0.5) * 1.85,
-      sweepSpread: 0.28,
+      waveDrift: (driftS - 0.5) * 1.55,
     });
     pathEl.setAttribute("d", d);
   }, []);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
+    const bayEl = bayRef.current;
     const svg = svgRef.current;
-    if (!root || !svg) return;
+    const clipEl = clipPathElRef.current;
+    if (!root || !bayEl || !svg || !clipEl) return;
 
     const rt = runtimeRef.current;
     rt.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -198,25 +285,38 @@ export function PolishStage() {
 
     const measure = () => {
       const rootRect = root.getBoundingClientRect();
-      const W = Math.max(260, Math.round(rootRect.width));
-      const H = Math.max(280, Math.round(rootRect.height));
+      const bayRect = bayEl.getBoundingClientRect();
+      const W = Math.max(320, Math.round(rootRect.width));
+      const H = Math.max(480, Math.round(rootRect.height));
+      const isMobile = W < 880;
+
+      const bay: BayRect = {
+        left: Math.round(bayRect.left - rootRect.left),
+        top: Math.round(bayRect.top - rootRect.top),
+        right: Math.round(bayRect.right - rootRect.left),
+        bottom: Math.round(bayRect.bottom - rootRect.top),
+      };
 
       rt.W = W;
       rt.H = H;
+      rt.bay = bay;
+      rt.isMobile = isMobile;
 
       const scenes: BoxPrim[][] = [];
       for (let s = 0; s < 6; s++) {
-        scenes.push(buildSceneBoxes(s, W, H));
+        scenes.push(buildSceneBoxes(s, W, H, bay, isMobile));
       }
       rt.scenes = scenes;
 
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      clipEl.setAttribute("d", buildDonutClipPath(W, H, bay));
       paintCurrentState();
     };
 
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(root);
+    ro.observe(bayEl);
     return () => ro.disconnect();
   }, [paintCurrentState]);
 
@@ -275,19 +375,37 @@ export function PolishStage() {
   }, [paintCurrentState]);
 
   return (
-    <div ref={rootRef} className={styles.stage}>
+    <div ref={rootRef} className={styles.viewport}>
+      {/* Full-viewport single-tone advected fluid SDF + Chladni UI framing the centered content */}
       <svg
         ref={svgRef}
         className={styles.wireSvg}
-        viewBox="0 0 1440 760"
+        viewBox="0 0 1440 900"
         aria-hidden="true"
       >
-        <path
-          ref={contourPathRef}
-          d={ssrInitial}
-          fillRule="evenodd"
-        />
+        <defs>
+          <clipPath id={clipId}>
+            <path
+              ref={clipPathElRef}
+              d={ssrInitial.clip}
+              clipRule="evenodd"
+            />
+          </clipPath>
+        </defs>
+
+        <g clipPath={`url(#${clipId})`}>
+          <path
+            ref={contourPathRef}
+            d={ssrInitial.d}
+            fillRule="evenodd"
+          />
+        </g>
       </svg>
+
+      {/* The ONE unchanged stationary section dead-centered in the viewport */}
+      <div ref={bayRef} className={styles.anchorBay}>
+        {children}
+      </div>
     </div>
   );
 }
