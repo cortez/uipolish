@@ -1,14 +1,12 @@
-/* Site-level typography: TASA Orbiter globally across all UI and prose (no monospace). */
+/* Site-level typography: Google Sans Flex globally across all UI and prose (no monospace). */
 html:root,
 :root [data-theme] {
-  --ui-font-sans: var(--font-tasa-orbiter), "TASA Orbiter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --ui-font-sans: var(--font-google-sans-flex), "Google Sans Flex", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --ui-font-display: var(--ui-font-sans);
   --ui-font-mono: var(--ui-font-sans);
   --ui-text-code: 1em;
   --ui-weight-regular: 400;
-  --ui-weight-medium: 500;
   --ui-weight-title: 500;
-  --ui-icon-stroke-medium: var(--ui-icon-stroke-title);
 }
 
 *,

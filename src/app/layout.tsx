@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { TASA_Orbiter } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
 import { AUTHOR, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/seo/site";
 import "../../foundation/tokens.css";
 import "./globals.css";
 import site from "./site.module.css";
 
-const tasaOrbiter = TASA_Orbiter({
+const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],
-  variable: "--font-tasa-orbiter",
+  variable: "--font-google-sans-flex",
   display: "swap",
 });
 
@@ -47,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={tasaOrbiter.variable}>
+    <html lang="en" className={googleSansFlex.variable}>
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="UI Polish for language models" />
         <link rel="alternate" type="text/markdown" href="/skill.md" title="UI Polish agent skill" />
