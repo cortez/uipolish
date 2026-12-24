@@ -241,7 +241,15 @@ export function TextMorph({ children, className }: { children: string; className
 
     if (!split) {
       layout.current = measureText(row, shown, glyphs);
-      return;
+      let cancelled = false;
+      document.fonts?.ready.then(() => {
+        if (!cancelled && rowRef.current === row) {
+          layout.current = measureText(row, shown, glyphs);
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     const nodes = new Map<string, HTMLElement>();

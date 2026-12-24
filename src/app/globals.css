@@ -6,7 +6,9 @@ html:root,
   --ui-font-mono: var(--ui-font-sans);
   --ui-text-code: 1em;
   --ui-weight-regular: 400;
-  --ui-weight-title: 500;
+  --ui-weight-medium: 400;
+  --ui-weight-semibold: 400;
+  --ui-weight-title: 400;
 }
 
 *,
