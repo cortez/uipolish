@@ -148,8 +148,22 @@
 
 .hero {
   display: grid;
-  justify-items: start;
-  gap: var(--ui-space-5);
+  gap: var(--ui-space-6);
+  padding-bottom: var(--ui-space-6);
+  box-shadow: inset 0 calc(var(--ui-hairline) * -1) 0 var(--ui-border);
+}
+
+.docTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  width: 100%;
+}
+
+.docIntro {
+  display: grid;
+  gap: var(--ui-space-3);
 }
 
 .lede {

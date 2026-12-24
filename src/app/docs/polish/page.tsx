@@ -36,16 +36,18 @@ export default function PolishGuidePage() {
     <article className={site.article}>
       <JsonLd nodes={ld} />
       <header className={site.hero}>
-        <Link href="/" className={site.footerLink}>
-          UI Polish
-        </Link>
-        <h1 className={site.title}>Polish pass</h1>
-        <p className={site.lede}>
-          Twelve ordered checks your coding agent runs via the <code>polish</code> MCP tool or{" "}
-          <code>uipolish</code> skill, keeping your design system intact.
-        </p>
-        <div className={site.actions}>
+        <div className={site.docTop}>
+          <Link href="/" className={site.footerLink}>
+            ← UI Polish
+          </Link>
           <CopyPage />
+        </div>
+        <div className={site.docIntro}>
+          <h1 className={site.title}>Polish pass</h1>
+          <p className={site.lede}>
+            Twelve ordered checks your coding agent runs via the <code>polish</code> MCP tool or{" "}
+            <code>uipolish</code> skill, keeping your design system intact.
+          </p>
         </div>
       </header>
 
