@@ -97,13 +97,15 @@
 }
 
 .circleButton {
-  width: clamp(208px, 46vw, 256px);
+  width: clamp(216px, 46vw, 256px);
   height: auto;
   aspect-ratio: 1;
   padding: var(--ui-space-6);
   border-radius: var(--ui-radius-full);
-  font-size: clamp(var(--ui-text-touch), 3vw, var(--ui-text-2xl));
-  line-height: 1.2;
+  font-size: var(--ui-text-2xl);
+  line-height: var(--ui-leading-2xl);
+  font-weight: var(--ui-weight-title);
+  letter-spacing: var(--ui-tracking-title);
 }
 
 .circleButton:focus-visible {
@@ -113,16 +115,15 @@
 .circleContent {
   display: grid;
   justify-items: center;
-  gap: var(--ui-space-2);
+  gap: var(--ui-space-1);
 }
 
 .circleMeta {
   color: var(--ui-on-ink-muted);
-  font-size: var(--ui-text-sm);
-  line-height: var(--ui-leading-sm);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-md);
   font-weight: var(--ui-weight-regular);
   letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .homeLinks {

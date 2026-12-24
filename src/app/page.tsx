@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function Home() {
   const weeklyCalls = await getWeeklyMcpCalls();
-  const mcpCallsLabel = weeklyCalls ? `${formatCompactCount(weeklyCalls)} MCP calls` : undefined;
+  const mcpCallsLabel = weeklyCalls ? `${formatCompactCount(weeklyCalls)} MCP calls past week` : undefined;
 
   return (
     <div className={site.home}>
