@@ -1,5 +1,5 @@
-/* Shared shell, brand mark, action rows, homepage hero, and docs prose.
-   Zero component-specific button overrides — every control uses @/ui/button. */
+/* Shared shell, action rows, homepage hero, and docs prose.
+   Every control uses @/ui/button. */
 
 .shell {
   display: flex;
@@ -45,28 +45,6 @@
   white-space: nowrap;
 }
 
-.brandLink {
-  display: inline-flex;
-  align-items: center;
-  color: var(--ui-foreground);
-  text-decoration: none;
-}
-
-.brandLink:focus-visible {
-  border-radius: var(--ui-radius-xs);
-  outline: var(--ui-ring-focus);
-  outline-offset: 4px;
-}
-
-.logo {
-  color: var(--ui-foreground);
-}
-
-.logo :is([data-star], [data-spark]) {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 /* Shared title role across / and /docs/polish. */
 .title {
   font-size: var(--ui-text-2xl);
@@ -87,7 +65,7 @@
   }
 }
 
-/* Shared control row across /, /docs/polish header, and rule-file links. */
+/* Shared control row for /docs/polish header and rule-file links. */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -95,36 +73,63 @@
   gap: var(--ui-space-2);
 }
 
-/* Home: full-viewport living UI stage with centered content island. */
+/* Home: full-viewport centered focal layout. */
 .home {
   flex: 1;
+  display: grid;
+  place-items: center;
   width: 100%;
   min-width: 0;
+  padding: var(--ui-space-6) var(--ui-space-4);
 }
 
 .homeHero {
   display: grid;
-  justify-items: start;
-  gap: var(--ui-space-5);
+  justify-items: center;
+  gap: var(--ui-space-6);
   width: 100%;
-}
-
-.homeBody {
-  display: grid;
-  gap: var(--ui-space-4);
-  width: 100%;
+  text-align: center;
 }
 
 .homeTitle {
   composes: title;
-  max-width: 26.5ch;
+  max-width: 28ch;
 }
 
-.meta {
-  margin: 0;
-  color: var(--ui-muted);
+.circleButton {
+  width: clamp(208px, 46vw, 256px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: var(--ui-space-6);
+  border-radius: var(--ui-radius-full);
+  font-size: clamp(var(--ui-text-touch), 3vw, var(--ui-text-2xl));
+  line-height: 1.2;
+}
+
+.circleButton:focus-visible {
+  outline-offset: 4px;
+}
+
+.circleContent {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+}
+
+.circleMeta {
+  color: var(--ui-on-ink-muted);
   font-size: var(--ui-text-sm);
   line-height: var(--ui-leading-sm);
+  font-weight: var(--ui-weight-regular);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.homeLinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-5);
 }
 
 /* Docs: borderless single-column reading layout. */

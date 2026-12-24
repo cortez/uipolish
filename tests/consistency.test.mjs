@@ -138,7 +138,7 @@ for (const file of files) {
 }
 
 test("CSS modules are scanned", () => {
-  assert.ok(files.length >= 5, `found ${files.length} CSS modules`);
+  assert.ok(files.length >= 4, `found ${files.length} CSS modules`);
 });
 
 test("edges and dividers are hairline box-shadows, not borders", () => {

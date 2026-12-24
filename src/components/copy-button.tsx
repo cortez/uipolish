@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { sparkleLogo, SPARK_DURATION } from "@/lib/sparkle";
-import { Button } from "@/ui/button/button";
+import { Button, type ButtonProps } from "@/ui/button/button";
 import { TextMorph } from "@/ui/text-morph/text-morph";
 import text from "@/ui/text/text.module.css";
+
+const RESET_DELAY = 1800;
 
 export type CopyButtonProps = {
   idleLabel: string;
@@ -14,6 +15,11 @@ export type CopyButtonProps = {
   blockedStatus: string;
   performCopy: () => Promise<boolean>;
   onWarm?: () => void;
+  variant?: ButtonProps["variant"];
+  className?: string;
+  contentClassName?: string;
+  sublabel?: string;
+  sublabelClassName?: string;
 };
 
 export function CopyButton({
@@ -24,6 +30,11 @@ export function CopyButton({
   blockedStatus,
   performCopy,
   onWarm,
+  variant,
+  className,
+  contentClassName,
+  sublabel,
+  sublabelClassName,
 }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copied" | "blocked">("idle");
   const timer = useRef(0);
@@ -31,10 +42,9 @@ export function CopyButton({
 
   const trigger = useCallback(async () => {
     const ok = await performCopy();
-    if (ok) sparkleLogo(document.querySelector("[data-site-logo]"));
     setState(ok ? "copied" : "blocked");
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState("idle"), SPARK_DURATION);
+    timer.current = window.setTimeout(() => setState("idle"), RESET_DELAY);
   }, [performCopy]);
 
   useEffect(() => {
@@ -60,21 +70,31 @@ export function CopyButton({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [trigger]);
 
+  const label =
+    state === "copied"
+      ? copiedLabel
+      : state === "blocked"
+        ? blockedLabel
+        : idleLabel;
+
   return (
     <>
       <Button
+        variant={variant}
+        className={className}
         onClick={trigger}
         onPointerEnter={onWarm}
         onFocus={onWarm}
         aria-keyshortcuts="c"
       >
-        <TextMorph>
-          {state === "copied"
-            ? copiedLabel
-            : state === "blocked"
-              ? blockedLabel
-              : idleLabel}
-        </TextMorph>
+        {contentClassName || sublabel ? (
+          <span className={contentClassName}>
+            <TextMorph>{label}</TextMorph>
+            {sublabel ? <span className={sublabelClassName}>{sublabel}</span> : null}
+          </span>
+        ) : (
+          <TextMorph>{label}</TextMorph>
+        )}
       </Button>
       <span role="status" className={text.srOnly}>
         {state === "copied"

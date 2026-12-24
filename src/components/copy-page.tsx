@@ -50,9 +50,9 @@ export function CopyPage() {
 
   return (
     <CopyButton
-      idleLabel="Copy page [C]"
-      copiedLabel="Copied page [✓]"
-      blockedLabel={`Read /md${path} [!]`}
+      idleLabel="Copy page"
+      copiedLabel="Copied page"
+      blockedLabel={`Read /md${path}`}
       copiedStatus="Page copied as Markdown"
       blockedStatus={`Couldn’t copy. The page is at /md${path}.`}
       performCopy={performCopy}

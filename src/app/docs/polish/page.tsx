@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BrandMark } from "@/components/brand-mark";
+import Link from "next/link";
 import { CopyPage } from "@/components/copy-page";
 import { inline } from "@/lib/markdown";
 import { POLISH_STEPS } from "@/lib/polish";
@@ -36,7 +36,9 @@ export default function PolishGuidePage() {
     <article className={site.article}>
       <JsonLd nodes={ld} />
       <header className={site.hero}>
-        <BrandMark />
+        <Link href="/" className={site.footerLink}>
+          UI Polish
+        </Link>
         <h1 className={site.title}>Polish pass</h1>
         <p className={site.lede}>
           Twelve ordered checks your coding agent runs via the <code>polish</code> MCP tool or{" "}
