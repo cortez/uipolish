@@ -1,7 +1,10 @@
 import { listRuleTopics } from "@/lib/content";
 import { markdownFor, notFoundMarkdown } from "@/lib/seo/markdown-pages";
+import { abs } from "@/lib/seo/site";
 
 export const runtime = "nodejs";
+
+const HTML_CANONICALS = new Set(["/", "/docs/polish"]);
 
 export async function generateStaticParams() {
   const topics = await listRuleTopics();
@@ -22,14 +25,20 @@ export async function generateStaticParams() {
 export async function GET(_request: Request, { params }: { params: Promise<{ path?: string[] }> }) {
   const segments = (await params).path ?? [];
   const path = "/" + segments.join("/");
-  const body = await markdownFor(path);
+  const clean = path.replace(/\/+$/, "") || "/";
+  const body = await markdownFor(clean);
+  const headers: Record<string, string> = {
+    "content-type": "text/markdown; charset=utf-8",
+    "access-control-allow-origin": "*",
+    vary: "Accept",
+    "cache-control": body ? "public, s-maxage=86400, stale-while-revalidate=604800" : "no-store",
+    "x-robots-tag": "noindex",
+  };
+  if (body && HTML_CANONICALS.has(clean)) {
+    headers.link = `<${abs(clean)}>; rel="canonical"`;
+  }
   return new Response(body ?? notFoundMarkdown(path), {
     status: body ? 200 : 404,
-    headers: {
-      "content-type": "text/markdown; charset=utf-8",
-      vary: "Accept",
-      "cache-control": body ? "public, s-maxage=86400, stale-while-revalidate=604800" : "no-store",
-      "x-robots-tag": "noindex",
-    },
+    headers,
   });
 }

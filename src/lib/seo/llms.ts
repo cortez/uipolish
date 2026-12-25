@@ -3,7 +3,7 @@ import { getFaq } from "@/lib/faq";
 import { PROMPTS, SERVER_INSTRUCTIONS, TOOLS } from "@/lib/mcp/tools";
 import { DEFAULT_POLISH_PASS, POLISH_STEPS } from "@/lib/polish";
 import { CLIENT_SETUPS, MCP_URL, SKILLS_INSTALL } from "@/lib/setup";
-import { CONTENT_UPDATED, DEFINITION, SITE_DESCRIPTION, abs } from "./site";
+import { CONTENT_UPDATED, GITHUB_URL, SITE_DESCRIPTION, abs } from "./site";
 
 // /llms.txt (index) and /llms-full.txt (everything, one request), built from
 // the polish pass, rules, MCP tools and skill setup commands.
@@ -31,7 +31,7 @@ export async function llmsText(full: boolean): Promise<string> {
   w(`> ${SITE_DESCRIPTION}`);
   w(`Last updated: ${CONTENT_UPDATED}`);
   w(
-    `${DEFINITION} Connect any MCP client at ${MCP_URL} or install the skill (\`${SKILLS_INSTALL}\`) and ask your agent to run UI Polish on your project. It works inside your existing stack, tokens, and brand, clarifying visual hierarchy and UX flows, consolidating duplicated primitives, and elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy in one complete pass. Everything is MIT-licensed.`,
+    `Connect any MCP client at ${MCP_URL}, install the skill (\`${SKILLS_INSTALL}\`), or run \`npx github:cortez/uipolish init\` and ask your agent to run UI Polish on your project. It works inside your existing stack, tokens, and brand, clarifying visual hierarchy and UX flows, consolidating duplicated primitives, and elevating spacing, typography, contrast, zero-CLS states, accessibility, motion, responsive layout and copy in one complete pass. Everything is MIT-licensed.`,
   );
 
   w("## When to use UI Polish");
@@ -58,6 +58,9 @@ export async function llmsText(full: boolean): Promise<string> {
     `- [Polish pass guide](${abs("/docs/polish")}): the ordered frontend polish sweep (${abs("/docs/polish.md")})`,
     `- [All craft rules](${abs("/rules.md")}): plain Markdown rulebook`,
     `- [OpenAPI spec](${abs("/openapi.json")}): read-only REST API for agents without MCP`,
+    `- [MCP server card](${abs("/.well-known/mcp.json")}): machine-readable MCP endpoint, tools, and prompts`,
+    `- [Agent Skills index](${abs("/.well-known/agent-skills/index.json")}): Agent Skills 0.2.0 manifest with SHA-256 digest`,
+    `- [GitHub repository](${GITHUB_URL}): MIT-licensed source, zero-dependency CLI scanner, and offline stdio MCP server`,
   );
 
   w("## Install Skill or Connect MCP");
@@ -114,6 +117,7 @@ export async function llmsResponse(full: boolean) {
   return new Response(await llmsText(full), {
     headers: {
       "content-type": "text/plain; charset=utf-8",
+      "access-control-allow-origin": "*",
       "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800",
     },
   });

@@ -4,28 +4,32 @@ import { CopyPage } from "@/components/copy-page";
 import { inline } from "@/lib/markdown";
 import { POLISH_STEPS } from "@/lib/polish";
 import { JsonLd, docsLd } from "@/lib/seo/json-ld";
-import { CONTENT_UPDATED, GITHUB_URL, pageMetadata } from "@/lib/seo/site";
+import { CONTENT_UPDATED, GITHUB_URL, GLAMA_URL, pageMetadata } from "@/lib/seo/site";
 import { ButtonLink } from "@/ui/button/button-link";
 import site from "../../site.module.css";
 
 export const dynamic = "force-static";
 
+const DOCS_DESCRIPTION =
+  "Twelve ordered UI and UX checks your coding agent runs in one pass via MCP or the uipolish skill: primitives, geometry, typography, states, and motion.";
+
 export const metadata: Metadata = pageMetadata({
   title: "Polish pass",
-  description:
-    "The 12 UI and UX checks UI Polish runs in one pass from your coding agent via MCP or the uipolish skill: inventory, consolidating primitives, layout and tables, typography, hierarchy and color, states and zero CLS, accessibility, motion, responsive, copy, second-pass review, and report.",
+  description: DOCS_DESCRIPTION,
   path: "/docs/polish",
   type: "article",
 });
 
 const RULE_TOPICS = [...new Set(POLISH_STEPS.flatMap((step) => step.rules))];
+const STEP_SECTIONS = POLISH_STEPS.map((step) => step.title);
 
 export default function PolishGuidePage() {
   const ld = docsLd({
     path: "/docs/polish",
     headline: "UI Polish pass",
-    description: "Twelve ordered UI and UX checks and fixes for coding agents.",
+    description: DOCS_DESCRIPTION,
     dateModified: CONTENT_UPDATED,
+    sections: STEP_SECTIONS,
     trail: [
       ["UI Polish", "/"],
       ["Polish pass", "/docs/polish"],
@@ -136,7 +140,7 @@ export default function PolishGuidePage() {
             GitHub
           </a>
           <a
-            href="https://glama.ai/mcp/connectors/com.uipolish/mcp"
+            href={GLAMA_URL}
             target="_blank"
             rel="noopener"
             className={site.footerLink}

@@ -10,6 +10,8 @@ export function GET() {
     version: SITE_VERSION,
     description: "Polish any frontend from your coding agent without touching your brand.",
     websiteUrl: siteUrl(),
+    documentationUrl: abs("/docs/polish"),
+    license: "MIT",
     repository: {
       url: GITHUB_URL,
       source: "github",

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE.url] },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE] },
 };
 
 export const viewport: Viewport = {
@@ -50,7 +50,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={googleSansFlex.variable}>
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="UI Polish for language models" />
+        <link rel="alternate" type="text/plain" href="/llms-full.txt" title="UI Polish full reference for language models" />
         <link rel="alternate" type="text/markdown" href="/skill.md" title="UI Polish agent skill" />
+        <link rel="service-desc" type="application/openapi+json" href="/openapi.json" title="UI Polish OpenAPI specification" />
       </head>
       <body>
         <div className={site.shell}>

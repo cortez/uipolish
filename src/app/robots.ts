@@ -10,8 +10,9 @@ const DISALLOW = ["/mcp"];
 // product from someone else's summary.
 const AI_AGENTS = [
   "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "anthropic-ai",
-  "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "DuckAssistBot", "Amazonbot",
-  "meta-externalagent", "cohere-ai", "CCBot", "YouBot", "MistralAI-User",
+  "PerplexityBot", "Perplexity-User", "Google-Extended", "GoogleOther", "Applebot", "Applebot-Extended",
+  "Bingbot", "DuckAssistBot", "Amazonbot", "meta-externalagent", "Meta-ExternalFetcher", "cohere-ai",
+  "CCBot", "YouBot", "MistralAI-User", "PhindBot", "ExaBot", "TavilyBot",
 ];
 
 export default function robots(): MetadataRoute.Robots {

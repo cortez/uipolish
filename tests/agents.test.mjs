@@ -197,13 +197,87 @@ describe("Agent guidance and structured data", () => {
     assert.match(await markdown.text(), /^# UI Polish pass/m);
   });
 
-  test("Organization JSON-LD includes author and GitHub", async () => {
-    const page = await (await get("/", html)).text();
-    const graphs = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    const nodes = graphs.flatMap((g) => g["@graph"] ?? [g]);
-    const org = nodes.find((n) => n["@type"] === "Organization");
-    assert.equal(org.founder.name, "Joseph Cortez");
-    assert.ok(org.sameAs.includes("https://github.com/cortez/uipolish"));
+  test("Organization JSON-LD includes author and GitHub, and every @id resolves inside each page graph", async () => {
+    const collectRefs = (val, refs = []) => {
+      if (Array.isArray(val)) {
+        for (const item of val) collectRefs(item, refs);
+      } else if (val && typeof val === "object") {
+        if (Object.keys(val).length === 1 && typeof val["@id"] === "string") {
+          refs.push(val["@id"]);
+        } else {
+          for (const [k, v] of Object.entries(val)) {
+            if (k !== "@id") collectRefs(v, refs);
+          }
+        }
+      }
+      return refs;
+    };
+
+    for (const path of ["/", "/docs/polish"]) {
+      const page = await (await get(path, html)).text();
+      const graphs = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
+        JSON.parse(m[1]),
+      );
+      const nodes = graphs.flatMap((g) => g["@graph"] ?? [g]);
+      const definedIds = new Set(nodes.map((n) => n["@id"]).filter(Boolean));
+      for (const refId of collectRefs(nodes)) {
+        assert.ok(definedIds.has(refId), `${path} JSON-LD has dangling @id reference: ${refId}`);
+      }
+
+      const org = nodes.find((n) => n["@type"] === "Organization");
+      assert.equal(org.founder.name, "Joseph Cortez");
+      assert.ok(org.sameAs.includes("https://github.com/cortez/uipolish"));
+
+      const sw = nodes.find((n) => n["@type"] === "SoftwareApplication");
+      assert.ok(sw && Array.isArray(sw.featureList) && sw.featureList.length >= 5, `${path} SoftwareApplication.featureList`);
+      assert.equal(sw.downloadUrl, "https://github.com/cortez/uipolish");
+
+      if (path === "/docs/polish") {
+        const article = nodes.find((n) => n["@type"] === "TechArticle");
+        assert.ok(article.datePublished && article.dateModified);
+        assert.equal(article.articleSection.length, 12);
+        assert.ok(article.speakable);
+      }
+    }
+  });
+
+  test("SERP meta descriptions fit under 160 chars and expose Markdown alternates, Link headers, and AI robots rules", async () => {
+    for (const [path, expectedMd] of [
+      ["/", "/index.md"],
+      ["/docs/polish", "/docs/polish.md"],
+    ]) {
+      const res = await get(path, html);
+      assert.equal(res.status, 200, path);
+      const linkHeader = res.headers.get("link") ?? "";
+      assert.match(linkHeader, /<\/llms\.txt>;\s*rel="alternate"/);
+      assert.match(linkHeader, /<\/skill\.md>;\s*rel="alternate"/);
+      assert.match(linkHeader, /<\/openapi\.json>;\s*rel="service-desc"/);
+      assert.match(linkHeader, /<\/\.well-known\/mcp\.json>;\s*rel="describedby"/);
+
+      const page = await res.text();
+      const desc =
+        /<meta name="description" content="([^"]+)"/i.exec(page)?.[1] ??
+        /<meta content="([^"]+)" name="description"/i.exec(page)?.[1] ??
+        "";
+      assert.ok(desc.length >= 100 && desc.length <= 160, `${path} description length is ${desc.length}: "${desc}"`);
+      assert.match(page, /name="twitter:image:alt"/, `${path} twitter:image:alt`);
+      assert.match(page, new RegExp(`rel="alternate"[^>]*type="text/markdown"[^>]*href="[^"]*${expectedMd}"`), path);
+      assert.match(page, /rel="service-desc"[^>]*href="\/openapi\.json"/, path);
+      if (path === "/docs/polish") {
+        assert.match(page, /property="article:modified_time" content="2026-12-25"/);
+      }
+
+      const mdRes = await get(expectedMd);
+      assert.equal(mdRes.status, 200, expectedMd);
+      const expectedCanonical = path === "/" ? "https://uipolish.com/" : `https://uipolish.com${path}`;
+      assert.match(mdRes.headers.get("link") ?? "", new RegExp(`<${expectedCanonical}>;\\s*rel="canonical"`));
+    }
+
+    const robots = await (await get("/robots.txt")).text();
+    for (const bot of ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "GoogleOther", "Meta-ExternalFetcher", "ExaBot"]) {
+      assert.ok(robots.includes(`User-Agent: ${bot}`), `robots.txt missing ${bot}`);
+    }
+    assert.match(robots, /Sitemap:\s*https:\/\/uipolish\.com\/sitemap\.xml/i);
   });
 
   test("the homepage serves its content as HTML, with one h1 and GitHub link", async () => {
