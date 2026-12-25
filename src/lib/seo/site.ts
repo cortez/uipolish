@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import pkg from "../../../package.json";
 
 // Site facts every crawler-facing surface reads, so canonicals, sitemap,
 // robots, llms.txt and JSON-LD can't drift apart.
@@ -11,6 +12,7 @@ export function siteUrl(): string {
 export const abs = (p: string) => `${siteUrl()}${p.startsWith("/") ? p : `/${p}`}`;
 
 export const SITE_NAME = "UI Polish";
+export const SITE_VERSION = pkg.version;
 export const GITHUB_URL = "https://github.com/cortez/uipolish";
 export const SITE_TITLE = "UI Polish · Polish any frontend from your coding agent";
 /** The one sentence that says what UI Polish is. The home page, FAQ, llms.txt

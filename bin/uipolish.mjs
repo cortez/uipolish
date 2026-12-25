@@ -27,6 +27,7 @@ const IGNORE_DIRS = new Set([
   ".git",
   ".next",
   ".nuxt",
+  ".output",
   ".svelte-kit",
   ".astro",
   "dist",
@@ -35,7 +36,23 @@ const IGNORE_DIRS = new Set([
   "coverage",
   ".vercel",
   ".turbo",
+  ".cache",
+  ".parcel-cache",
+  ".wrangler",
+  "storybook-static",
+  "playwright-report",
+  "test-results",
+  "vendor",
+  ".agents",
+  ".claude",
+  ".cursor",
 ]);
+
+function isUiFile(name) {
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".min.css")) return false;
+  return UI_EXTS.has(extname(lower));
+}
 
 function printHelp() {
   console.log(`UI Polish v${PKG_VERSION} — universal frontend craft scanner, installer & MCP (https://uipolish.com)
@@ -71,7 +88,7 @@ function walk(target, out) {
     return;
   }
   if (st.isFile()) {
-    if (UI_EXTS.has(extname(target).toLowerCase())) out.push(target);
+    if (isUiFile(target)) out.push(target);
     return;
   }
   if (!st.isDirectory()) return;
@@ -79,7 +96,7 @@ function walk(target, out) {
     if (IGNORE_DIRS.has(entry.name)) continue;
     const full = join(target, entry.name);
     if (entry.isDirectory()) walk(full, out);
-    else if (entry.isFile() && UI_EXTS.has(extname(entry.name).toLowerCase())) out.push(full);
+    else if (entry.isFile() && isUiFile(entry.name)) out.push(full);
   }
 }
 
@@ -94,7 +111,9 @@ function diffFiles(base, cwd = process.cwd()) {
       const out = execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
       for (const line of out.split(/\r?\n/)) {
         const clean = line.trim();
-        if (clean && UI_EXTS.has(extname(clean).toLowerCase())) names.add(resolve(cwd, clean));
+        if (!clean || !isUiFile(clean)) continue;
+        if (clean.split(/[\\/]/).some((seg) => IGNORE_DIRS.has(seg))) continue;
+        names.add(resolve(cwd, clean));
       }
     } catch {
       // ignore if git ref does not exist

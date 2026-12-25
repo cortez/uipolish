@@ -41,7 +41,7 @@ export const LINE_RULES = [
     id: "no-clickable-div",
     severity: "HIGH",
     topic: "accessibility",
-    pattern: /<(div|span)\b[^>]*\bonClick\b/,
+    pattern: /<(div|span)\b[^>]*(?:\bonclick\b|\bonClick\b|@click\b|\bon:click\b)/,
     fix: 'Use a native <button type="button"> or <a href> instead of a clickable <div>/<span>.',
     ignore: (line) => /\brole\s*=/.test(line),
   },
@@ -58,7 +58,7 @@ export const LINE_RULES = [
     topic: "accessibility",
     pattern: /<img\b(?![^>]*\balt\s*=)[^>]*>/i,
     fix: 'Add a meaningful alt attribute (or alt="" if purely decorative).',
-    ignore: (line) => /\{\s*\.\.\./.test(line),
+    ignore: (line) => /\{\s*\.\.\.|\bv-bind\s*=/.test(line),
   },
   {
     id: "no-blocked-paste",
@@ -392,12 +392,33 @@ function parseTwBoxBar(classText) {
   return { height, inlineEndPad, hasExplicitEndOverride };
 }
 
-function scanCssBlocks(code, lineAt) {
-  const stripped = code
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+const JS_HEADER_RE =
+  /[=()]|\b(?:function|const|let|var|return|if|else|for|while|switch|case|export|import|class|interface|type|try|catch)\b/;
+
+function extractCssOnlySource(code) {
+  if (/<style\b[^>]*>[\s\S]*?<\/style>/i.test(code)) {
+    const chars = Array.from(code, (ch) => (ch === "\n" ? "\n" : " "));
+    for (const m of code.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+      const full = m[0];
+      const inner = m[1] ?? "";
+      const innerStart = (m.index ?? 0) + full.indexOf(inner);
+      for (let i = 0; i < inner.length; i++) {
+        chars[innerStart + i] = inner[i];
+      }
+    }
+    return chars.join("");
+  }
+  return code
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => m.replace(/[^\n]/g, " "))
     .replace(/<\/?[A-Za-z][\w.:-]*(?:\s(?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*\})*)?\s*\/?>/g, (m) =>
       m.replace(/[^\n]/g, " "),
     );
+}
+
+function scanCssBlocks(code, lineAt) {
+  const stripped = extractCssOnlySource(code)
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/(^|[\s;{])\/\/[^\n]*/gm, (m) => m.replace(/[^\n]/g, " "));
   const blocks = [];
   const stack = [];
   let buf = "";
@@ -434,7 +455,14 @@ function scanCssBlocks(code, lineAt) {
       blockStart = i + 1;
       if (ch === "}" && stack.length) {
         const closed = stack.pop();
-        if (closed && closed.header && !closed.header.startsWith("@") && !closed.header.includes("//") && closed.decls.length) {
+        if (
+          closed &&
+          closed.header &&
+          !closed.header.startsWith("@") &&
+          !closed.header.includes("//") &&
+          !JS_HEADER_RE.test(closed.header) &&
+          closed.decls.length
+        ) {
           const mediaChain = stack.filter((s) => s.header.startsWith("@media")).map((s) => s.header);
           blocks.push({
             selector: closed.header,
@@ -467,7 +495,7 @@ function scanStructuralCraft(code, lines) {
   for (const ibm of code.matchAll(iconBtnRe)) {
     const btnAttrs = ibm[1] ?? "";
     const btnLine = lineAt(ibm.index ?? 0);
-    if (!/\baria-label(?:ledby)?\s*=|\btitle\s*=|\{\s*\.\.\./.test(btnAttrs)) {
+    if (!/\baria-label(?:ledby)?\s*=|\btitle\s*=|\{\s*\.\.\.|\bv-bind\s*=/i.test(btnAttrs)) {
       out.push({
         rule: "no-icon-button-missing-label",
         severity: "HIGH",
@@ -539,6 +567,8 @@ function scanStructuralCraft(code, lines) {
     const boxBar = classText ? parseTwBoxBar(classText) : { height: null, inlineEndPad: null, hasExplicitEndOverride: false };
     const tagLine = lineAt(idx);
     const isInteractiveNative = tag === "button" || (tag === "a" && /\bhref\s*=/.test(attrs));
+    const hasSpread = /\{\s*\.\.\.|\bv-bind\s*=/i.test(attrs);
+    const hasClick = /(?:\bonclick\b|\bonClick\b|@click\b|\bon:click\b)/.test(attrs);
 
     // Nested native interactive elements (<button> or <a href> inside <button> or <a href>)
     if (isInteractiveNative) {
@@ -559,9 +589,9 @@ function scanStructuralCraft(code, lines) {
     if (
       (lowerTag === "div" || lowerTag === "span") &&
       /\brole\s*=\s*["']button["']/i.test(attrs) &&
-      /\bonClick\b/i.test(attrs) &&
-      !/\{\s*\.\.\./.test(attrs) &&
-      (!/\btab[Ii]ndex\s*=/.test(attrs) || !/\bonKey(?:Down|Up|Press)\s*=/i.test(attrs))
+      hasClick &&
+      !hasSpread &&
+      (!/\btab[Ii]ndex\s*=/.test(attrs) || !/(?:\bonkey(?:down|up|press)\b|@key(?:down|up|press)\b|\bon:key(?:down|up|press)\b)/i.test(attrs))
     ) {
       out.push({
         rule: "no-fake-button-missing-keyboard",
@@ -577,9 +607,9 @@ function scanStructuralCraft(code, lines) {
     if (
       tag === "input" &&
       !/\btype\s*=\s*["']?(?:hidden|submit|button|reset|image)\b/i.test(attrs) &&
-      !/\b(?:id|aria-label|aria-labelledby|title)\s*=/i.test(attrs) &&
+      !/\b(?:id|aria-label|aria-labelledby|title)\s*=|\{\s*id\s*\}/i.test(attrs) &&
       !/\baria-hidden\s*=\s*["'{]?true\b/i.test(attrs) &&
-      !/\{\s*\.\.\./.test(attrs) &&
+      !hasSpread &&
       !stack.some((f) => f.tag.toLowerCase() === "label")
     ) {
       out.push({
@@ -605,13 +635,7 @@ function scanStructuralCraft(code, lines) {
     }
 
     // Action <button onClick=...> inside <form> missing explicit type="button"
-    if (
-      tag === "button" &&
-      /\bonClick\s*=/.test(attrs) &&
-      !/\btype\s*=/.test(attrs) &&
-      !/\{\s*\.\.\./.test(attrs) &&
-      stack.some((f) => f.tag === "form")
-    ) {
+    if (tag === "button" && hasClick && !/\btype\s*=/.test(attrs) && !hasSpread && stack.some((f) => f.tag === "form")) {
       out.push({
         rule: "no-form-button-missing-type",
         severity: "MEDIUM",
@@ -852,6 +876,7 @@ export function auditCode(code) {
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (line.length > 4000) continue;
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*")) continue;
 
@@ -872,7 +897,15 @@ export function auditCode(code) {
 
   rawFindings.push(...scanStructuralCraft(code, lines));
 
-  const findings = rawFindings.filter((f) => !isRuleSuppressed(lines, f.line, f.rule));
+  const seen = new Set();
+  const findings = [];
+  for (const f of rawFindings) {
+    if (isRuleSuppressed(lines, f.line, f.rule)) continue;
+    const key = `${f.rule}:${f.line}:${f.match}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    findings.push(f);
+  }
   findings.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.line - b.line);
   return findings;
 }

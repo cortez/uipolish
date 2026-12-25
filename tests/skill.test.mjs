@@ -32,6 +32,9 @@ test("distribution manifests stay consistent on uipolish naming, 1.3.0 version, 
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   assert.equal(pkg.version, "1.3.0");
 
+  const serverJson = JSON.parse(readFileSync("server.json", "utf8"));
+  assert.equal(serverJson.version, pkg.version);
+
   const mcp = JSON.parse(readFileSync(".mcp.json", "utf8"));
   assert.equal(mcp.mcpServers.uipolish.url, "https://uipolish.com/mcp");
 

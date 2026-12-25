@@ -475,6 +475,8 @@ async function getRules(rawTopic: unknown, rawTopics: unknown): Promise<ToolResu
   return res;
 }
 
+const bundledPassCache = new Map<string, string>();
+
 export async function buildPolishPassWithRules(
   args: Record<string, unknown> = {},
   defaultIncludeRules = false,
@@ -485,14 +487,23 @@ export async function buildPolishPassWithRules(
     args.includeRules === "true" ||
     (defaultIncludeRules && args.includeRules !== false && args.includeRules !== "false");
   if (!shouldBundle) return pass;
+
   const topics = activeRuleTopicsForPass(args);
+  if (!topics.length) return pass;
+
+  const cacheKey = `${topics.join(",")}|${pass.length}|${pass.slice(0, 180)}`;
+  const hit = bundledPassCache.get(cacheKey);
+  if (hit) return hit;
+
   const docs: string[] = [];
   for (const t of topics) {
     const doc = await resolveSingleTopic(t);
     if (doc) docs.push(doc.trim());
   }
   if (!docs.length) return pass;
-  return `${pass.trimEnd()}\n\n---\n\n## Bundled craft rules (${topics.join(", ")})\n\n${docs.join("\n\n---\n\n")}\n`;
+  const combined = `${pass.trimEnd()}\n\n---\n\n## Bundled craft rules (${topics.join(", ")})\n\n${docs.join("\n\n---\n\n")}\n`;
+  if (bundledPassCache.size < 64) bundledPassCache.set(cacheKey, combined);
+  return combined;
 }
 
 const MAX_AUDIT_CHARS = 200_000;

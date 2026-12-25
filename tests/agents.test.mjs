@@ -304,6 +304,7 @@ describe("Site copy and redirects", () => {
     assert.equal(mcpCardRes.status, 200);
     const mcpCard = await mcpCardRes.json();
     assert.equal(mcpCard.name, "com.uipolish/mcp");
+    assert.equal(mcpCard.version, "1.3.0");
     assert.equal(mcpCard.remotes[0].url, "https://uipolish.com/mcp");
   });
 });

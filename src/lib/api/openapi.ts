@@ -1,5 +1,5 @@
 import { ruleTopics } from "@/lib/api/catalog";
-import { FRAMEWORKS, MODES, SURFACES } from "@/lib/polish";
+import { FRAMEWORKS, MODES, STEP_IDS, SURFACES } from "@/lib/polish";
 import { GITHUB_URL, SITE_NAME, abs, siteUrl } from "@/lib/seo/site";
 
 // OpenAPI 3.1 for the read-only REST API.
@@ -8,10 +8,13 @@ const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const jsonBody = (schema: object, description: string) => ({ description, content: { "application/json": { schema } } });
 const error = (description: string) => jsonBody(ref("ApiError"), description);
 
+let cachedSpec: Record<string, unknown> | null = null;
+
 export async function openApiDocument() {
+  if (cachedSpec) return cachedSpec;
   const topics = await ruleTopics();
 
-  return {
+  cachedSpec = {
     openapi: "3.1.0",
     info: {
       title: `${SITE_NAME} API`,
@@ -42,14 +45,15 @@ export async function openApiDocument() {
           tags: ["rules"],
           summary: "Get the rules for one topic (or a tailored polish pass)",
           description:
-            "Concrete checks and guidance for one topic, as Markdown. When topic is `polish`, optional query parameters (`mode`, `framework`, `surface`, `focus`, `scope`, `includeRules`) tailor the generated pass or read-only audit.",
+            "Concrete checks and guidance for one topic, as Markdown. When topic is `polish`, optional query parameters (`mode`, `framework`, `surface`, `focus`, `scope`, `paths`, `includeRules`) tailor the generated pass or read-only audit.",
           parameters: [
             { name: "topic", in: "path", required: true, description: "Topic from listRuleTopics.", schema: { type: "string", enum: topics } },
             { name: "mode", in: "query", required: false, description: 'For topic=polish: "fix" (default) or "review" (read-only audit).', schema: { type: "string", enum: [...MODES] } },
             { name: "framework", in: "query", required: false, description: "For topic=polish: frontend stack.", schema: { type: "string", enum: [...FRAMEWORKS] } },
             { name: "surface", in: "query", required: false, description: "For topic=polish: kind of UI surface.", schema: { type: "string", enum: [...SURFACES] } },
-            { name: "focus", in: "query", required: false, description: "For topic=polish: comma-separated step ids.", schema: { type: "string" } },
+            { name: "focus", in: "query", required: false, description: `For topic=polish: comma-separated step ids (${STEP_IDS.join(", ")}).`, schema: { type: "string" } },
             { name: "scope", in: "query", required: false, description: "For topic=polish: target route, flow or component.", schema: { type: "string" } },
+            { name: "paths", in: "query", required: false, description: "For topic=polish: comma-separated file paths or globs.", schema: { type: "string" } },
             { name: "includeRules", in: "query", required: false, description: "For topic=polish: bundle active craft rule Markdown files in the same response.", schema: { type: "boolean" } },
           ],
           responses: {
@@ -99,4 +103,5 @@ export async function openApiDocument() {
       },
     },
   };
+  return cachedSpec;
 }

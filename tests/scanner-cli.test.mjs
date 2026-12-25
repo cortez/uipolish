@@ -55,19 +55,30 @@ test("38-rule scanner catches geometry, motion, UX, and accessibility defects wi
     assert.ok(rules.has(expected), `expected rule ${expected} in [${[...rules].join(", ")}]`);
   }
 
-  // Inline uipolish-ignore and clean patterns produce zero false positives
+  // Inline uipolish-ignore, Svelte {id}, Vue v-bind, and SFC <script> blocks produce zero false positives
   const suppressed = [
+    "<script>",
+    "function helper() { const cfg = { transition: 'all' }; return cfg; }",
+    "</script>",
     "// uipolish-ignore no-100vh",
-    ".hero { min-height: 100vh; }",
+    "<style>.hero { min-height: 100vh; }</style>",
     '<html className="scroll-smooth motion-reduce:scroll-auto">',
     '<div className="backdrop-blur-md flex items-center h-9 px-3 pe-1.5 rounded-xl">',
     '  <label><input type="email" /></label>',
+    "  <input {id} />",
+    '  <input v-bind="fieldProps" />',
     '  <kbd className="h-6 rounded-md">⌘K</kbd>',
     "</div>",
     '<form onSubmit={save}><button>Save changes</button><button type="button" onClick={cancel} aria-label="Close" className="size-9"><CloseIcon /></button></form>',
     "</html>",
   ].join("\n");
   assert.deepEqual(auditCode(suppressed), []);
+
+  // Vue @click and Svelte on:click on <div>/<form><button> are detected cleanly
+  const vueSvelteDirty = '<form><div @click="open">Open</div><button on:click={add}>Add</button></form>';
+  const vsRules = new Set(auditCode(vueSvelteDirty).map((f) => f.rule));
+  assert.ok(vsRules.has("no-clickable-div"));
+  assert.ok(vsRules.has("no-form-button-missing-type"));
 });
 
 test("uipolish CLI scans own src/ cleanly with zero findings and detects stack + inventory", () => {

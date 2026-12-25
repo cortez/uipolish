@@ -16,30 +16,37 @@ async function ruleSummary(topic: string) {
   return `${title}. ${first.charAt(0).toUpperCase()}${first.slice(1)}`;
 }
 
+const cachedLlms = new Map<boolean, string>();
+
 export async function llmsText(full: boolean): Promise<string> {
+  const hit = cachedLlms.get(full);
+  if (hit) return hit;
+
   const topics = await listRuleTopics();
   const out: string[] = [];
   const w = (...lines: string[]) => out.push(...lines, "");
+  const promptList = PROMPTS.map((p) => `\`/${p.name}\``).join(" / ");
 
   w(full ? "# UI Polish: full reference" : "# UI Polish");
   w(`> ${SITE_DESCRIPTION}`);
   w(`Last updated: ${CONTENT_UPDATED}`);
   w(
-    `${DEFINITION} Connect any MCP client at ${MCP_URL} or install the skill (\`${SKILLS_INSTALL}\`) and ask your agent to run UI Polish on your project. It works inside your existing stack, tokens, and brand, consolidating duplicated primitives and elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy. Everything is MIT-licensed.`,
+    `${DEFINITION} Connect any MCP client at ${MCP_URL} or install the skill (\`${SKILLS_INSTALL}\`) and ask your agent to run UI Polish on your project. It works inside your existing stack, tokens, and brand, clarifying visual hierarchy and UX flows, consolidating duplicated primitives, and elevating spacing, typography, contrast, states, accessibility, motion, responsive layout and copy in one complete pass. Everything is MIT-licensed.`,
   );
 
   w("## When to use UI Polish");
   w(
-    "Use UI Polish whenever you want to elevate frontend craft without replacing your design system:",
-    "- Full project sweep: call `polish` (or use the `uipolish` skill) to inventory the app, consolidate duplicated UI primitives into your own system, and apply universal craft rules in order.",
+    "Use UI Polish whenever you want to elevate frontend UI and UX craft without replacing your design system:",
+    "- Complete single-run sweep: call `polish` (or use the `uipolish` skill) to inventory the app, upgrade canonical shared primitives first, and apply universal UI/UX craft rules across every screen in order (active rule guides bundle automatically over MCP).",
     "- Read-only UI audit or PR review: call `polish` with `mode: \"review\"` for a severity-ranked Before / After / Why table without modifying source files.",
-    "- Writing or editing UI details: call `get_rules(topic)` (or `get_rules({ topics: [...] })` to batch multiple topics) for concrete checks on foundations, typography, spacing, surfaces, states, accessibility, motion, copy, and anti-patterns.",
+    "- Deterministic 38-rule static scan: call `audit_code({ files })` over MCP or run `npx github:cortez/uipolish` in the terminal/CI.",
+    "- Writing or editing UI details: call `get_rules(topic)` (or `get_rules({ topics: [...] })` to batch multiple topics) for concrete checks on foundations, typography, spacing, surfaces, states, accessibility, motion, details, copy, and anti-patterns.",
     "- Reviewing before shipping: run `get_rules(\"checklist\")`.",
   );
 
   w("## How to call it");
   w(
-    `Prefer MCP or the Agent Skill: connect ${MCP_URL} (exposes \`polish\`, \`get_rules\`, \`audit_code\`, slash prompts \`polish\` / \`review\` / \`polish-ai-app\` / \`polish-diff\` / \`review-diff\`, and \`uipolish://rules/*\` resources) or install the skill via \`${SKILLS_INSTALL}\` (also served as one file at ${abs("/skill.md")}). Without MCP, read ${abs("/docs/polish")} (${abs("/docs/polish.md")}), individual rule Markdown files at \`${abs("/rules/{topic}.md")}\`, or the read-only REST API described by ${abs("/openapi.json")}: \`GET /api/rules\`, \`GET /api/rules/{topic}\`.`,
+    `Prefer MCP or the Agent Skill: connect ${MCP_URL} (exposes \`polish\`, \`get_rules\`, \`audit_code\`, slash prompts ${promptList}, and \`uipolish://rules/*\` resources) or install the skill via \`${SKILLS_INSTALL}\` (also served as one file at ${abs("/skill.md")}). Without MCP, read ${abs("/docs/polish")} (${abs("/docs/polish.md")}), individual rule Markdown files at \`${abs("/rules/{topic}.md")}\`, or the read-only REST API described by ${abs("/openapi.json")}: \`GET /api/rules\`, \`GET /api/rules/{topic}\`.`,
   );
 
   w("## Links");
@@ -64,7 +71,7 @@ export async function llmsText(full: boolean): Promise<string> {
     w(DEFAULT_POLISH_PASS.trim());
   } else {
     w(
-      `Call \`polish\` over MCP (or read ${abs("/docs/polish.md")}) for the full ordered pass with concrete checks, fixes and \`get_rules\` mappings:`,
+      `Call \`polish\` over MCP (or read ${abs("/docs/polish.md")}) for the full ordered pass with bundled craft rules, concrete checks, fixes and \`get_rules\` mappings:`,
       ...POLISH_STEPS.map((s) => `${s.number}. **${s.title}** (\`${s.id}\`): ${s.summary} Rules: ${s.rules.map((r) => `\`${r}\``).join(", ")}.`),
       `Pass \`surface: "ai-app"\` to include AI interface checks (streaming, tool steps, approvals, agent states, regenerate). Pass \`mode: "review"\` for a read-only audit.`,
     );
@@ -98,7 +105,9 @@ export async function llmsText(full: boolean): Promise<string> {
   w("## Questions");
   for (const q of await getFaq()) w(`### ${q.question}`, q.answer);
 
-  return out.join("\n").trimEnd() + "\n";
+  const rendered = out.join("\n").trimEnd() + "\n";
+  cachedLlms.set(full, rendered);
+  return rendered;
 }
 
 export async function llmsResponse(full: boolean) {

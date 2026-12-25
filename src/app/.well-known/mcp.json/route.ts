@@ -1,5 +1,5 @@
 import { PROMPTS, TOOLS } from "@/lib/mcp/tools";
-import { GITHUB_URL, SITE_NAME, abs, siteUrl } from "@/lib/seo/site";
+import { GITHUB_URL, SITE_NAME, SITE_VERSION, abs, siteUrl } from "@/lib/seo/site";
 
 export const dynamic = "force-static";
 
@@ -7,7 +7,7 @@ export function GET() {
   const card = {
     name: "com.uipolish/mcp",
     title: SITE_NAME,
-    version: "1.2.0",
+    version: SITE_VERSION,
     description: "Polish any frontend from your coding agent without touching your brand.",
     websiteUrl: siteUrl(),
     repository: {

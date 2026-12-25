@@ -57,7 +57,7 @@
   text-decoration: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .title a:hover {
     text-decoration: underline;
     text-decoration-color: var(--ui-border-strong);
@@ -216,7 +216,7 @@
   text-underline-offset: 0.18em;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .article :is(.lede, .list) a:hover {
     text-decoration-color: var(--ui-foreground);
   }
@@ -254,7 +254,7 @@
   }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .footerLink:hover {
     color: var(--ui-foreground);
   }
