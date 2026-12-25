@@ -1,15 +1,23 @@
-import { formatAuditMarkdown } from "@/lib/audit";
+import { formatAuditMarkdown, formatBatchAuditMarkdown, type BatchFileEntry } from "@/lib/audit";
 import { getChecklist, getRule, listRuleTopics } from "@/lib/content";
-import { DEFAULT_POLISH_PASS, FRAMEWORKS, MODES, STEP_IDS, SURFACES, buildPolishPass } from "@/lib/polish";
+import {
+  DEFAULT_POLISH_PASS,
+  FRAMEWORKS,
+  MODES,
+  STEP_IDS,
+  SURFACES,
+  activeRuleTopicsForPass,
+  buildPolishPass,
+} from "@/lib/polish";
 import { rulesMarkdown } from "@/lib/skill";
 
 export const SERVER_INSTRUCTIONS = `UI Polish runs a universal frontend craft sweep from your coding agent: consolidating duplicated primitives, aligning concentric border-radii, paddings, and 3-sided insets, eliminating load and post-interaction CLS, adding lightweight fail-safe component motion, and hardening typography, contrast, states, accessibility, responsive layout and copy—strictly inside the project's own brand and design system.
 
-Call polish to run the ordered sweep over the user's frontend (marketing sites, dashboards, SaaS, e-commerce, mobile web, internal tools, AI apps). Pass scope, paths, framework, surface, focus, or mode ("fix" default, or "review" for a read-only severity-ranked audit) when known. Build a complete component/route ledger (never grep-and-bail), consolidate one-offs and box-in-a-box containers into the project's own components, and always run an adversarial second-pass review against checklist before reporting.
+Call polish to run the ordered sweep over the user's frontend (marketing sites, dashboards, SaaS, e-commerce, mobile web, internal tools, AI apps). Pass scope, paths, framework, surface, focus, mode ("fix" default, or "review" for a read-only severity-ranked audit), or includeRules: true (bundles all active craft rule references in the same response to save a round-trip) when known. Build a complete component/route ledger (never grep-and-bail), consolidate one-offs and box-in-a-box containers into the project's own components, and always run an adversarial second-pass review against checklist before reporting.
 
-Call audit_code(code, filename?) with a file's actual source contents (never shell substitutions like $(cat ...)) for an instant deterministic static scan of any CSS, HTML, JSX/TSX, Vue, Svelte, or Astro file to catch pinched nested border-radii, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, CLS image/border/font-weight shifts, transition: all, missing :focus-visible, clickable divs, layout transitions, small mobile inputs, vague button labels, and z-index sprawl.
+Call audit_code({ code, filename? }) for one file or audit_code({ files: [{ filename, code }, ...] }) to batch-scan up to 25 files in a single call (pass actual source contents, never shell substitutions like $(cat ...)). Deterministically flags 32 craft bugs across CSS, HTML, JSX/TSX, Vue, Svelte, and Astro: pinched nested border-radii, lopsided 3-sided <kbd>/button insets, nested interactive elements, icon buttons missing aria-label, form buttons missing type="button", blocked paste, ease-in UI transitions, :hover-only transitions, ungated hover transforms, body user-select: none, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS shifts, transition: all, missing :focus-visible, clickable divs, <a href="#">, small mobile inputs, vague button labels, and z-index sprawl.
 
-During the sweep or before writing new UI, call get_rules(topic) (or pass topics: [...] to load multiple topics in one call, always including surfaces and details) for concrete checks on foundations, spacing, surfaces, typography, states, accessibility, motion, details (fail-safe sliding tab/segmented pills, grid-template-rows disclosures with rotating chevrons, origin-aware popovers, zero-shift icon crossfades, TextMorph, ::before press scaling, CSS linear() springs), copy, antipatterns, or checklist.`;
+During the sweep or before writing new UI, call get_rules(topic) (or pass topics: [...] to load multiple topics in one call, always including surfaces and details) for concrete checks on foundations, spacing, surfaces, typography, states, accessibility, motion, details (fail-safe sliding tab/segmented pills, grid-template-rows disclosures with rotating chevrons, origin-aware popovers, zero-shift icon crossfades, hold-to-delete clip-path, Vaul/Sonner drawer & toast physics, TextMorph, ::before press scaling, CSS linear() springs), copy, antipatterns (with the break-ui stress-test matrix), or checklist.`;
 
 type Tool = {
   name: string;
@@ -21,7 +29,7 @@ export const TOOLS: Tool[] = [
   {
     name: "polish",
     description:
-      "Call polish to run a universal frontend craft sweep over the user's project: build a complete component ledger, consolidate duplicated primitives, align concentric border-radii and paddings, eliminate load and interaction CLS, add lightweight fail-safe component motion, and verify with a two-pass review without overwriting the project's brand. Pass mode: \"review\" for a read-only severity-ranked audit.",
+      "Call polish to run a universal frontend craft sweep over the user's project: build a complete component ledger, consolidate duplicated primitives, align concentric border-radii and 3-sided insets, eliminate load and interaction CLS, add lightweight fail-safe component motion, and verify with a two-pass review without overwriting the project's brand. Pass mode: \"review\" for a read-only severity-ranked audit, or includeRules: true to bundle all active rule guides in one call.",
     inputSchema: {
       type: "object",
       properties: {
@@ -56,6 +64,11 @@ export const TOOLS: Tool[] = [
           description:
             'Execution mode: "fix" (default) edits code directly and reports changes; "review" performs a read-only audit with a Severity/Before/After table.',
         },
+        includeRules: {
+          type: "boolean",
+          description:
+            "If true, append the full Markdown craft rules for all active steps in the same response so no follow-up get_rules call is needed.",
+        },
       },
     },
   },
@@ -82,18 +95,30 @@ export const TOOLS: Tool[] = [
   {
     name: "audit_code",
     description:
-      "Run a fast, deterministic static UI craft scan on a CSS, HTML, JSX/TSX, Vue, Svelte, or Astro file or snippet (pass the actual source text in `code`, not a file path or shell command). Flags pinched nested border-radii, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS traps, transition: all, outline: none without :focus-visible, clickable divs, layout transitions, positive tabIndex, missing img alt, small mobile inputs, vague button labels, and z-index sprawl with line numbers and exact fixes.",
+      "Run a fast, deterministic 32-rule static UI craft scan on one file (`code` + optional `filename`) or a batch of up to 25 files (`files: [{ filename, code }]`) across CSS, HTML, JSX/TSX, Vue, Svelte, or Astro (pass actual source text, never file paths or shell substitutions). Flags pinched nested border-radii, lopsided 3-sided <kbd>/button insets, nested interactives, icon buttons missing aria-label, form buttons missing type=\"button\", blocked paste, ease-in UI transitions, :hover-only transitions, ungated hover transforms, body user-select: none, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS traps, transition: all, outline: none without :focus-visible, clickable divs, <a href=\"#\">, positive tabIndex, missing img alt, small mobile inputs, vague button labels, and z-index sprawl.",
     inputSchema: {
       type: "object",
-      required: ["code"],
       properties: {
         code: {
           type: "string",
-          description: "Actual source code contents to scan (CSS, SCSS, HTML, JSX/TSX, Vue, Svelte, Astro). Read the file first and pass its text.",
+          description:
+            "Actual source code contents of a single file to scan (CSS, SCSS, HTML, JSX/TSX, Vue, Svelte, Astro). Omit when passing `files`.",
         },
         filename: {
           type: "string",
-          description: 'Optional filename for the report header, e.g. "src/components/Button.tsx".',
+          description: 'Optional filename for a single-file scan, e.g. "src/components/Button.tsx".',
+        },
+        files: {
+          type: "array",
+          description: "Optional batch of up to 25 UI files ({ filename, code }) to scan together in one call.",
+          items: {
+            type: "object",
+            required: ["code"],
+            properties: {
+              filename: { type: "string", description: 'Relative file path, e.g. "src/components/Tabs.tsx".' },
+              code: { type: "string", description: "Actual source code contents of the file." },
+            },
+          },
         },
       },
     },
@@ -146,6 +171,30 @@ export const PROMPTS: PromptDef[] = [
     description: "Run a read-only, severity-ranked UI Polish PR review strictly on the UI files changed in the current git diff.",
     arguments: [
       { name: "base", description: 'Git base ref to diff against (default: "main").' },
+      { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
+    ],
+  },
+  {
+    name: "polish-component",
+    description: "Surgically polish a single UI component or primitive (concentric radii, 3-sided insets, zero CLS, keyboard/ARIA, fail-safe motion, break-ui stress data).",
+    arguments: [
+      { name: "component", description: 'Target component name or file path, e.g. "src/components/Tabs.tsx" or "SearchDialog".', required: true },
+      { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
+    ],
+  },
+  {
+    name: "polish-motion",
+    description: "Run a focused motion & micro-interaction pass (frequency gate, Zero-Broken-Motion Contract, sliding pills, disclosures, origin-aware popovers, press feedback).",
+    arguments: [
+      { name: "scope", description: 'Target scope, e.g. "navigation & modals" or "whole app".' },
+      { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
+    ],
+  },
+  {
+    name: "stress-test",
+    description: "Stress-test UI against the break-ui edge-case matrix, zero-CLS state shifts, 320px/200% zoom, dark mode, and 5x/sec mid-flight motion interruption.",
+    arguments: [
+      { name: "scope", description: 'Target view or component, e.g. "/members" or "whole app".' },
       { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
     ],
   },
@@ -224,6 +273,65 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
       ],
     };
   }
+  if (name === "polish-component") {
+    const component =
+      typeof args.component === "string" && args.component.trim() ? args.component.trim() : scope;
+    return {
+      description: PROMPTS[5].description,
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: buildPolishPass({
+              scope: `component: ${component}`,
+              framework,
+              focus: ["layout", "typography", "color", "states", "accessibility", "motion", "consistency", "report"],
+              mode: "fix",
+            }),
+          },
+        },
+      ],
+    };
+  }
+  if (name === "polish-motion") {
+    return {
+      description: PROMPTS[6].description,
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: buildPolishPass({
+              scope,
+              framework,
+              focus: ["inventory", "motion", "states", "consistency", "report"],
+              mode: "fix",
+            }),
+          },
+        },
+      ],
+    };
+  }
+  if (name === "stress-test") {
+    return {
+      description: PROMPTS[7].description,
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: buildPolishPass({
+              scope,
+              framework,
+              focus: ["states", "accessibility", "motion", "responsive", "consistency", "report"],
+              mode: "fix",
+            }),
+          },
+        },
+      ],
+    };
+  }
   return null;
 }
 
@@ -235,16 +343,16 @@ export type ResourceDef = {
 };
 
 const RESOURCE_DESCRIPTIONS: Record<string, string> = {
-  foundations: "Tokens, focus indicators, global CSS hygiene, touch targets and semantic HTML.",
-  spacing: "4px/8px scale, uniform container paddings, 3-sided concentric insets, control height parity and mobile safe areas.",
-  typography: "Type scale, leading by role, untracked body copy, wrapping, measure, font-swap fallbacks and tabular numbers.",
-  surfaces: "Exact concentric border-radii math, WCAG AA contrast, dark-mode lightness elevation, textarea resize hygiene and neutral image outlines.",
-  states: "Zero load, hydration and post-interaction CLS, 300ms busy delay, grid-stacked buttons, floating modal autocompletes, empty states and form errors.",
-  accessibility: "Native controls, modal focus traps, roving keyboard navigation, mobile input hints and ARIA.",
-  motion: "Zero-Broken-Motion Contract, frequency restraint, interruptible CSS transitions, origin-aware popovers, tooltip warmup and reduced motion.",
-  copy: "Specific action verbs, actionable errors, pluralization and real typographic punctuation.",
-  antipatterns: "Pinched radii, lopsided insets, double containers, CLS traps, broken-motion traps, affordance lies and worst-case content checks.",
-  details: "Fail-safe motion & craft recipes: sliding tab/segmented pills (clip-path & ResizeObserver), grid-template-rows disclosures, rotating chevrons, icon crossfades, TextMorph, ::before press scaling, CSS linear() springs.",
+  foundations: "Tokens, focus indicators, global CSS hygiene, Windows dark-mode selects, touch targets and semantic HTML.",
+  spacing: "4px/8px scale, uniform container paddings, 3-sided concentric insets, control height parity and mobile-native safe areas.",
+  typography: "Type scale, leading by role, untracked body copy, diacritic clearance, wrapping, measure, font-swap fallbacks and tabular numbers.",
+  surfaces: "Exact concentric border-radii math, WCAG AA contrast, dark-mode lightness elevation, oklab gradients, textarea resize hygiene and neutral image outlines.",
+  states: "Zero load, hydration and post-interaction CLS, 300ms busy delay, grid-stacked buttons, URL state sync, floating modal autocompletes, empty states and form errors.",
+  accessibility: "Native controls, modal focus traps, roving keyboard navigation, gesture parity, mobile input hints, forced-colors and ARIA.",
+  motion: "Zero-Broken-Motion Contract, frequency restraint, strict easing decision tree, interruptible CSS transitions, origin-aware popovers, tooltip warmup and reduced motion.",
+  copy: "Specific action verbs with flow continuity, actionable errors, Intl formatting, pluralization and real typographic punctuation.",
+  antipatterns: "Pinched radii, lopsided insets, double containers, CLS traps, broken-motion traps, affordance lies and the break-ui stress-test fixture matrix.",
+  details: "Fail-safe motion & craft recipes: sliding tab/segmented pills (clip-path & ResizeObserver), grid-template-rows disclosures, rotating chevrons, icon crossfades, hold-to-delete, Vaul/Sonner sheet & toast physics, TextMorph, ::before press scaling, CSS linear() springs.",
 };
 
 let cachedResources: ResourceDef[] | null = null;
@@ -355,40 +463,84 @@ async function getRules(rawTopic: unknown, rawTopics: unknown): Promise<ToolResu
   return res;
 }
 
-const MAX_AUDIT_CHARS = 200_000;
-
-function runAuditCode(rawCode: unknown, rawFilename: unknown): ToolResult {
-  if (typeof rawCode !== "string" || !rawCode.trim()) {
-    return text('Pass a non-empty `code` string to audit_code.', true);
+export async function buildPolishPassWithRules(args: Record<string, unknown> = {}): Promise<string> {
+  const pass = buildPolishPass(args);
+  if (args.includeRules !== true && args.includeRules !== "true") return pass;
+  const topics = activeRuleTopicsForPass(args);
+  const docs: string[] = [];
+  for (const t of topics) {
+    const doc = await resolveSingleTopic(t);
+    if (doc) docs.push(doc.trim());
   }
+  if (!docs.length) return pass;
+  return `${pass.trimEnd()}\n\n---\n\n## Bundled craft rules (${topics.join(", ")})\n\n${docs.join("\n\n---\n\n")}\n`;
+}
+
+const MAX_AUDIT_CHARS = 200_000;
+const MAX_BATCH_FILES = 25;
+const MAX_BATCH_CHARS = 500_000;
+
+function validateCodeInput(rawCode: string): string | null {
   const trimmed = rawCode.trim();
   if (/^\$\([^)]+\)$/.test(trimmed) || /^`[^`]+`$/.test(trimmed)) {
-    return text(
-      'Pass the file\'s actual source contents in `code` (JSON tool arguments do not expand shell substitutions like `$(cat ...)`). Read the file first, or run `npx github:cortez/uipolish` in the terminal to scan files directly.',
-      true,
-    );
+    return 'Pass the file\'s actual source contents in `code` (JSON tool arguments do not expand shell substitutions like `$(cat ...)`). Read the file first, or run `npx github:cortez/uipolish` in the terminal to scan files directly.';
   }
-  if (!trimmed.includes("\n") && /^[\w./\\-]+\.(css|scss|sass|less|tsx|jsx|ts|js|vue|svelte|astro|html)$/i.test(trimmed)) {
-    return text(
-      `\`code\` looks like a file path ("${trimmed}") rather than source code. Read the file and pass its contents in \`code\`, or run \`npx github:cortez/uipolish ${trimmed}\` in the terminal.`,
-      true,
-    );
+  if (
+    !trimmed.includes("\n") &&
+    /^[\w./\\-]+\.(css|scss|sass|less|tsx|jsx|ts|js|vue|svelte|astro|html)$/i.test(trimmed)
+  ) {
+    return `\`code\` looks like a file path ("${trimmed}") rather than source code. Read the file and pass its contents in \`code\`, or run \`npx github:cortez/uipolish ${trimmed}\` in the terminal.`;
   }
+  return null;
+}
+
+function runAuditCode(args: Record<string, unknown>): ToolResult {
+  if (Array.isArray(args.files) && args.files.length > 0) {
+    if (args.files.length > MAX_BATCH_FILES) {
+      return text(`Pass at most ${MAX_BATCH_FILES} files per audit_code batch call.`, true);
+    }
+    const entries: BatchFileEntry[] = [];
+    let totalChars = 0;
+    for (let i = 0; i < args.files.length; i++) {
+      const item = args.files[i] as Record<string, unknown> | null;
+      if (!item || typeof item.code !== "string" || !item.code.trim()) {
+        return text(`files[${i}] must include a non-empty \`code\` string.`, true);
+      }
+      const bad = validateCodeInput(item.code);
+      if (bad) return text(bad, true);
+      totalChars += item.code.length;
+      if (totalChars > MAX_BATCH_CHARS) {
+        return text(`Batch input exceeds ${MAX_BATCH_CHARS} characters. Split into smaller batches.`, true);
+      }
+      entries.push({
+        filename: typeof item.filename === "string" ? item.filename : `file-${i + 1}`,
+        code: item.code,
+      });
+    }
+    return text(formatBatchAuditMarkdown(entries));
+  }
+
+  const rawCode = args.code;
+  if (typeof rawCode !== "string" || !rawCode.trim()) {
+    return text('Pass a non-empty `code` string (or `files: [{ filename, code }]`) to audit_code.', true);
+  }
+  const bad = validateCodeInput(rawCode);
+  if (bad) return text(bad, true);
   if (rawCode.length > MAX_AUDIT_CHARS) {
     return text(`Input exceeds ${MAX_AUDIT_CHARS} characters. Pass one file or snippet at a time.`, true);
   }
-  const filename = typeof rawFilename === "string" ? rawFilename : undefined;
+  const filename = typeof args.filename === "string" ? args.filename : undefined;
   return text(formatAuditMarkdown(rawCode, filename));
 }
 
 export async function callTool(name: string, args: Record<string, unknown>): Promise<ToolResult | null> {
   switch (name) {
     case "polish":
-      return text(buildPolishPass(args));
+      return text(await buildPolishPassWithRules(args));
     case "get_rules":
       return getRules(args.topic, args.topics);
     case "audit_code":
-      return runAuditCode(args.code, args.filename);
+      return runAuditCode(args);
     default:
       return null;
   }

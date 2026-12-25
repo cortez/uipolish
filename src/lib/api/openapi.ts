@@ -42,7 +42,7 @@ export async function openApiDocument() {
           tags: ["rules"],
           summary: "Get the rules for one topic (or a tailored polish pass)",
           description:
-            "Concrete checks and guidance for one topic, as Markdown. When topic is `polish`, optional query parameters (`mode`, `framework`, `surface`, `focus`, `scope`) tailor the generated pass or read-only audit.",
+            "Concrete checks and guidance for one topic, as Markdown. When topic is `polish`, optional query parameters (`mode`, `framework`, `surface`, `focus`, `scope`, `includeRules`) tailor the generated pass or read-only audit.",
           parameters: [
             { name: "topic", in: "path", required: true, description: "Topic from listRuleTopics.", schema: { type: "string", enum: topics } },
             { name: "mode", in: "query", required: false, description: 'For topic=polish: "fix" (default) or "review" (read-only audit).', schema: { type: "string", enum: [...MODES] } },
@@ -50,6 +50,7 @@ export async function openApiDocument() {
             { name: "surface", in: "query", required: false, description: "For topic=polish: kind of UI surface.", schema: { type: "string", enum: [...SURFACES] } },
             { name: "focus", in: "query", required: false, description: "For topic=polish: comma-separated step ids.", schema: { type: "string" } },
             { name: "scope", in: "query", required: false, description: "For topic=polish: target route, flow or component.", schema: { type: "string" } },
+            { name: "includeRules", in: "query", required: false, description: "For topic=polish: bundle active craft rule Markdown files in the same response.", schema: { type: "boolean" } },
           ],
           responses: {
             "200": jsonBody(ref("Rule"), "The rules."),

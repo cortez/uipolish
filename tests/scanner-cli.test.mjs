@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { auditCode } from "../src/lib/scanner.mjs";
+
+const CLI = path.resolve("bin/uipolish.mjs");
+
+test("32-rule scanner catches new geometry, motion, and accessibility defects with zero false positives", () => {
+  const sample = [
+    "body { user-select: none; }",
+    ".card:hover { transition: transform 200ms ease-in; transform: translateY(-4px); }",
+    '<form onSubmit={save}>',
+    '  <input onPaste={(e) => e.preventDefault()} />',
+    '  <button onClick={addTag}>Add tag</button>',
+    '  <button onClick={close}><CloseIcon /></button>',
+    '  <a href="#" onClick={open}>More</a>',
+    '  <a href="/item"><button type="button">Delete</button></a>',
+    '  <div className="flex items-center h-9 px-3 rounded-lg">',
+    '    <input className="flex-1" />',
+    '    <kbd className="h-6 px-1.5 rounded">⌘K</kbd>',
+    "  </div>",
+    "</form>",
+  ].join("\n");
+
+  const rules = new Set(auditCode(sample).map((f) => f.rule));
+  for (const expected of [
+    "no-body-user-select-none",
+    "no-hover-only-transition",
+    "no-ease-in-ui",
+    "no-ungated-hover-transform",
+    "no-blocked-paste",
+    "no-form-button-missing-type",
+    "no-icon-button-missing-label",
+    "no-hash-button-link",
+    "no-nested-interactive",
+    "no-lopsided-3-sided-inset",
+  ]) {
+    assert.ok(rules.has(expected), `expected rule ${expected} in [${[...rules].join(", ")}]`);
+  }
+
+  // Inline uipolish-ignore suppresses targeted or full-line findings
+  const suppressed = [
+    "// uipolish-ignore no-100vh",
+    ".hero { min-height: 100vh; }",
+    '<div className="flex items-center h-9 px-3 pe-1.5 rounded-xl"><kbd className="h-6 rounded-md">⌘K</kbd></div>',
+    '<form onSubmit={save}><button>Save changes</button><button type="button" onClick={cancel} aria-label="Close"><CloseIcon /></button></form>',
+  ].join("\n");
+  assert.deepEqual(auditCode(suppressed), []);
+});
+
+test("uipolish CLI scans own src/ cleanly with zero findings", () => {
+  const out = execFileSync(process.execPath, [CLI, "src", "--json"], { encoding: "utf8" });
+  const parsed = JSON.parse(out);
+  assert.ok(parsed.filesScanned >= 10);
+  assert.deepEqual(parsed.findings, []);
+});
+
+test("uipolish init configures .mcp.json and local skill files without overwriting existing servers", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "uipolish-init-"));
+  try {
+    writeFileSync(
+      path.join(dir, ".mcp.json"),
+      JSON.stringify({ mcpServers: { existing: { url: "https://example.com/mcp" } } }, null, 2),
+    );
+    mkdirSync(path.join(dir, ".cursor"));
+
+    const out = execFileSync(process.execPath, [CLI, "init"], { cwd: dir, encoding: "utf8" });
+    assert.match(out, /UI Polish initialized/);
+
+    const mcp = JSON.parse(readFileSync(path.join(dir, ".mcp.json"), "utf8"));
+    assert.equal(mcp.mcpServers.existing.url, "https://example.com/mcp");
+    assert.equal(mcp.mcpServers.uipolish.url, "https://uipolish.com/mcp");
+
+    const cursorMcp = JSON.parse(readFileSync(path.join(dir, ".cursor", "mcp.json"), "utf8"));
+    assert.equal(cursorMcp.mcpServers.uipolish.url, "https://uipolish.com/mcp");
+
+    assert.ok(existsSync(path.join(dir, ".agents", "skills", "uipolish", "SKILL.md")));
+    assert.ok(existsSync(path.join(dir, ".cursor", "skills", "uipolish", "SKILL.md")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("uipolish --prompt outputs a pasteable agent prompt with detected findings", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "uipolish-prompt-"));
+  try {
+    writeFileSync(path.join(dir, "Card.tsx"), '<div onClick={open} className="h-screen">Open</div>\n');
+    const out = execFileSync(process.execPath, [CLI, dir, "--prompt"], { encoding: "utf8" });
+    assert.match(out, /https:\/\/uipolish\.com\/mcp/);
+    assert.match(out, /no-clickable-div/);
+    assert.match(out, /no-100vh/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("uipolish mcp runs offline stdio JSON-RPC 2.0 server", async () => {
+  const child = spawn(process.execPath, [CLI, "mcp"], { stdio: ["pipe", "pipe", "pipe"] });
+  const lines = [];
+  let buf = "";
+
+  const nextLine = () =>
+    new Promise((resolve) => {
+      if (lines.length) return resolve(lines.shift());
+      const onData = (chunk) => {
+        buf += chunk.toString("utf8");
+        let idx;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (line) lines.push(JSON.parse(line));
+        }
+        if (lines.length) {
+          child.stdout.off("data", onData);
+          resolve(lines.shift());
+        }
+      };
+      child.stdout.on("data", onData);
+    });
+
+  try {
+    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }) + "\n");
+    const initRes = await nextLine();
+    assert.equal(initRes.result.serverInfo.name, "uipolish");
+    assert.equal(initRes.result.serverInfo.version, "1.3.0");
+
+    child.stdin.write(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: { name: "scan_project", arguments: { paths: ["src"] } },
+      }) + "\n",
+    );
+    const scanRes = await nextLine();
+    assert.match(scanRes.result.content[0].text, /0 static craft defects found/);
+  } finally {
+    child.kill();
+  }
+});

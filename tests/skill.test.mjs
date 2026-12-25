@@ -28,22 +28,37 @@ test("the skill has a name, a description and links that resolve", () => {
   }
 });
 
-test("distribution manifests stay consistent on uipolish naming and paths", () => {
+test("distribution manifests stay consistent on uipolish naming, 1.3.0 version, and paths", () => {
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.equal(pkg.version, "1.3.0");
+
   const mcp = JSON.parse(readFileSync(".mcp.json", "utf8"));
   assert.equal(mcp.mcpServers.uipolish.url, "https://uipolish.com/mcp");
 
   const claudePlugin = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf8"));
   assert.equal(claudePlugin.name, "uipolish");
-  assert.equal(claudePlugin.version, "1.2.0");
+  assert.equal(claudePlugin.version, "1.3.0");
   readFileSync("skills/uipolish/SKILL.md");
+
+  const cursorPlugin = JSON.parse(readFileSync(".cursor-plugin/plugin.json", "utf8"));
+  assert.equal(cursorPlugin.name, "uipolish");
+  assert.equal(cursorPlugin.version, "1.3.0");
 
   const marketplace = JSON.parse(readFileSync(".claude-plugin/marketplace.json", "utf8"));
   assert.equal(marketplace.name, "uipolish");
   assert.equal(marketplace.plugins[0].name, "uipolish");
+  assert.equal(marketplace.plugins[0].version, "1.3.0");
   assert.deepEqual(marketplace.plugins[0].skills, ["./skills/uipolish"]);
 
   const geminiExt = JSON.parse(readFileSync("gemini-extension.json", "utf8"));
   assert.equal(geminiExt.name, "uipolish");
+  assert.equal(geminiExt.version, "1.3.0");
   assert.deepEqual(geminiExt.skills, ["skills/uipolish"]);
   assert.equal(geminiExt.mcpServers.uipolish.httpUrl, "https://uipolish.com/mcp");
+
+  const opencode = JSON.parse(readFileSync("opencode.json", "utf8"));
+  assert.deepEqual(opencode.skills.paths, ["skills"]);
+
+  const codexYaml = readFileSync("skills/uipolish/agents/openai.yaml", "utf8");
+  assert.match(codexYaml, /display_name: "UI Polish"/);
 });

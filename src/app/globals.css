@@ -59,6 +59,11 @@ samp {
   font-family: var(--ui-font-sans);
 }
 
+a,
+button {
+  touch-action: manipulation;
+}
+
 ::selection {
   background: var(--ui-selection);
 }
@@ -66,4 +71,10 @@ samp {
 :focus-visible {
   outline: var(--ui-ring-focus);
   outline-offset: var(--ui-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

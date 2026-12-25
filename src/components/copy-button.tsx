@@ -77,6 +77,8 @@ export function CopyButton({
         ? blockedLabel
         : idleLabel;
 
+  const accessibleLabel = sublabel ? `${label} (${sublabel})` : label;
+
   return (
     <>
       <Button
@@ -85,6 +87,7 @@ export function CopyButton({
         onClick={trigger}
         onPointerEnter={onWarm}
         onFocus={onWarm}
+        aria-label={accessibleLabel}
         aria-keyshortcuts="c"
       >
         {contentClassName || sublabel ? (

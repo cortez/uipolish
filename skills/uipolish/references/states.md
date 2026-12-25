@@ -96,17 +96,29 @@ blank space.
   it in plain language, preserve every character the user typed, never block
   `onPaste`, and always provide an immediate `Retry` or manual fallback path so
   a failed async/AI step never strands the user.
-- **Composer shortcuts & disabled restraint:** support `Cmd/Ctrl+Enter` on
-  multi-line composers; prefer enabled buttons with clear validation over silent
-  disabled states, and when disabled, explain why visibly nearby.
+- **Composer shortcuts, unsaved work & disabled restraint:** support
+  `Cmd/Ctrl+Enter` on multi-line composers; warn before closing or navigating
+  away from dirty multi-field forms with unsaved edits; prefer enabled submit
+  buttons with clear validation over silent disabled states, and when disabled,
+  explain why visibly nearby.
 
-## 5. Immediate feedback & destructive actions
+## 5. URL state, optimistic feedback & destructive actions
 
-- **Sub-100ms acknowledgment & toast restraint:** give every press instant
-  `:active` feedback (or optimistic state where safe). Skip toasts when inline
-  context already confirms the action (`"Copied"` on the button, new row in the
-  list); keep toasts as fixed overlays that never push flow.
-- **Destructive confirmations & live regions:** name the exact target on danger
-  buttons (`"Delete project"`, never `"OK"`), default focus to `"Cancel"`, and
-  announce silent updates (`"Copied"`, `"Saved"`, result counts) in a mounted
-  `role="status"` live region.
+- **URL as state & scroll stability:** reflect active tabs, filters, search
+  queries, sort order, pagination, and deep-linkable panels in URL query
+  parameters so refresh, share, and browser Back/Forward work naturally. Never
+  insert async items above the reader's current scroll position without
+  preserving `scrollTop` (`scrollTop += newScrollHeight - prevScrollHeight`) or
+  offering a `"New items"` pill.
+- **Sub-100ms acknowledgment, optimistic UI & toast restraint:** give every
+  press instant `:active` feedback, and update high-certainty toggles, likes,
+  reorders, and archives optimistically (reconciling on response, rolling back
+  with an actionable error + `Undo` on failure). Skip toasts when inline context
+  already confirms the action (`"Copied"` on the button, new row in the list);
+  keep toasts as fixed overlays that pause timers while hovered or when
+  `document.hidden` is true.
+- **Destructive confirmations & live regions:** offer reversible `Undo` for
+  low-risk removals to avoid confirmation fatigue; reserve modal confirmations
+  for irreversible destructive actions, naming the exact target (`"Delete project"`,
+  never `"OK"`), defaulting focus to `"Cancel"`, and announcing silent updates
+  (`"Copied"`, `"Saved"`, result counts) in a mounted `role="status"` live region.

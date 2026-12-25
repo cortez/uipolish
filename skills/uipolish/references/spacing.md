@@ -76,37 +76,45 @@ zero horizontal overflow or layout shift.
   the content genuinely crowds, then collapse cleanly. Prefer `@container`
   queries for reusable cards and panels that appear in both narrow sidebars and
   wide canvases.
-- **Hint at scrollable content:** horizontal carousels, chip strips, and overflow
-  tabs must peek the next item (`16–32px`) or show a subtle edge cue so hidden
-  items are discoverable; set `touch-action: pan-x` / `overscroll-behavior-x: contain`
-  where appropriate without blocking vertical page scroll.
+- **Hint at scrollable content & own the gesture axis:** horizontal carousels,
+  chip strips, and overflow tabs must peek the next item (`16–32px`) or show a
+  subtle edge cue so hidden items are discoverable. Prefer native
+  `scroll-snap-type: x mandatory` (`overscroll-behavior-x: contain`); on custom
+  horizontal drag tracks set `touch-action: pan-y` (telling the browser to keep
+  vertical page scrolling while the track handles horizontal swipes).
 
 ## 4. Responsive & mobile-native polish
 
-- **Zero horizontal page scroll at `375px` (and never `100vw`):**
+- **Zero horizontal page scroll down to `320–375px` (and never `100vw`):**
   - Never use `width: 100vw` (`w-screen`), which includes vertical scrollbar
     width and causes horizontal overflow or ~15px layout shifts; use `width: 100%`.
   - Use fluid grid tracks (`minmax(0, 1fr)`) instead of bare `1fr` or fixed
-    widths wider than `320px`.
+    widths wider than `320px`, and cap ultra-wide multi-column containers cleanly
+    on `1920px+` monitors so content isn't stranded across empty chasms.
   - Add `min-width: 0` on flex/grid children holding long strings, emails, URLs,
     or code, plus `overflow-wrap: anywhere` on user-supplied identifiers.
   - Contain wide tables and `<pre>` code blocks inside their own
     `overflow-x: auto` wrapper.
-- **Viewport height (`svh` vs `dvh`) & safe areas:**
+- **Viewport height (`svh` vs `dvh`), virtual keyboards & safe areas:**
   - Never use `100vh` (clips bottom actions under mobile browser bars).
   - Use `100svh` (`min-h-svh`) for static page sections and heroes so mobile
     toolbar collapse does not resize and shift layout mid-scroll; use `100dvh`
     (`h-dvh`) for full-screen modals, sheets, and chat shells that track the
-    live visual viewport.
+    live visual viewport (pairing `interactive-widget=resizes-content` on
+    `<meta name="viewport">` when bottom-pinned composers must rise cleanly
+    above mobile software keyboards).
   - Ensure `<meta name="viewport">` includes `viewport-fit=cover` when fixed
-    bottom bars, drawers, or floating actions sit near screen edges, and pad
-    them with `max(16px, env(safe-area-inset-bottom))`.
+    headers, bottom bars, drawers, or toasts sit near screen edges, and pad them
+    with `env(safe-area-inset-top, 0px)` / `max(16px, env(safe-area-inset-bottom, 0px))`
+    (without `viewport-fit=cover`, `env()` evaluates to `0px`).
 - **Touch targets & hover gating:**
-  - Keep touch hit areas `>= 40×40px` with `>= 8px` clearance between adjacent
-    destructive or primary targets.
+  - Keep touch hit areas `>= 40×40px` (`44×44px` ideal) with `>= 8px` clearance
+    between adjacent destructive or primary targets.
   - Gate all hover-only fills, underlines, and reveals behind
-    `@media (hover: hover)` so tapped controls never stick in a hovered state on
-    phones, and never hide required actions behind hover alone.
+    `@media (hover: hover) and (pointer: fine)` so tapped controls never stick
+    in a hovered state on phones, and never hide required actions behind hover
+    alone.
 - **Sticky restraint:** keep sticky chrome compact (never resize its in-flow
-  height on scroll, which shifts content below), and unstick non-essential
-  headers or sidebars on short or narrow viewports.
+  height on scroll, which shifts content below—scale inner elements with
+  `transform` if needed), set `scroll-padding-top` to match sticky header height,
+  and unstick non-essential chrome on short or narrow viewports.

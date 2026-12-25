@@ -20,9 +20,16 @@ export function opinions() {
     .join("\n");
 }
 
+const OPENAI_YAML = `interface:
+  display_name: "UI Polish"
+  short_description: "Polish any frontend from your coding agent without touching your brand"
+  default_prompt: "Run a full UI Polish pass on this project while keeping our existing brand and design system intact."
+`;
+
 export function expected() {
   const files = new Map();
   files.set("SKILL.md", read(FOUNDATION, "skill-template.md").replace("{{OPINIONS}}", opinions()));
+  files.set("agents/openai.yaml", OPENAI_YAML);
   files.set("references/polish.md", DEFAULT_POLISH_PASS);
   for (const f of readdirSync(path.join(FOUNDATION, "rules"))) {
     if (f.endsWith(".md")) files.set(`references/${f}`, read(FOUNDATION, "rules", f));

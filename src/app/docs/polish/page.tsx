@@ -51,6 +51,28 @@ export default function PolishGuidePage() {
         </div>
       </header>
 
+      <section className={site.step} aria-labelledby="quickstart-heading">
+        <h2 id="quickstart-heading" className={site.title}>
+          Quickstart
+        </h2>
+        <ul className={site.list}>
+          <li>
+            Agent skill (Claude Code, Cursor, Codex, Antigravity, Copilot):{" "}
+            <code>npx skills add cortez/uipolish</code>
+          </li>
+          <li>
+            One-command repo setup (<code>.mcp.json</code> + local skill):{" "}
+            <code>npx github:cortez/uipolish init</code>
+          </li>
+          <li>
+            Remote MCP server (Streamable HTTP): <code>https://uipolish.com/mcp</code>
+          </li>
+          <li>
+            Static 32-rule craft scanner (CLI &amp; CI): <code>npx github:cortez/uipolish --diff main</code>
+          </li>
+        </ul>
+      </section>
+
       <ol className={site.steps}>
         {POLISH_STEPS.map((step) => (
           <li key={step.id} id={step.id} className={site.step}>

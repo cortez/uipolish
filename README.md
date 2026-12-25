@@ -7,9 +7,9 @@
 [![Website](https://img.shields.io/badge/Site-uipolish.com-111111?style=flat-square)](https://uipolish.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
 
-Coding agents ship features fast, then leave behind duplicated ad-hoc buttons, pinched nested border-radii (`rounded-xl` inside `rounded-xl p-3`), lopsided input/chip paddings, load and post-click CLS jumps, flat snapping tabs and disclosures, missing `:focus-visible` rings, popovers scaling from `center`, sticky mobile `:hover` states, and broken dark-mode contrast. Most UI skills try to fix this by overwriting your product with generic templates.
+Coding agents ship features fast, then leave behind duplicated ad-hoc buttons, pinched nested border-radii (`rounded-xl` inside `rounded-xl p-3`), lopsided 3-sided `<kbd>`/chip paddings, load and post-click CLS jumps, flat snapping tabs and disclosures, `ease-in` or `:hover`-only transitions, missing `:focus-visible` rings, popovers scaling from `center` or `scale(0)`, sticky mobile `:hover` states, and broken dark-mode contrast. Most UI skills try to fix this by overwriting your product with generic templates.
 
-**UI Polish** works strictly inside your existing stack, tokens, palette, fonts, and component library. It builds a complete component ledger, consolidates duplicated primitives into your own canonical components, aligns micro-geometry and CLS to zero, adds lightweight fail-safe component motion, and verifies every view with a two-pass review gate.
+**UI Polish** works strictly inside your existing stack, tokens, palette, fonts, and component library. It builds a complete component ledger, consolidates duplicated primitives into your own canonical components, aligns micro-geometry and CLS to zero, adds lightweight fail-safe component motion, stress-tests against adversarial `break-ui` edge cases, and verifies every view with a two-pass review gate.
 
 [uipolish.com](https://uipolish.com) · [12-Step Polish Guide](https://uipolish.com/docs/polish) · [Agent Skill](skills/uipolish/SKILL.md) · [Craft Rules](foundation/rules) · [Pre-ship Checklist](foundation/checklist.md)
 
@@ -19,17 +19,17 @@ Coding agents ship features fast, then leave behind duplicated ad-hoc buttons, p
 
 ### 1. Install the Agent Skill (1 command, 35+ coding agents)
 
-Works across **Claude Code, Cursor, Antigravity, Codex, Windsurf, GitHub Copilot, Cline, Roo Code, Amp, OpenCode**, and any Agent Skills client:
+Works across **Claude Code, Cursor, Antigravity, Codex, Windsurf, GitHub Copilot, Gemini CLI, Cline, Roo Code, Amp, OpenCode**, and any Agent Skills client:
 
 ```sh
 npx skills add cortez/uipolish
 ```
 
-*(Domain discovery works too: `npx skills add https://uipolish.com`)*
+*(Domain discovery works too: `npx skills add https://uipolish.com` — or run `npx github:cortez/uipolish init` to write `.mcp.json` and `.agents/skills/uipolish` directly into your repo with zero extra packages.)*
 
 ### 2. Connect the Remote MCP Server (`https://uipolish.com/mcp`)
 
-Zero local process to run. Streamable HTTP MCP server with tools, slash prompts, and `@`-mentionable rule resources:
+Zero local process to run. Streamable HTTP MCP server with tools, surgical slash prompts, and `@`-mentionable rule resources:
 
 - **Cursor:** Click **[Install MCP in Cursor](https://cursor.com/en/install-mcp?name=uipolish&config=eyJ1cmwiOiJodHRwczovL3VpcG9saXNoLmNvbS9tY3AifQ%3D%3D)** above, or add to `.cursor/mcp.json`:
   ```json
@@ -57,22 +57,27 @@ Zero local process to run. Streamable HTTP MCP server with tools, slash prompts,
   gemini extensions install https://github.com/cortez/uipolish
   ```
 - **VS Code / Windsurf / Zed / `.mcp.json`:** Click **[Install MCP in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522uipolish%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fuipolish.com%252Fmcp%2522%257D)** or point any Streamable HTTP MCP client at `https://uipolish.com/mcp`.
+- **Offline / Air-gapped `stdio` MCP:**
+  ```sh
+  npx github:cortez/uipolish mcp
+  ```
 
-### 3. Run the instant static scanner (zero setup, `<100ms`)
+### 3. Run the instant 32-rule static scanner (zero setup, `<100ms`)
 
-Scan any frontend repo or just your current PR diff for deterministic craft bugs (pinched nested border-radii, off-scale spacing/radius literals, uncontrolled `<textarea>` resize, `100vh`/`100vw`, image/border/font-weight CLS shifts, `transition: all`, missing `:focus-visible`, clickable `<div>`s, layout transitions, positive `tabIndex`, missing `alt`, small mobile inputs, vague button labels, `z-index` sprawl):
+Scan any frontend repo or just your current PR diff for 32 deterministic craft bugs (pinched nested border-radii, lopsided 3-sided `<kbd>`/button insets, nested interactives, icon buttons missing `aria-label`, form buttons missing `type="button"`, blocked `onPaste`, `ease-in` UI transitions, `:hover`-only transitions, ungated hover transforms, `body { user-select: none }`, off-scale spacing/radius literals, uncontrolled `<textarea>` resize, `100vh`/`100vw`, image/border/font-weight CLS shifts, `transition: all`, missing `:focus-visible`, clickable `<div>`s, `<a href="#">`, positive `tabIndex`, missing `alt`, small mobile inputs, vague button labels, `z-index` sprawl). Supports inline `// uipolish-ignore` suppressions:
 
 ```sh
 npx github:cortez/uipolish
 npx github:cortez/uipolish --diff main --markdown --fail-on high
+npx github:cortez/uipolish --diff main --prompt   # prints a ready-to-paste fix prompt for any agent
 ```
 
 ### 4. Zero-install prompt (paste straight into any chat)
 
-No setup needed. Works in any coding agent immediately:
+No setup needed — click **Copy for agent** on [uipolish.com](https://uipolish.com) or paste directly:
 
 ```text
-Use https://uipolish.com/mcp if connected, or read https://uipolish.com/skill.md, and run a UI Polish pass on this project. Keep our design system and brand.
+Use https://uipolish.com/mcp if connected (call `polish` with `includeRules: true` and batch `audit_code`), or read https://uipolish.com/skill.md, and run a full UI Polish pass on this codebase while keeping our brand and design system intact.
 ```
 
 ---
@@ -83,12 +88,12 @@ UI Polish fixes concrete craft defects directly inside your existing stack and t
 
 | Defect | Before | After |
 |---|---|---|
-| **Pinched nested corners & insets** | `<div className="rounded-xl p-2"><div className="rounded-xl">` | Concentric `rounded-2xl p-2` (`16px − 8px`) → `rounded-lg` (`8px`), plus equal 3-sided `<kbd>`/chip insets |
-| **Load & interaction CLS** | `<button>{loading ? <Spinner /> : "Save"}</button>`, unsized `<img>`, `hover:border-2` | `1 / 1` grid-stacked button labels (`300ms` delay), intrinsic media/skeleton sizing, floating modal autocompletes |
+| **Pinched nested corners & 3-sided insets** | `<div className="rounded-xl p-2"><div className="rounded-xl">` and `h-9 px-3` holding `h-6` `<kbd>` | Concentric `rounded-2xl p-2` (`16px − 8px`) → `rounded-lg` (`8px`), plus `pe-1.5` (`6px`) matching top/bottom `(36 − 24) / 2` clearance |
+| **Load & interaction CLS** | `<button>{loading ? <Spinner /> : "Save"}</button>`, unsized `<img>`, `hover:border-2` | `1 / 1` grid-stacked button labels (`300ms` delay, `400ms` hold), intrinsic media/skeleton sizing, floating modal autocompletes |
 | **Flat or glitchy tab/disclosure UI** | Snapping tabs, two flipping chevron SVGs, `(0, 0)` pill fly-in on mount | Fail-safe `clip-path` / `ResizeObserver` sliding pill (`data-ready` zero-flash mount) & `grid-template-rows: 0fr → 1fr` |
-| **Mobile viewport & scrollbar shift** | `min-height: 100vh; width: 100vw;` | `100svh` (static) / `100dvh` (overlays), `width: 100%`, `scrollbar-gutter: stable` + `env(safe-area-inset-bottom)` |
-| **Keyboard-hostile clickable div** | `<div onClick={open}>Settings</div>` | `<button type="button" onClick={open}>Settings</button>` with `:focus-visible` ring (`≥ 3:1`) |
-| **Popover scales from center** | `transform: scale(0); transition: all 0.3s;` | `transform-origin: var(--transform-origin); transform: scale(0.96); opacity: 0;` + `pointer-events: none` on close |
+| **Sluggish or broken motion** | `transition: all 0.4s ease-in`, `:hover`-only transitions, `scale(0)` center popovers | Base-selector custom `ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`), `transform-origin` trigger anchor (`scale(0.96)`), `0ms` keyboard & context-menu opens |
+| **Mobile viewport & touch traps** | `100vh`, `100vw`, ungated `:hover`, `< 16px` inputs, single `theme-color` | `100svh` (static) / `100dvh` (overlays), `width: 100%`, `viewport-fit=cover` + `env(safe-area-inset-*)`, dual `theme-color`, `@media (hover: hover) and (pointer: fine)` |
+| **Semantics & accessibility traps** | `<div onClick={open}>`, `<button><XIcon /></button>`, `<a href="#">`, nested `<a href><button>` | Native `<button type="button" aria-label="Close">`, stretched `::after` card links, `:focus-visible` (`≥ 3:1`), `forced-colors` transparent borders |
 
 ---
 
@@ -98,13 +103,17 @@ Once installed (or pasted), ask your agent:
 
 - **Pre-PR branch sweep (`/polish-diff` or `/review-diff`):**
   > `Run /polish-diff against main so only the UI files I changed in this branch get polished.`
-- **Full frontend sweep:**
+- **Full frontend sweep (`/polish`):**
   > `Run UI Polish on this project. Keep our existing design system and brand.`
-- **Focus on one route or flow:**
-  > `Run UI Polish on /settings and src/components/billing — focus on states, accessibility, and mobile.`
-- **Read-only PR / design review (`mode: "review"`):**
+- **Single component deep polish (`/polish-component`):**
+  > `Run /polish-component on src/components/CommandMenu.tsx — check concentric geometry, 3-sided insets, keyboard nav, and break-ui edge cases.`
+- **Motion & micro-interactions pass (`/polish-motion`):**
+  > `Run /polish-motion across tabs, disclosures, popovers, and drawers — obey the Zero-Broken-Motion Contract.`
+- **Adversarial stress test (`/stress-test`):**
+  > `Run /stress-test on /members — test long compound/RTL/emoji names, 60-char emails, 0/1/1M counts, 320px width, 200% zoom, and rapid click interruption.`
+- **Read-only PR / design review (`/review` or `mode: "review"`):**
   > `Run a read-only UI Polish review on the files changed in this branch and give me a severity-ranked Before/After table.`
-- **AI chat, streaming & agent UIs (`surface: "ai-app"`):**
+- **AI chat, streaming & agent UIs (`/polish-ai-app` or `surface: "ai-app"`):**
   > `Run UI Polish on our chat workspace with surface "ai-app" — check streaming layout stability, tool steps, and composer states.`
 
 ---
@@ -115,17 +124,17 @@ Works in any frontend stack (**React, Next.js, Vue, Svelte, Astro, Remix, Solid,
 
 | # | Step | What it catches & fixes | Rules |
 |---|---|---|---|
-| 1 | **Inventory** | Builds a full route & component ledger (never grep-and-bail), maps tokens/themes, sets `scrollbar-gutter` & CSS hygiene | [foundations](foundation/rules/foundations.md) |
+| 1 | **Inventory** | Builds a full route & component ledger (never grep-and-bail), maps tokens/themes, sets `scrollbar-gutter`, dual `theme-color`, `overflow-x: clip` & CSS hygiene | [foundations](foundation/rules/foundations.md) |
 | 2 | **Consolidate primitives** | Unifies one-off buttons, inputs, modals, and box-in-a-box double containers into your canonical components | [foundations](foundation/rules/foundations.md), [surfaces](foundation/rules/surfaces.md) |
 | 3 | **Layout, radii & padding** | Concentric nested radii (`inner = outer − inset`), equal 3-sided `<kbd>`/chip insets, uniform card paddings, pixel-exact row heights & `resize-none` textareas | [spacing](foundation/rules/spacing.md), [surfaces](foundation/rules/surfaces.md) |
-| 4 | **Typography** | Tightens heading leading (`1.1–1.25`), untracks body `< 20px`, sets `text-wrap: balance`/`pretty`, `65ch` measure, `tabular-nums` & matched font fallbacks | [typography](foundation/rules/typography.md) |
-| 5 | **Color & dark mode** | Enforces WCAG AA contrast in every theme, dark-mode lightness elevation, unclipped card shadows, crisp `1px` neutral image outlines | [surfaces](foundation/rules/surfaces.md) |
-| 6 | **States & zero CLS** | Eliminates load, hydration & post-click CLS (`1 / 1` grid-stacked buttons, line-height skeletons, `keepPreviousData`, floating modal autocompletes, 4 async states) | [states](foundation/rules/states.md), [details](foundation/rules/details.md) |
-| 7 | **Accessibility & keyboard** | Native `<button>`/`<a>`, zero nested interactives, `:focus-visible` (`≥ 3:1`), modal `inert` focus traps, roving Arrow-key nav, `role="status"` | [accessibility](foundation/rules/accessibility.md), [antipatterns](foundation/rules/antipatterns.md) |
-| 8 | **Motion** | Zero-Broken-Motion upgrades: fail-safe sliding tab/segmented pills, `grid-template-rows` disclosures + rotating chevrons, origin-aware popovers, `0ms` keyboard actions | [motion](foundation/rules/motion.md), [details](foundation/rules/details.md) |
-| 9 | **Responsive & touch** | Zero horizontal scroll at `375px`, no `100vw`, `100svh`/`100dvh`, `env(safe-area-inset-*)`, `≥ 40×40px` touch targets, `≥ 16px` mobile inputs, `@media (hover: hover)` | [spacing](foundation/rules/spacing.md), [antipatterns](foundation/rules/antipatterns.md) |
-| 10 | **Copy & microcopy** | Specific verb+noun labels (`Delete project`, not `OK`), cause+fix errors, singular/plural grammar, real typographic punctuation | [copy](foundation/rules/copy.md), [states](foundation/rules/states.md) |
-| 11 | **Second-pass review** | Adversarial re-audit of every component in the ledger for missed micro-geometry, CLS, mid-flight motion interruption & worst-case strings | [surfaces](foundation/rules/surfaces.md), [antipatterns](foundation/rules/antipatterns.md), [checklist](foundation/checklist.md) |
+| 4 | **Typography** | Tightens heading leading (`1.1–1.25`) without clipping diacritics, untracks body `< 20px`, `text-wrap: balance`/`pretty`, `65ch` measure, `tabular-nums` & matched fallbacks | [typography](foundation/rules/typography.md) |
+| 5 | **Color & dark mode** | Enforces WCAG AA contrast in every theme, dark-mode lightness elevation, hue-tinted text on colored fills, `oklab` gradients & `1px` neutral image outlines | [surfaces](foundation/rules/surfaces.md) |
+| 6 | **States & zero CLS** | Eliminates load, hydration & post-click CLS (`1 / 1` grid-stacked buttons, line-height skeletons, URL state sync, floating modal autocompletes, 4 async states) | [states](foundation/rules/states.md), [details](foundation/rules/details.md) |
+| 7 | **Accessibility & keyboard** | Native `<button>`/`<a>`, zero nested interactives, `:focus-visible` (`≥ 3:1`), modal `inert` focus traps, roving Arrow-key nav, gesture parity, `role="status"` | [accessibility](foundation/rules/accessibility.md), [antipatterns](foundation/rules/antipatterns.md) |
+| 8 | **Motion** | Zero-Broken-Motion upgrades: strict easing tree, sliding tab/segmented pills, `grid-template-rows` disclosures, origin-aware popovers, Vaul/Sonner physics, `0ms` keyboard & context menus | [motion](foundation/rules/motion.md), [details](foundation/rules/details.md) |
+| 9 | **Responsive & touch** | Zero horizontal scroll down to `320–375px`, no `100vw`, `100svh`/`100dvh`, `viewport-fit=cover` + `env(safe-area-inset-*)`, `≥ 40×40px` targets, `≥ 16px` mobile inputs, `@media (hover: hover)` | [spacing](foundation/rules/spacing.md), [antipatterns](foundation/rules/antipatterns.md) |
+| 10 | **Copy & microcopy** | Specific verb+noun labels with flow continuity (`Publish` → `Publishing…` → `Published`), cause+fix errors, `Intl` counts/dates, real typographic punctuation | [copy](foundation/rules/copy.md), [states](foundation/rules/states.md) |
+| 11 | **Second-pass review** | Adversarial re-audit of every component in the ledger, batch `audit_code({ files })`, 5×/sec motion interruption & full `break-ui` stress-test matrix | [surfaces](foundation/rules/surfaces.md), [antipatterns](foundation/rules/antipatterns.md), [checklist](foundation/checklist.md) |
 | 12 | **Report** | Verifies live `1440px`/`375px` DOM & `layout-shift` observer (when runnable) plus typecheck/lint/tests/build, and returns a concise summary | [checklist](foundation/checklist.md) |
 
 ---
@@ -153,20 +162,20 @@ Full details: [foundation/opinions.md](foundation/opinions.md).
 
 ## MCP tools, prompts & endpoints
 
-Remote MCP server at `https://uipolish.com/mcp` (Streamable HTTP, JSON-RPC 2.0):
+Remote MCP server at `https://uipolish.com/mcp` (Streamable HTTP, JSON-RPC 2.0) — or offline stdio via `npx github:cortez/uipolish mcp`:
 
 | Tool | What it does |
 |---|---|
-| `polish(scope?, paths?, framework?, surface?, focus?, mode?)` | Ordered 12-step frontend craft sweep (`mode: "fix"`, default) or read-only severity-ranked audit (`mode: "review"`); AI interface checks included when `surface: "ai-app"` |
+| `polish(scope?, paths?, framework?, surface?, focus?, mode?, includeRules?)` | Ordered 12-step frontend craft sweep (`mode: "fix"`, default) or read-only severity-ranked audit (`mode: "review"`); pass `includeRules: true` to bundle active rule guides in one round-trip; AI checks included when `surface: "ai-app"` |
 | `get_rules(topic?, topics?)` | Load one or multiple craft rule files in a single call (`foundations`, `spacing`, `typography`, `surfaces`, `states`, `accessibility`, `motion`, `copy`, `antipatterns`, `details`, `checklist`, `polish`, `all`) |
-| `audit_code(code, filename?)` | Fast, deterministic static scan of any CSS/HTML/JSX/TSX/Vue/Svelte/Astro snippet for high-signal craft bugs with line numbers and exact fixes |
+| `audit_code(code?, filename?, files?)` | Fast, deterministic 32-rule static scan of one file (`code`) or up to 25 files in a single batch (`files: [{ filename, code }]`) across CSS/HTML/JSX/TSX/Vue/Svelte/Astro |
 
-- **Built-in MCP slash prompts (`prompts/list`):** `/polish`, `/review`, `/polish-ai-app`, `/polish-diff`, `/review-diff`.
+- **Built-in MCP slash prompts (`prompts/list`):** `/polish`, `/review`, `/polish-ai-app`, `/polish-diff`, `/review-diff`, `/polish-component`, `/polish-motion`, `/stress-test`.
 - **Built-in MCP `@` resources (`resources/list`):** `uipolish://polish` and `uipolish://rules/{topic}`.
 - **HTTP, Discovery & Markdown endpoints (for agents without MCP):**
   - `https://uipolish.com/skill.md` and `https://uipolish.com/rules.md` (`/rules/{topic}.md` for single topics; `Accept: text/markdown` supported on pages).
   - `https://uipolish.com/.well-known/agent-skills/index.json` (Agent Skills Discovery v0.2.0) and `https://uipolish.com/.well-known/mcp.json`.
-  - `GET /api/rules` and `GET /api/rules/{topic}` (`/api/rules/polish?mode=review&framework=...&surface=...&focus=...&scope=...`), described by `https://uipolish.com/openapi.json`.
+  - `GET /api/rules` and `GET /api/rules/{topic}` (`/api/rules/polish?mode=review&includeRules=true&framework=...&surface=...&focus=...&scope=...`), described by `https://uipolish.com/openapi.json`.
   - `https://uipolish.com/llms.txt` and `https://uipolish.com/llms-full.txt`.
 
 ---
@@ -178,7 +187,7 @@ npm install
 npm run dev            # site and MCP server at http://localhost:3000/mcp
 npm run skill          # regenerate skills/uipolish from foundation/
 npm run build
-npm test               # runs integration, consistency and skill tests
+npm test               # runs integration, scanner, consistency and skill tests
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for architecture and token rules.

@@ -17,9 +17,13 @@ project's own palette, border style, and corner personality.
   selected controls; reserve semantic green, amber, and red strictly for
   success, warning, and danger. Never rely on color alone to convey status: pair
   it with an icon, label, or shape change.
-- **Smooth perceptual steps:** when deriving hover/active shades or tints, prefer
-  `oklch()` or `color-mix(in oklch, ...)` so lightness steps stay uniform
-  without muddy hue drift (avoid washed-out low-opacity yellow/amber hover washes).
+- **Smooth perceptual steps & clean gradients:** when deriving hover/active
+  shades or tints, prefer `oklch()` or `color-mix(in oklch, ...)` so lightness
+  steps stay uniform without muddy hue drift (avoid washed-out low-opacity
+  yellow/amber hover washes). Never put neutral gray secondary text on a
+  saturated colored surface—mix secondary text from that surface's hue/ink so it
+  stays harmonious; and interpolate multi-hue CSS gradients `in oklab` or
+  `in oklch` so midpoints never dip through muddy gray.
 
 ## 2. Page vs. surface & dark-mode physics
 

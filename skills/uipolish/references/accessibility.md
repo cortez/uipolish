@@ -22,27 +22,34 @@ touch, zoom, and forced-colors modes, without compromising visual clarity.
 
 ## 2. Focus rings & overlay focus traps
 
-- **High-contrast `:focus-visible` everywhere:** every interactive control needs
-  a crisp, un-animated `:focus-visible` ring (`>= 3:1` against adjacent fills)
-  across light, dark, and accent surfaces. Never set `outline: none` without a
-  visible replacement, and never let `overflow: hidden` clip a ring.
+- **High-contrast, unobscured `:focus-visible` everywhere:** every interactive
+  control needs a crisp, un-animated `:focus-visible` ring (`>= 3:1` against
+  adjacent fills; use `:focus-within` on compound input shells) across light,
+  dark, and accent surfaces. Never set `outline: none` without a visible
+  replacement, never let `overflow: hidden` clip a ring, and ensure sticky
+  headers, footers, or floating bars never cover the focused element
+  (`scroll-padding-top` / `scroll-padding-bottom`).
 - **Modals, drawers & sheets:**
   - Prefer native `<dialog>` (`showModal()`) or a battle-tested headless primitive
     (Radix, Base UI, React Aria, Headless UI).
   - Mark background siblings `inert` (or trap Tab/Shift+Tab cleanly inside).
   - Dismiss on `Escape` (unless an inner combobox/menu consumes `Escape` first).
   - Restore focus to the exact trigger element on close (or the next logical
-    item if the trigger was deleted).
+    item if the trigger was deleted), and avoid `autoFocus` on mobile touch
+    screens where unexpected virtual keyboards obscure half the dialog.
   - Lock background page scroll cleanly (`scrollbar-gutter: stable` +
     `overscroll-behavior: contain`) with zero horizontal jump.
 
-## 3. Keyboard navigation patterns
+## 3. Keyboard navigation & gesture alternatives
 
 - **Natural tab order:** DOM order must follow visual reading order; never use
   positive `tabindex` (`tabindex="1"`).
 - **Composite widgets (roving `tabindex`):** tab bars, menus, radio groups,
   segmented controls, and toolbars take a single Tab stop for the group, move
   between items with Arrow keys + `Home`/`End`, and activate with `Enter`/`Space`.
+- **Tap & keyboard parity for every gesture:** swipe-to-dismiss, drag-to-reorder,
+  pinch, and radial/long-press gestures must always have an obvious click/tap
+  and keyboard equivalent (e.g. close button + `Escape`, move up/down actions).
 - **Keyboard-scrollable regions:** horizontal `overflow-x: auto` wrappers around
   wide tables or `<pre>` code blocks that contain no focusable children need
   `tabindex="0"` and `role="region"` + `aria-label` so keyboard users can scroll
@@ -58,9 +65,9 @@ touch, zoom, and forced-colors modes, without compromising visual clarity.
   pointing to the inline error's `id`.
 - **Autofill & mobile virtual keyboards:** set accurate `autocomplete` tokens
   (`email`, `username`, `current-password`, `new-password`, `one-time-code`,
-  `cc-number`), `inputMode` (`numeric`, `decimal`, `email`, `tel`, `search`,
-  `url`), and `enterKeyHint` (`search`, `send`, `next`, `done`) so password
-  managers and mobile keyboards work without friction.
+  `cc-number`, or `off` on non-auth search/filter fields so password managers
+  don't pop over them), `inputMode` (`numeric`, `decimal`, `email`, `tel`,
+  `search`, `url`), and `enterKeyHint` (`search`, `send`, `next`, `done`).
 - **Non-text labels & live regions:** give icon-only controls a concise
   `aria-label` naming the action (`"Copy link"`, not `"Copy icon"`), mark
   decorative SVGs `aria-hidden="true"`, give meaningful images descriptive `alt`
@@ -74,6 +81,9 @@ touch, zoom, and forced-colors modes, without compromising visual clarity.
   rely on `box-shadow` rings or subtle fills instead of CSS `border` vanish in
   forced-colors mode unless given `border: 1px solid transparent` (or an
   explicit forced-colors border/outline).
-- **200% zoom & text scaling:** use `min-height` rather than fixed `height` on
+- **Reduced transparency & high contrast:** honor `@media (prefers-reduced-transparency: reduce)`
+  by swapping translucent `backdrop-filter` chrome to solid surfaces, and honor
+  `@media (prefers-contrast: more)` with crisp borders.
+- **200% zoom & `320px` reflow:** use `min-height` rather than fixed `height` on
   text-bearing containers, fluid widths, and `rem`/scalable spacing so nothing
-  clips or overlaps at `200%` browser zoom.
+  clips or overlaps at `320px` width or `200%` browser zoom.

@@ -57,4 +57,4 @@ export function pageMetadata({
 
 /** The one "last updated" date: llms.txt, sitemap lastmod
  *  and TechArticle dateModified. */
-export const CONTENT_UPDATED = "2026-12-21";
+export const CONTENT_UPDATED = "2026-12-24";

@@ -78,14 +78,24 @@ typefaces and scale.
 
 ## 5. Font loading, mobile inputs & icon pairing
 
-- **Zero font-swap layout shift:** keep `font-display: swap` (or `optional` on
-  fast app shells), serve `.woff2` only, and use framework font helpers
-  (e.g. `next/font` or metric-matched `size-adjust` fallbacks) so headings and
-  buttons do not jump when webfonts arrive. Never add unrequested font families.
-- **Minimum `16px` on mobile inputs:** keep `<input>`, `<textarea>`, and
-  `<select>` at `>= 16px` on touch viewports so iOS Safari never auto-zooms the
-  page on focus. Never lock viewport zoom with `maximum-scale=1` or
-  `user-scalable=no`.
+- **Zero font-swap layout shift & zero faux weights:** keep `font-display: swap`
+  (or `optional` on fast app shells), serve `.woff2` only, load every weight the
+  CSS actually declares so browsers never synthesize blurry faux-bold, and use
+  framework font helpers (e.g. `next/font` or metric-matched `size-adjust`
+  fallbacks) so headings and buttons do not jump when webfonts arrive. Never add
+  unrequested font families.
+- **Diacritic & descender clearance:** never combine tight `line-height` (`< 1.2`)
+  with `overflow: hidden` on single-line headings or names—it slices descenders
+  (`g`, `p`, `y`) and stacked diacritics (`Đặng`, `Ólafur`). Add block padding +
+  negative margin or relax leading before clipping, and set `dir="auto"` on
+  user-supplied names and messages so RTL text aligns and punctuates naturally.
+- **Minimum `16px` on mobile inputs, spellcheck & translation guards:** keep
+  `<input>`, `<textarea>`, and `<select>` at `>= 16px` on touch viewports so iOS
+  Safari never auto-zooms on focus (never lock zoom with `maximum-scale=1` or
+  `user-scalable=no`). Set `spellcheck="false"` (`spellCheck={false}`) and
+  `autocapitalize="off"` on emails, usernames, URLs, codes, and API keys, and
+  put `translate="no"` on brand names, `<kbd>` shortcuts, and code tokens so
+  browser auto-translate never garbles them.
 - **Sticky anchor clearance:** headings targeted by `#hash` links beneath sticky
   headers need `scroll-margin-top` matching header height plus breathing room.
 - **Match icon weight and size to text:** pair `16px` icons with `14–16px` text

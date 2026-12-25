@@ -5,9 +5,13 @@ or robotic filler without overwriting the product's voice.
 
 ## 1. Specific action verbs
 
-- Name the exact outcome on buttons, menu items, and dialog actions:
+- Name the exact outcome on buttons, menu items, and dialog actions, and **keep
+  one consistent verb + noun through the entire flow** (`"Publish"` →
+  `"Publishing…"` → `"Published"`, never `"Submit"` → `"Processing..."` →
+  `"Success!"`):
   - Prefer `"Save changes"`, `"Delete project"`, `"Send invite"`, `"Export CSV"`,
-    `"Create API key"`.
+    `"Create API key"`, and add a trailing ellipsis (`"Rename…"`, `"Move to…"`)
+    on menu items that open a follow-up dialog before acting.
   - Replace generic labels like `"OK"`, `"Submit"`, `"Yes"`, `"Confirm"`,
     `"Continue"` (when final), or `"Click here"`.
 - In destructive confirmation dialogs, name what is being destroyed and whether
@@ -22,21 +26,30 @@ or robotic filler without overwriting the product's voice.
   - `"Password must be at least 8 characters."` instead of `"Invalid input."`
   - `"Couldn’t save changes. Check your connection and try again."` instead of
     `"Error 500: Internal Server Error"` or `"Request failed with status 422"`.
-- Never blame the user (`"You entered a bad URL"`), never use cute filler
-  (`"Whoops! Something went wrong!"`), and never expose raw exception codes or
-  JSON keys (`"field 'org_id' required"`).
+- Never blame the user (`"You entered a bad URL"`), never apologize or use cute
+  filler (`"Whoops! Something went wrong!"`), and never expose raw exception
+  codes or JSON keys (`"field 'org_id' required"`).
 - Name the active work in pending states (`"Saving…"`, `"Uploading 3 files…"`,
-  `"Searching…"`) rather than generic `"Loading…"`.
+  `"Searching…"`) rather than generic `"Loading…"`, and show example patterns in
+  placeholders ending with `…` (`"Filter by name or email…"`).
 
-## 3. Concise labels, counts & empty states
+## 3. Concise labels, counts, dates & empty states
 
-- Strip filler words from UI chrome:
+- Strip filler words and AI-slop clichés (`"seamless"`, `"supercharge"`,
+  `"elevate"`, `"unlock"`, `"It’s not just X, it’s Y"`) from UI chrome:
   - `"Saved"` or `"Link copied"` instead of `"Your link has been successfully copied!"`
   - `"Download invoice"` instead of `"Click here to download your invoice"`
   - `"No results for “acme”"` + `"Clear filters"` instead of `"0 results found"`
-- **Singular & plural grammar:** handle `0`, `1`, and `n` explicitly (`"1 item"`
-  vs `"2 items"`, never `"1 items"` or `"1 results"`), and format large counts
-  legibly (`"12,480"` via `Intl.NumberFormat`).
+- **Singular/plural grammar & `Intl` formatting:** handle `0`, `1`, and `n`
+  explicitly (`"1 item"` vs `"2 items"`, never `"1 items"`), format numbers and
+  currencies via `Intl.NumberFormat` (guarding `null`/`NaN` and floating-point
+  `0.30000000000000004`), and format timestamps via `Intl.DateTimeFormat` /
+  `Intl.RelativeTimeFormat` (`"just now"` instead of `"0 seconds ago"`, switching
+  to absolute dates after ~7 days; never render raw epoch `1970-01-01`).
+- **Smart middle truncation for filenames & IDs:** when fixed-height cells must
+  truncate filenames (`Q3-Board-Deck-FINAL-v12.pdf`) or UUIDs/hashes, preserve
+  both the start and the extension/tail (`Q3-Board…v12.pdf`) rather than hiding
+  the distinguishing suffix behind end-ellipsis.
 - **Three-beat empty states:** state what belongs here, give one short sentence
   of guidance, and offer the primary action when one exists.
 

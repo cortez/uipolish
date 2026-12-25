@@ -81,14 +81,26 @@ breaks under real data.
   rotating one, or fading overlays without `pointer-events: none` on close.
 - **Transitions declared only on `:hover`**, `transition: all`, `ease-in` on
   entrances, popovers scaling from `center` or `scale(0)`, sticky `:hover` on
-  touch (missing `@media (hover: hover)`), or sub-300ms spinner flashes.
+  touch (missing `@media (hover: hover) and (pointer: fine)`), driving parent
+  inherited CSS variables during `pointermove` drag (forces child style
+  recalculation), smearing transitions across a light/dark theme toggle, or
+  sub-300ms spinner flashes.
 
-## 5. Worst-case content & mobile traps
+## 5. Adversarial stress-test matrix (`break-ui`) & mobile traps
 
-- **Fragile happy-path layouts:** verify against 60-char unbroken emails/URLs
-  (`min-width: 0` + `overflow-wrap: anywhere`), 1-char names, missing optional
-  fields, `0` items, `"1 items"` plural bugs, and `999,999+` badge counts.
-- **`100vh`, iOS auto-zoom & zoom locks:** use `100svh` (static sections) /
-  `100dvh` (dynamic overlays) + `env(safe-area-inset-bottom)`, keep touch inputs
-  `>= 16px`, never set `maximum-scale=1` / `user-scalable=no`, and replace
-  `z-index: 99999` with a clean layer scale (`10`–`50`).
+Never verify a component only with `"Jane Doe"` and 3 tidy rows. Stress-test
+every view against these exact edge cases before calling it done:
+
+- **Names, scripts & emoji graphemes:**
+  - Compound/diacritics: `"Aleksandra Wiśniewska-Kowalczyk"` & `"Đặng Thị Ngọc Hân"` (wraps cleanly; diacritics never clipped by tight `line-height` + `overflow: hidden`).
+  - Short/missing: `"J"` or missing name (avatar initials fall back cleanly; click target stays `>= 40px`).
+  - CJK, RTL & ZWJ emoji: `"王秀英"`, `"نور الهدى عبد الرحمن"` (`dir="auto"` keeps icons/punctuation aligned), and `"👩‍💻 Priya"` (use `Intl.Segmenter` for initials, never `.charAt(0)`, which splits surrogate pairs into ``).
+- **Unbreakable strings & paths:**
+  - `"bartholomew.fitzgerald@northwind-industries-holdings.example.com"`, 100-char query URLs, and 30-char compounds (`"Benachrichtigungseinstellungen"`) require `min-width: 0` on flex/grid parents + `overflow-wrap: anywhere`.
+  - `"Q3 Board Deck — FINAL (revised) v12.pdf"` keeps its `.pdf` extension visible via wrap or middle truncation.
+- **Numbers, collections & media:**
+  - `0` (three-beat empty state, no division-by-zero `NaN%`), `1` (`"1 item"`, never `"1 items"`), `$12,345,678.90`, `-42.5%`, `99 → 100` live ticks (`tabular-nums`), and 12 tags on one row (`+N` overflow).
+  - 404 broken avatar URL (falls back to same-size initials box, never raw broken-image icon), `4000×200` panorama (`object-fit: cover`), and dark transparent logo on dark surface.
+- **Environment & mobile traps:**
+  - `320px–375px` viewport, `200%` browser zoom, dark mode, Windows High Contrast (`forced-colors: active`), and `user-select: none` mistakenly set on `body`.
+  - `100vh` / `100vw` bugs (use `100svh` static / `100dvh` overlays, `width: 100%`, `viewport-fit=cover` + `env(safe-area-inset-bottom)`), `< 16px` mobile inputs, `maximum-scale=1` zoom locks, blocked `onPaste`, and `z-index: 99999` sprawl (`10–50` layer scale).

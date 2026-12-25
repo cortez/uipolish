@@ -5,9 +5,10 @@ make an interface feel unmistakably crafted—engineered so they **never** flash
 on initial load, break on resize, shift layout, or fail mid-interruption.
 
 Pick the recipes that naturally elevate the components already in the project
-(tabs, segmented controls, disclosures, sidebars, menus, copy/save buttons, live
-counters). Never force decoration onto dense data or keyboard-heavy shortcuts,
-and express every value in the project's own tokens and styling system.
+(tabs, segmented controls, disclosures, sidebars, menus, drawers, toasts,
+copy/save/delete buttons, live counters). Never force decoration onto dense data
+or keyboard-heavy shortcuts, and express every value in the project's own tokens
+and styling system.
 
 ## 1. Fail-safe sliding tab & segmented-control indicators
 
@@ -18,11 +19,11 @@ patterns:
 
 ### Pattern A: Dual-layer `clip-path` pill (best when active text inverts color)
 
-When the active pill uses a high-contrast fill (e.g. dark ink pill with white
-text over light muted tabs), animating a separate background div causes dark
-text to collide with the dark pill mid-flight. Instead, overlay an
-`aria-hidden="true"` active-styled duplicate of the tab labels and clip it to
-the active button's bounds:
+When the active pill uses a high-contrast fill (e.g. dark ink pill with light
+text over muted tabs), animating a separate background `<div>` causes dark text
+to collide with the dark pill mid-flight. Instead, overlay an
+`aria-hidden="true"` active-styled duplicate of the tab list (`tabIndex={-1}` on
+overlay buttons) and clip it with `clip-path: inset(... round R)`:
 
 ```css
 .segmented {
@@ -71,21 +72,21 @@ the active button's bounds:
 }
 ```
 
-Measure with `ResizeObserver` (`leftPct = (btn.offsetLeft / trackWidth) * 100`,
-`rightPct = 100 - ((btn.offsetLeft + btn.offsetWidth) / trackWidth) * 100`), set
-`data-ready` immediately so frame 0 is settled, and set `data-animate` inside
-the next `requestAnimationFrame` (temporarily suppressing `data-animate` inside
-the `ResizeObserver` callback so window resizes snap cleanly instead of
-drifting).
+Measure with `ResizeObserver` (and re-measure on `document.fonts.ready`):
+`leftPct = (btn.offsetLeft / trackWidth) * 100`,
+`rightPct = 100 - ((btn.offsetLeft + btn.offsetWidth) / trackWidth) * 100`. Set
+`data-ready` immediately so frame 0 is settled, set `data-animate` inside the
+next `requestAnimationFrame`, and temporarily clear `data-animate` inside the
+`ResizeObserver` callback so window resizes snap cleanly instead of drifting.
 
 ### Pattern B: Measured `translate3d` background pill (same-polarity text)
 
-When active and inactive tabs share similar text polarity (e.g. a subtle white
-card sliding inside a muted gray segmented track):
+When active and inactive tabs share text polarity (e.g. a white card sliding
+inside a soft neutral track):
 
-- Render one `aria-hidden="true"` `.pill` element (`position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 8px; pointer-events: none`) inside the `padding: 4px; border-radius: 12px` track (`12 - 4 = 8` concentric!).
-- Keep the active button's own CSS fallback background visible until `data-ready` flips so SSR/no-JS renders identically.
-- Position with `transform: translate3d(${activeEl.offsetLeft}px, 0, 0)` and `width: ${activeEl.offsetWidth}px`, turn on `transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), width 200ms cubic-bezier(0.22, 1, 0.36, 1)` only *after* first measurement (`requestAnimationFrame`), and re-sync in `ResizeObserver` with transitions paused.
+- Render one `aria-hidden="true"` `.pill` element (`position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 8px; pointer-events: none`) inside the `padding: 4px; border-radius: 12px` track (`12 - 4 = 8` concentric).
+- Keep the active button's CSS fallback background visible until `data-ready` flips so SSR/no-JS renders identically.
+- Position via `transform: translate3d(${activeEl.offsetLeft}px, 0, 0)` and `width: ${activeEl.offsetWidth}px`, enable transitions only *after* first measurement (`requestAnimationFrame`), and re-sync in `ResizeObserver` with transitions paused.
 
 ## 2. Smooth disclosures, expandable sections & rotating chevrons
 
@@ -131,7 +132,7 @@ animate `max-height: 999px` (causes dead delay on close):
 Set `inert` on `.disclosureInner` while closed so hidden controls cannot receive
 keyboard Tab focus.
 
-## 3. Origin-aware popovers, menus & instant-warmup tooltips
+## 3. Origin-aware popovers, context menus & instant-warmup tooltips
 
 Menus and popovers should emerge from their trigger (never `scale(0)`, never
 `transform-origin: center` unless it is an unanchored centered modal) and release
@@ -139,7 +140,7 @@ pointer events the instant they start closing:
 
 ```css
 .popover {
-  transform-origin: var(--transform-origin, top center);
+  transform-origin: var(--transform-origin, var(--radix-popover-content-transform-origin, top center));
   transition:
     opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
     transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -153,20 +154,27 @@ pointer events the instant they start closing:
   pointer-events: none;
 }
 
-/* Tooltips: ~350ms initial hover delay, then 0ms while toolbar is warm */
+/* Right-click context menus: 0ms open (cursor is already there), subtle fade close */
+.contextMenu[data-starting-style] {
+  transition-duration: 0ms;
+}
+
+/* Tooltips: ~350ms initial hover delay, then 0ms delay & 0ms animation while warm */
 .tooltip[data-instant] {
   transition-duration: 0ms;
 }
 ```
 
-Ensure inner menu items stay concentric with the menu shell (e.g. `14px` outer
-shell with `6px` padding → `8px` item radius).
+Ensure inner menu items stay concentric with the menu shell (`14px` outer shell
+with `6px` padding → `8px` item radius; `12px` shell with `4px` padding → `8px`
+item radius).
 
 ## 4. Zero-shift busy buttons & contextual icon crossfades (`Copy` → `Check`)
 
 Stack idle, busy, and confirmed states into one `1 / 1` CSS Grid cell so button
 width never shifts by a single pixel, and crossfade stateful icons with scale +
-subtle blur (kept mounted so initial page load never animates):
+`blur(2px)` (which bridges the visual gap so two overlapping shapes blend into
+one smooth morph; keep both mounted so initial load never animates):
 
 ```css
 .stateButton {
@@ -191,7 +199,7 @@ subtle blur (kept mounted so initial page load never animates):
 }
 ```
 
-## 5. Optical press-layer scaling (`::before` press)
+## 5. Optical press-layer scaling & hold-to-delete (`clip-path`)
 
 Apply subtle press feedback (`0.97–0.985`) to standalone action buttons—never to
 dropdown triggers, tabs, cards, or images. Painting the fill and ring on
@@ -223,23 +231,51 @@ dropdown triggers, tabs, cards, or images. Painting the fill and ring on
 }
 ```
 
+**Asymmetric hold-to-delete button (replaces nagging confirmation modals on
+repeatable destructive actions):** overlay a danger-colored duplicate label
+clipped with `clip-path: inset(0 100% 0 0)`; fill slowly while held
+(`transition: clip-path 1.6s linear` on `:active` / keyboard Space hold) and
+snap back crisply (`transition: clip-path 180ms cubic-bezier(0.23, 1, 0.32, 1)`)
+if released early.
+
 ## 6. Morphing label & counter swaps (`TextMorph` pattern)
 
 When a primary button label or live counter updates in place (`Copy` → `Copied`,
 `Save` → `Saved`, `12 items` → `13 items`, `$9.95` → `$10.00`):
 
 - **Anchor shared characters:** split graphemes via
-  `new Intl.Segmenter(undefined, { granularity: "grapheme" })`, keep shared
-  prefix/suffix letters anchored via FLIP `translate`, and crossfade changed
-  letters (`opacity` + `blur(2px)` + `0.08em` lift).
+  `new Intl.Segmenter(undefined, { granularity: "grapheme" })`, re-measure after
+  `document.fonts.ready` so webfont swaps never skew first-click coordinates,
+  keep shared prefix/suffix letters anchored via FLIP `translate`, and crossfade
+  changed letters (`opacity` + `blur(2px)` + `0.08em` lift).
 - **Roll changing digits by place value:** align whole digits from the right,
   roll old/new digits (`±0.6em` along the direction of change) inside an
   `overflow: hidden` mask with `tabular-nums`.
 - **Keep screen readers & reduced motion clean:** expose one plain string in an
-  accessible span (`aria-hidden="true"` on the split glyphs) and swap instantly
+  accessible label (`aria-hidden="true"` on the split glyphs) and swap instantly
   under `prefers-reduced-motion: reduce`.
 
-## 7. Delayed busy indicator (`300ms` delay, `400ms` min hold)
+## 7. Drawers, sheets & stacked toasts (invisible gesture & timer details)
+
+When a project ships custom drawers/sheets or toast stacks, apply the invisible
+details that make native sheets and libraries like Vaul and Sonner feel effortless:
+
+- **Sheets & drawers:** use `cubic-bezier(0.32, 0.72, 0, 1)`, write drag offsets
+  directly to `sheetEl.style.transform` (never an inherited parent CSS variable),
+  call `setPointerCapture(e.pointerId)` on drag start, ignore secondary
+  multi-touch fingers while dragging, allow drag-to-dismiss only when inner
+  content is scrolled to `scrollTop === 0` (with a `100ms` cooldown after fast
+  scroll hits the top), damp upward over-drag progressively
+  (`damped = Math.sqrt(Math.abs(dy)) * 4`), and dismiss when either drag
+  distance exceeds threshold *or* flick velocity exceeds `0.11 px/ms`.
+- **Stacked toasts:** animate stack slots with CSS `transition: transform`
+  (never `@keyframes`, so rapid arrivals retarget smoothly), match stacked
+  heights to the front toast so edges peek evenly, bridge the hover gap between
+  stacked toasts with an invisible `::after` hit area so pointer hover never
+  drops between cards, and pause auto-dismiss timers both on hover/focus-within
+  and whenever `document.hidden` is true (`visibilitychange`).
+
+## 8. Delayed busy indicator (`300ms` delay, `400ms` min hold)
 
 Sub-300ms actions never flash a spinner; once shown, hold `>= 400ms`:
 
@@ -268,7 +304,7 @@ export function setBusy(active: boolean, onChange: (visible: boolean) => void) {
 }
 ```
 
-## 8. Spring-sampled CSS `linear()` curves (zero JS runtime)
+## 9. Spring-sampled CSS `linear()` curves & theme-switch transition freeze
 
 ```css
 :root {
@@ -290,16 +326,23 @@ export function setBusy(active: boolean, onChange: (visible: boolean) => void) {
 }
 ```
 
-Never put overshoot curves on clipped tracks or width animations.
+Never put overshoot curves on clipped tracks or width animations. When toggling
+light/dark theme manually, add a temporary attribute (`data-switching-theme`)
+with `*, *::before, *::after { transition: none !important; }` and remove it on
+the next frame (`requestAnimationFrame`) so colors flip cleanly in unison.
 
-## 9. Concentric inset & touch hit-area hygiene
+## 10. Concentric inset & mobile-native touch hygiene
 
 - **3-sided inset formula:** for an inner chip, button, or `<kbd>` inside a bar,
   set `inline-end padding = (outerHeight - innerHeight) / 2` and
   `innerRadius = max(0px, outerRadius - inset)` so top, bottom, and trailing
   gaps match visually.
-- **Invisible coarse-pointer hit expansion (`>= 40×40px`):** expand compact
-  `32px` icon buttons via `@media (pointer: coarse) { .btn::after { content: ""; position: absolute; inset: -4px; } }`.
-- **iOS focus-zoom guard (`>= 16px`) & hover gating:** keep touch inputs
-  `font-size: max(16px, 1em)` on iOS WebKit and wrap all `:hover` visual changes
-  in `@media (hover: hover) and (pointer: fine)`.
+- **Invisible coarse-pointer hit expansion (`>= 40×40px`, `44×44px` ideal):**
+  expand compact `32px` icon buttons via `@media (pointer: coarse) { .btn::after { content: ""; position: absolute; inset: -6px; } }`
+  and eliminate dead zones between checkboxes/radios and their `<label>`.
+- **Mobile-native baseline:** set `touch-action: manipulation` and
+  `-webkit-user-select: none; user-select: none; -webkit-touch-callout: none` on
+  interactive controls only (never on `body`), `touch-action: pan-y` on
+  horizontal carousels, `font-size: max(16px, 1em)` on iOS WebKit fields, dual
+  media-scoped `<meta name="theme-color">`, and `@media (hover: hover) and (pointer: fine)`
+  around every `:hover` visual change.

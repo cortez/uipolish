@@ -18,15 +18,17 @@ When asked to run UI Polish (or polish, refine, or audit a frontend):
 
 - **With MCP connected** (`https://uipolish.com/mcp`): call `polish` with any
   known `scope`, `paths`, `framework`, `surface` (pass `"ai-app"` only for AI
-  apps), `focus` steps, or `mode` (`"fix"` default, or `"review"` for a
-  read-only severity-ranked audit), then execute the full two-pass workflow:
+  apps), `focus` steps, `mode` (`"fix"` default, or `"review"` for a read-only
+  severity-ranked audit), and optional `includeRules: true` to bundle all active
+  rule references in one round-trip, then execute the full two-pass workflow:
   1. **Build a complete component & route ledger (never grep-and-bail):** list
      and read every route, modal/sheet, toolbar, card, and shared UI primitive
      in scope. Regex greps alone miss pinched nested radii, 3-sided inset
      mismatches, uneven paddings, height drift, double containers, and post-click CLS.
-  2. **Load all referenced rules:** call `get_rules({ topics: [...] })` (never
-     skipping `surfaces` or `details`) and consolidate one-off controls and
-     box-in-a-box double containers into the project's canonical components.
+  2. **Load all referenced rules:** if not already bundled via `includeRules: true`,
+     call `get_rules({ topics: [...] })` (never skipping `surfaces` or `details`)
+     and consolidate one-off controls and box-in-a-box double containers into
+     the project's canonical components.
   3. **Fix micro-geometry, eliminate CLS, and elevate motion safely:** enforce
      concentric nested corners (`innerRadius = max(0, outerRadius - inset)`),
      equal 3-sided insets (`(outerHeight - innerHeight) / 2`) on inner chips,
@@ -34,13 +36,16 @@ When asked to run UI Polish (or polish, refine, or audit a frontend):
      icon buttons), zero load/hydration/interaction CLS, and lightweight
      fail-safe motion (sliding tab/segmented pills, `grid-template-rows`
      disclosures with rotating chevrons, origin-aware popovers, grid-stacked
-     icon swaps) that **never** flashes on mount, lags on resize, or locks clicks.
-  4. **Mandatory second-pass adversarial review before reporting:** run
-     `audit_code` (passing actual file contents, never shell `$(cat ...)`—or run
-     `npx github:cortez/uipolish` in the terminal), inspect live rendered DOM at
-     `1440px` and `375px` whenever a dev server or browser tool is available,
-     and re-walk every file in your ledger against `get_rules("checklist")`. Fix
-     every remaining `HIGH`, `MEDIUM`, and `LOW` craft detail before summarizing.
+     icon swaps, `0ms` keyboard actions & context-menu opens) that **never**
+     flashes on mount, lags on resize, smears on theme switch, or locks clicks.
+  4. **Mandatory second-pass adversarial review before reporting:** batch-scan
+     all touched UI files in one call via `audit_code({ files: [{ filename, code }, ...] })`
+     (passing actual file contents, never shell `$(cat ...)`—or run
+     `npx github:cortez/uipolish` in the terminal), stress-test against the
+     `break-ui` edge-case matrix, inspect live rendered DOM at `1440px` and
+     `375px` whenever a dev server or browser tool is available, and re-walk
+     every file in your ledger against `get_rules("checklist")`. Fix every
+     remaining `HIGH`, `MEDIUM`, and `LOW` craft detail before summarizing.
 - **Without MCP**: follow [references/polish.md](references/polish.md) in order,
   read every referenced rule file below (including `surfaces.md` and
   `details.md`), and complete the same two-pass review gate against

@@ -52,19 +52,27 @@ html {
 }
 ```
 
-- **Flex/grid overflow guard:** ensure flex and grid children holding text, URLs,
-  code, or tables set `min-width: 0` so long content wraps or scrolls locally
-  instead of pushing the viewport sideways.
+- **Flex/grid & sticky-safe overflow guard:** ensure flex and grid children
+  holding text, URLs, code, or tables set `min-width: 0` so long content wraps
+  or scrolls locally instead of pushing the viewport sideways. Prefer
+  `overflow-x: clip` over `overflow-x: hidden` on page/section wrappers so
+  `position: sticky` descendants and focus rings keep working.
 - **Text selection:** ensure `::selection` is legible in both light and dark
-  themes, and keep readable content, numbers, tables, and code selectable.
-- **Color scheme:** set `color-scheme: light`, `dark`, or `light dark` on `:root`
-  (and sync it with any theme attribute) so native scrollbars, form controls,
-  autofill tints, and system dialogs match the active theme.
+  themes, and never set `user-select: none` on `body`—users copy addresses, IDs,
+  tables, code, and error messages.
+- **Color scheme, native `<select>` & status bar:** set `color-scheme: light`,
+  `dark`, or `light dark` on `:root` (synced with any theme attribute) so native
+  scrollbars, form controls, and autofill tints match the active theme; set
+  explicit `background-color` and `color` on native `<select>` (prevents
+  unreadable white-on-white option menus in Windows dark mode); and provide
+  light + dark `<meta name="theme-color" media="(prefers-color-scheme: ...)">`
+  values matched to the top page canvas.
 - **Smooth scroll:** if `scroll-behavior: smooth` is set, always reset it inside
   `@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }`.
 - **Overlay scroll lock:** prevent background scroll chaining with
-  `overscroll-behavior: contain` on scrollable drawers/dialogs, and mark
-  background content `inert` while a modal is open.
+  `overscroll-behavior: contain` on scrollable drawers, menus, and dialogs
+  (never non-passive `touchmove` + `preventDefault()`), and mark background
+  content `inert` while a modal is open.
 
 ## 4. Interaction affordances & touch
 
@@ -72,15 +80,20 @@ html {
   control defaults); static cards, badges, and headings never take
   `cursor: pointer`.
 - **Tap feedback when tap highlight is removed:** removing
-  `-webkit-tap-highlight-color` requires an explicit `:active` state (subtle
-  fill/border shift or `scale(0.97–0.985)`) so touch taps never feel dead.
-- **Touch targets:** interactive controls need at least a `40×40px` (`44×44px`
-  ideal) hit area on coarse pointers (`@media (pointer: coarse)`). Expand compact
-  icon buttons with an invisible `::after { content: ""; position: absolute; inset: -6px; }`
-  hit target rather than enlarging the visual glyph.
-- **Chrome selection & tap delay:** set `user-select: none` and
-  `touch-action: manipulation` on buttons, tabs, and toolbar triggers so rapid
-  taps never select label text or wait for double-tap zoom.
+  `-webkit-tap-highlight-color` requires an explicit `:active:not(:disabled)`
+  state (subtle fill/border shift or `scale(0.97–0.985)`) so touch taps never
+  feel dead.
+- **Touch targets & zero dead zones:** interactive controls need at least a
+  `40×40px` (`44×44px` ideal) hit area on coarse pointers
+  (`@media (pointer: coarse)`). Expand compact icon buttons with an invisible
+  `::after { content: ""; position: absolute; inset: -6px; }` hit target rather
+  than enlarging the visual glyph, and ensure checkboxes/radios share one
+  continuous hit area with their `<label>` (zero dead gap between box and text).
+- **Control selection, callouts & tap delay:** set `user-select: none`,
+  `-webkit-user-select: none`, `-webkit-touch-callout: none`, and
+  `touch-action: manipulation` on buttons, tabs, chips, and drag handles so
+  long-presses and rapid taps never select control labels or wait for double-tap
+  zoom.
 
 ## 5. Semantic baseline
 

@@ -48,34 +48,45 @@ geometric details—before reporting.
    and zero hover lift/scale on cards or images? (states, antipatterns)
 9. Does every async fetch and mutation handle idle, loading (delayed `~300ms`,
    held `>= 400ms`), done, and failed with retry/fallback without stranding the
-   user or discarding input, and do empty states give a clear title, guidance,
-   and action (or "Clear filters")? (states)
+   user or discarding input, reflect filter/tab/search state in the URL, and do
+   empty states give a clear title, guidance, and action (or "Clear filters")?
+   (states)
 10. Do form errors validate on blur/submit (clearing immediately on fix), focus
     the first invalid field, wire `aria-invalid` + `aria-describedby`, allow
-    paste everywhere, and use specific action verbs ("Delete project", not "OK"),
-    clean `0`/`1`/`n` plurals, and real typographic punctuation? (states, copy)
+    paste everywhere, warn on unsaved multi-field edits, keep one consistent
+    verb + noun across the flow ("Publish" → "Publishing…" → "Published", never
+    "OK"), format numbers/dates via `Intl`, and handle `0`/`1`/`n` plurals and
+    real typographic punctuation? (states, copy)
 
 ## Typography, accessibility & touch
 
 11. Are headings set with tight line-height (`1.1–1.25`) and `text-wrap: balance`,
     body copy with `text-wrap: pretty`, `~65ch` measure, and zero tracking under
-    `20px`, without premature `...` truncation on readable labels? (typography)
+    `20px`, without clipping stacked diacritics/descenders or prematurely
+    truncating readable labels with `...`? (typography)
 12. Does every interactive element use native `<button>` or `<a>` (with `type="button"`
-    in forms, zero nested interactives, and zero hover/pointer styles on static
-    elements), with crisp `:focus-visible` (`>= 3:1`), `aria-label` on icon
-    controls, `alt` on images, modal `inert` focus traps + `Escape` restore, and
-    mounted `role="status"` announcements? (foundations, accessibility, antipatterns)
-13. Does the layout hold at `375px` mobile and `200%` zoom with zero horizontal
-    scroll, `100svh`/`100dvh`, `env(safe-area-inset-*)`, `>= 40×40px` touch
-    targets, `>= 16px` touch inputs (`autocomplete` + `inputMode`), `@media (hover: hover)`
-    gating, and worst-case 60-char unbroken strings? (spacing, accessibility, antipatterns)
+    in forms, zero nested interactives, click/keyboard alternatives for every
+    gesture, and zero hover/pointer styles on static elements), with crisp,
+    unobscured `:focus-visible` (`>= 3:1`), `aria-label` on icon controls, `alt`
+    on images, modal `inert` focus traps + `Escape` restore, and mounted
+    `role="status"` announcements? (foundations, accessibility, antipatterns)
+13. Does the layout hold down to `320–375px` mobile and `200%` zoom with zero
+    horizontal scroll, `100svh`/`100dvh`, `viewport-fit=cover` +
+    `env(safe-area-inset-*)`, dual light/dark `theme-color`, `>= 40×40px` touch
+    targets (`touch-action: manipulation`, `user-select: none` on controls only,
+    never on `body`), `>= 16px` touch inputs (`autocomplete` + `inputMode`),
+    `@media (hover: hover) and (pointer: fine)` gating, and adversarial
+    `break-ui` data (60-char emails/URLs, CJK/RTL `dir="auto"`, ZWJ emoji
+    graphemes, `0`/`999,999+`, 404 avatars)? (spacing, accessibility, antipatterns)
 
 ## Fail-safe motion
 
-14. Are high-frequency keyboard actions instant (`0ms`), while tabs/segmented
-    controls, disclosures (`grid-template-rows` + rotating chevron), popovers
-    (`transform-origin`, never `scale(0)`), and stateful icon swaps use
-    interruptible CSS transitions that **never** flash or fly from `(0, 0)` on
-    mount, lag on resize (`ResizeObserver`), swallow clicks while closing
-    (`pointer-events: none`), desync text contrast, or ignore
-    `@media (prefers-reduced-motion: reduce)`? (motion, details)
+14. Are high-frequency keyboard actions and context-menu entrances instant
+    (`0ms`), while tabs/segmented controls, disclosures (`grid-template-rows` +
+    rotating chevron), popovers (`transform-origin`, never `scale(0)` or
+    `ease-in`), drawers/toasts (direct `transform`, velocity flick, paused
+    timers when hidden), and stateful icon swaps (`blur(2px)`) use interruptible
+    CSS transitions on base selectors that **never** flash or fly from `(0, 0)`
+    on mount, lag on resize (`ResizeObserver`), smear on theme toggle, swallow
+    clicks while closing (`pointer-events: none`), desync text contrast, or
+    ignore `@media (prefers-reduced-motion: reduce)`? (motion, details)

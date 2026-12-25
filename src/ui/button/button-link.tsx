@@ -5,24 +5,28 @@ export type ButtonLinkProps = ComponentProps<"a"> & {
   variant?: "primary" | "secondary";
   /** Optional router Link component for client-side navigation. */
   as?: ElementType;
+  iconOnly?: boolean;
 };
 
 export function ButtonLink({
   variant = "secondary",
   as: Link = "a",
+  iconOnly,
   className,
   children,
   ...props
 }: ButtonLinkProps) {
-  const iconOnly =
-    isValidElement(children) &&
-    (typeof children.type !== "string" || children.type === "svg") &&
-    Boolean(props["aria-label"]);
+  const isIcon =
+    iconOnly ??
+    (isValidElement(children) &&
+      (children.type === "svg" ||
+        (typeof children.type === "function" && /Icon|Mark|Glyph/.test(children.type.name))) &&
+      Boolean(props["aria-label"]));
 
   return (
     <Link
       data-variant={variant}
-      data-icon-only={iconOnly || undefined}
+      data-icon-only={isIcon || undefined}
       className={className ? `${styles.button} ${className}` : styles.button}
       {...props}
     >
