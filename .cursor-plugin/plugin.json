@@ -2,7 +2,7 @@
   "name": "uipolish",
   "displayName": "UI Polish",
   "version": "1.3.0",
-  "description": "Polish any frontend from your coding agent without touching your brand: ordered 12-step UI craft sweep, deterministic static code scanner, read-only PR audit, and brand-neutral design rules.",
+  "description": "Polish any frontend from your coding agent without touching your brand: complete single-run 12-step UI & UX sweep, 38-rule static craft scanner, read-only PR audit, and brand-neutral design rules.",
   "author": {
     "name": "Joseph Cortez",
     "url": "https://cortez.io"

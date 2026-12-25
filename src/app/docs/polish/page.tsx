@@ -13,7 +13,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = pageMetadata({
   title: "Polish pass",
   description:
-    "The 12 checks UI Polish runs from your coding agent via MCP or the uipolish skill: inventory, consolidating primitives, spacing, typography, color, states, accessibility, motion, responsive, copy, consistency, and report.",
+    "The 12 UI and UX checks UI Polish runs in one pass from your coding agent via MCP or the uipolish skill: inventory, consolidating primitives, layout and tables, typography, hierarchy and color, states and zero CLS, accessibility, motion, responsive, copy, second-pass review, and report.",
   path: "/docs/polish",
   type: "article",
 });
@@ -24,7 +24,7 @@ export default function PolishGuidePage() {
   const ld = docsLd({
     path: "/docs/polish",
     headline: "UI Polish pass",
-    description: "Twelve ordered UI checks and fixes for coding agents.",
+    description: "Twelve ordered UI and UX checks and fixes for coding agents.",
     dateModified: CONTENT_UPDATED,
     trail: [
       ["UI Polish", "/"],
@@ -45,7 +45,7 @@ export default function PolishGuidePage() {
         <div className={site.docIntro}>
           <h1 className={site.title}>Polish pass</h1>
           <p className={site.lede}>
-            Twelve ordered checks your coding agent runs via the <code>polish</code> MCP tool or{" "}
+            Twelve ordered UI and UX checks your coding agent runs in one pass via the <code>polish</code> MCP tool or{" "}
             <code>uipolish</code> skill, keeping your design system intact.
           </p>
         </div>
@@ -122,6 +122,9 @@ export default function PolishGuidePage() {
         <nav className={site.footer} aria-label="Agent files">
           <a href="/skill.md" className={site.footerLink}>
             skill.md
+          </a>
+          <a href="/rules.md" className={site.footerLink}>
+            rules.md
           </a>
           <a href="/llms.txt" className={site.footerLink}>
             llms.txt

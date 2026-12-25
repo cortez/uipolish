@@ -1,4 +1,4 @@
-import { AUTHOR, GITHUB_URL, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_SLOGAN, abs, siteUrl } from "./site";
+import { AUTHOR, GITHUB_URL, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_SLOGAN, SITE_VERSION, abs, siteUrl } from "./site";
 
 // Schema.org nodes joined by @id. @id only resolves inside one document, so
 // every page's graph includes the Organization and WebSite it points at.
@@ -33,14 +33,15 @@ const software = () => ({
   "@type": "SoftwareApplication",
   "@id": id("software"),
   name: SITE_NAME,
+  softwareVersion: SITE_VERSION,
   url: siteUrl(),
   description: SITE_DESCRIPTION,
   applicationCategory: "DeveloperApplication",
-  applicationSubCategory: "Frontend craft polish MCP server and brand-neutral design rules",
+  applicationSubCategory: "Frontend UI and UX polish MCP server, static scanner, and brand-neutral agent skill",
   slogan: SITE_SLOGAN,
-  keywords: "MIT license, MCP, frontend polish, design rules, coding agents, Claude Code, Cursor, Antigravity, Codex, CSS, accessibility",
+  keywords: "MIT license, MCP, Agent Skills, frontend polish, UI, UX, design rules, coding agents, Claude Code, Cursor, Antigravity, Codex, Copilot, CSS, accessibility",
   operatingSystem: "Any",
-  softwareRequirements: "Any frontend stack with an MCP-compatible coding agent",
+  softwareRequirements: "Any frontend stack with an Agent Skills or MCP-compatible coding agent, or Node.js 20+ for the CLI",
   image: OG_IMAGE.url,
   publisher: { "@id": id("organization") },
   author: person,

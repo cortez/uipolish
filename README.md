@@ -172,11 +172,11 @@ Remote MCP server at `https://uipolish.com/mcp` (Streamable HTTP, JSON-RPC 2.0) 
 | `audit_code(code?, filename?, files?)` | Fast, deterministic 38-rule static UI/UX scan of one file (`code`) or up to 25 files in a single batch (`files: [{ filename, code }]`) across CSS/HTML/JSX/TSX/Vue/Svelte/Astro |
 
 - **Built-in MCP slash prompts (`prompts/list`):** `/polish`, `/review`, `/polish-ai-app`, `/polish-diff`, `/review-diff`, `/polish-component`, `/polish-motion`, `/stress-test`.
-- **Built-in MCP `@` resources (`resources/list`):** `uipolish://polish` and `uipolish://rules/{topic}`.
+- **Built-in MCP `@` resources (`resources/list`):** `uipolish://polish` and `uipolish://rules/{topic}` (offline `stdio` MCP via `npx github:cortez/uipolish mcp` also exposes `scan_project(paths?, diffBase?)` for direct local disk discovery and scanning).
 - **HTTP, Discovery & Markdown endpoints (for agents without MCP):**
   - `https://uipolish.com/skill.md` and `https://uipolish.com/rules.md` (`/rules/{topic}.md` for single topics; `Accept: text/markdown` supported on pages).
   - `https://uipolish.com/.well-known/agent-skills/index.json` (Agent Skills Discovery v0.2.0) and `https://uipolish.com/.well-known/mcp.json`.
-  - `GET /api/rules` and `GET /api/rules/{topic}` (`/api/rules/polish?mode=review&includeRules=true&framework=...&surface=...&focus=...&scope=...`), described by `https://uipolish.com/openapi.json`.
+  - `GET /api/rules` and `GET /api/rules/{topic}` (`/api/rules/polish?mode=review&includeRules=true&framework=...&surface=...&focus=...&scope=...&paths=...`), described by `https://uipolish.com/openapi.json`.
   - `https://uipolish.com/llms.txt` and `https://uipolish.com/llms-full.txt`.
 
 ---

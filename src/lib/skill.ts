@@ -9,7 +9,7 @@ import { abs } from "@/lib/seo/site";
 const ORDER = ["foundations", "spacing", "typography", "surfaces", "states", "accessibility", "motion", "copy", "antipatterns", "details"];
 
 export const SKILL_DESCRIPTION =
-  "Universal frontend craft sweep for coding agents: ordered polish pass and brand-neutral rules for spacing, typography, contrast, states, accessibility, motion, responsive layout and copy. Use when polishing, writing, changing or reviewing any user interface.";
+  "Universal single-run UI & UX craft pass for coding agents: establish visual hierarchy, consolidate duplicated primitives, fix concentric radii, padding, form/table ergonomics, and CLS, and add lightweight fail-safe motion across every screen without overwriting the project's brand.";
 
 let cachedBody: string | null = null;
 
@@ -20,7 +20,7 @@ async function body() {
   cachedBody =
     [
       "# UI Polish design rules",
-      `Framework-agnostic, brand-neutral frontend craft rules and an ordered polish sweep. Follow the polish pass below when auditing an existing frontend, read the rule section for what you're touching, and run the checklist at the end. Site: ${abs("/")}.`,
+      `Framework-agnostic, brand-neutral UI and UX craft rules and a complete single-run polish sweep. Upgrade canonical shared primitives first, walk every route, modal, form, and table in order, read the rule section for what you're touching, and verify every item in the checklist at the end. Site: ${abs("/")}.`,
       DEFAULT_POLISH_PASS.trim(),
       "## Principles",
       principles,

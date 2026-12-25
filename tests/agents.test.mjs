@@ -176,7 +176,7 @@ describe("Agent guidance and structured data", () => {
     assert.match(text, /## Polish pass/);
     assert.match(text, /\/docs\/polish/);
     assert.match(text, /openapi\.json/);
-    assert.match(text, /^Last updated: 2026-12-24$/m);
+    assert.match(text, /^Last updated: 2026-12-25$/m);
     assert.match(text, /MIT-licensed/i);
     assert.doesNotMatch(text, /for AI products/i);
     assert.doesNotMatch(text, /list_screens|get_screen|list_components|get_component|\/api\/screens|\/api\/components/i);

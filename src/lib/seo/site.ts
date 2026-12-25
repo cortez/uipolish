@@ -18,7 +18,7 @@ export const SITE_TITLE = "UI Polish · Polish any frontend from your coding age
 /** The one sentence that says what UI Polish is. The home page, FAQ, llms.txt
  *  and structured data all read this definition. */
 export const DEFINITION =
-  "UI Polish is an MCP server and set of design rules for coding agents. It audits and fixes frontend UI in any stack without overwriting your design system.";
+  "UI Polish is an MCP server, installable agent skill, and static craft scanner for coding agents. It audits and fixes frontend UI and UX in any stack without overwriting your design system.";
 export const SITE_SLOGAN = "Polish any frontend from your coding agent";
 export const SITE_DESCRIPTION = DEFINITION;
 export const AUTHOR = { name: "Joseph Cortez", url: "https://cortez.io" };
@@ -59,4 +59,4 @@ export function pageMetadata({
 
 /** The one "last updated" date: llms.txt, sitemap lastmod
  *  and TechArticle dateModified. */
-export const CONTENT_UPDATED = "2026-12-24";
+export const CONTENT_UPDATED = "2026-12-25";
