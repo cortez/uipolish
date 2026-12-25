@@ -186,6 +186,22 @@ export const LINE_RULES = [
     fix: 'Add rel="noopener noreferrer" on target="_blank" links.',
   },
   {
+    id: "no-placeholder-lorem-copy",
+    severity: "MEDIUM",
+    topic: "copy",
+    pattern: /\blorem\s+ipsum\b/i,
+    fix: "Replace placeholder 'Lorem ipsum' copy with realistic, domain-accurate UI text before shipping.",
+    ignore: (line) => /\{\s*\/\*/.test(line),
+  },
+  {
+    id: "no-heavy-backdrop-blur",
+    severity: "LOW",
+    topic: "surfaces",
+    pattern:
+      /(?:\bbackdrop-blur-(?:2xl|3xl)\b|\b(?:-webkit-)?backdrop-filter\s*:[^;]*\bblur\(\s*(?:2[4-9]|[3-9]\d|\d{3,})px\s*\))/,
+    fix: "Cap UI backdrop blur around 8–16px (backdrop-blur-sm / backdrop-blur-md) to avoid 60/120Hz GPU paint stalls, and add an opaque fallback under prefers-reduced-transparency.",
+  },
+  {
     id: "no-ascii-ellipsis",
     severity: "LOW",
     topic: "copy",
@@ -377,7 +393,11 @@ function parseTwBoxBar(classText) {
 }
 
 function scanCssBlocks(code, lineAt) {
-  const stripped = code.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  const stripped = code
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/<\/?[A-Za-z][\w.:-]*(?:\s(?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*\})*)?\s*\/?>/g, (m) =>
+      m.replace(/[^\n]/g, " "),
+    );
   const blocks = [];
   const stack = [];
   let buf = "";
@@ -441,21 +461,49 @@ function scanStructuralCraft(code, lines) {
     return ln;
   };
 
-  // 1. Single-element icon-only <button> missing accessible label
+  // 1. Single-element icon-only <button> checks (missing accessible label & non-square asymmetric padding)
   const iconBtnRe =
     /<button\b((?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*\})*)>\s*(?:<svg\b[\s\S]*?<\/svg>|<[A-Z][\w.]*(?:Icon|Mark|Glyph)\b(?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*\})*\/?>)\s*<\/button>/g;
   for (const ibm of code.matchAll(iconBtnRe)) {
     const btnAttrs = ibm[1] ?? "";
-    if (/\baria-label(?:ledby)?\s*=|\btitle\s*=|\{\s*\.\.\./.test(btnAttrs)) continue;
     const btnLine = lineAt(ibm.index ?? 0);
-    out.push({
-      rule: "no-icon-button-missing-label",
-      severity: "HIGH",
-      topic: "accessibility",
-      line: btnLine,
-      match: lines[btnLine - 1]?.trim().slice(0, 80) ?? "<button><svg /></button>",
-      fix: 'Add a concise aria-label naming the action (e.g. aria-label="Close dialog") on icon-only buttons.',
-    });
+    if (!/\baria-label(?:ledby)?\s*=|\btitle\s*=|\{\s*\.\.\./.test(btnAttrs)) {
+      out.push({
+        rule: "no-icon-button-missing-label",
+        severity: "HIGH",
+        topic: "accessibility",
+        line: btnLine,
+        match: lines[btnLine - 1]?.trim().slice(0, 80) ?? "<button><svg /></button>",
+        fix: 'Add a concise aria-label naming the action (e.g. aria-label="Close dialog") on icon-only buttons.',
+      });
+    }
+    const btnClassParts = [];
+    for (const cm of btnAttrs.matchAll(/\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"([^"]*)"\})/g)) {
+      btnClassParts.push(cm[1] ?? cm[2] ?? cm[3] ?? cm[4] ?? "");
+    }
+    const btnClassText = btnClassParts.join(" ");
+    if (btnClassText && !/\b(?:size-|aspect-square|w-\d|w-\[)/.test(btnClassText)) {
+      let pxPad = null;
+      let pyPad = null;
+      for (const raw of btnClassText.split(/\s+/)) {
+        if (raw.includes(":")) continue;
+        const mPad = /^(px|py)-(px|\d+(?:\.5)?)$/.exec(raw);
+        if (mPad && mPad[2] in TW_PAD_SCALE) {
+          if (mPad[1] === "px") pxPad = { token: raw, px: TW_PAD_SCALE[mPad[2]] };
+          else pyPad = { token: raw, px: TW_PAD_SCALE[mPad[2]] };
+        }
+      }
+      if (pxPad && pyPad && Math.abs(pxPad.px - pyPad.px) >= 4) {
+        out.push({
+          rule: "no-non-square-icon-button",
+          severity: "MEDIUM",
+          topic: "spacing",
+          line: btnLine,
+          match: `${pxPad.token} ${pyPad.token} on icon-only <button>`,
+          fix: "Size icon-only buttons as exact 1:1 squares or circles (e.g. size-9, h-9 w-9, or uniform p-2) matching sibling control height rather than asymmetric px/py text-button padding.",
+        });
+      }
+    }
   }
 
   // 2. Markup tag tree scan (JSX/TSX/HTML/Vue/Svelte/Astro)
@@ -505,6 +553,55 @@ function scanStructuralCraft(code, lines) {
           fix: "Never nest <button> or <a href> inside another clickable element; use a static card container with a stretched ::after primary link and z-index: 1 on secondary actions.",
         });
       }
+    }
+
+    // <div|span role="button" onClick=...> missing keyboard focus or Enter/Space handler
+    if (
+      (lowerTag === "div" || lowerTag === "span") &&
+      /\brole\s*=\s*["']button["']/i.test(attrs) &&
+      /\bonClick\b/i.test(attrs) &&
+      !/\{\s*\.\.\./.test(attrs) &&
+      (!/\btab[Ii]ndex\s*=/.test(attrs) || !/\bonKey(?:Down|Up|Press)\s*=/i.test(attrs))
+    ) {
+      out.push({
+        rule: "no-fake-button-missing-keyboard",
+        severity: "HIGH",
+        topic: "accessibility",
+        line: tagLine,
+        match: lines[tagLine - 1]?.trim().slice(0, 80) ?? `<${tag} role="button" onClick={...}>`,
+        fix: 'Prefer a native <button type="button">; if role="button" is required, add tabIndex={0} and an Enter/Space onKeyDown handler.',
+      });
+    }
+
+    // Native <input> without any label association (no <label> ancestor, no id, no aria-label/labelledby)
+    if (
+      tag === "input" &&
+      !/\btype\s*=\s*["']?(?:hidden|submit|button|reset|image)\b/i.test(attrs) &&
+      !/\b(?:id|aria-label|aria-labelledby|title)\s*=/i.test(attrs) &&
+      !/\baria-hidden\s*=\s*["'{]?true\b/i.test(attrs) &&
+      !/\{\s*\.\.\./.test(attrs) &&
+      !stack.some((f) => f.tag.toLowerCase() === "label")
+    ) {
+      out.push({
+        rule: "no-unlabeled-input",
+        severity: "HIGH",
+        topic: "accessibility",
+        line: tagLine,
+        match: lines[tagLine - 1]?.trim().slice(0, 80) ?? "<input />",
+        fix: 'Pair every <input> with a <label htmlFor="..."> + matching id (or wrap in <label>, or add aria-label on self-evident search/filter fields); placeholders vanish once typed.',
+      });
+    }
+
+    // Unconditional Tailwind scroll-smooth without motion-reduce:scroll-auto
+    if (classText && /(?:^|\s)scroll-smooth(?:\s|$)/.test(classText) && !/\bmotion-reduce:scroll-auto\b/.test(classText)) {
+      out.push({
+        rule: "no-scroll-smooth-unreduced",
+        severity: "LOW",
+        topic: "motion",
+        line: tagLine,
+        match: "scroll-smooth without motion-reduce:scroll-auto",
+        fix: "Add motion-reduce:scroll-auto alongside scroll-smooth so smooth scrolling honors prefers-reduced-motion: reduce.",
+      });
     }
 
     // Action <button onClick=...> inside <form> missing explicit type="button"
@@ -624,10 +721,11 @@ function scanStructuralCraft(code, lines) {
     }
   }
 
-  // 3. CSS block structural checks (concentric radii, :hover-only transitions, body user-select: none, ungated hover lift/scale)
+  // 3. CSS block structural checks (concentric radii, :hover-only transitions, body user-select: none, ungated hover lift/scale, unreduced smooth scroll)
   const cssBlocks = scanCssBlocks(code, lineAt);
   const cssBoxes = [];
   const selectorsWithTransition = new Set();
+  const hasReducedMotionScrollReset = /prefers-reduced-motion[\s\S]*?scroll-behavior\s*:\s*auto/.test(code);
 
   for (const blk of cssBlocks) {
     const hasTransition = blk.decls.some((d) => d.prop === "transition" || d.prop === "transition-property");
@@ -640,6 +738,19 @@ function scanStructuralCraft(code, lines) {
 
   for (const blk of cssBlocks) {
     const { selector, decls, mediaChain } = blk;
+
+    // scroll-behavior: smooth without @media (prefers-reduced-motion: reduce) reset
+    const sbDecl = decls.find((d) => d.prop === "scroll-behavior" && /^smooth\b/.test(d.value));
+    if (sbDecl && !hasReducedMotionScrollReset && !mediaChain.some((m) => /prefers-reduced-motion\s*:\s*no-preference/.test(m))) {
+      out.push({
+        rule: "no-scroll-smooth-unreduced",
+        severity: "LOW",
+        topic: "motion",
+        line: sbDecl.line,
+        match: `${selector} { scroll-behavior: smooth }`,
+        fix: "Reset scroll-behavior: auto inside @media (prefers-reduced-motion: reduce) whenever scroll-behavior: smooth is set.",
+      });
+    }
 
     // body / html user-select: none
     if (/^(?:html|body|html\s*,\s*body|body\s*,\s*html)$/.test(selector)) {

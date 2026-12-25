@@ -30,8 +30,8 @@ single transition:
     `0ms` `[data-instant]` warmup on adjacent tooltips.
   - **Stateful action feedback:** tactile button press (`scale(0.97–0.985)` on
     `:active:not(:disabled)`), grid-stacked blur-crossfade icon swaps
-    (`Copy` → `Check`), `clip-path` hold-to-confirm overlays, and optional
-    `TextMorph` label/digit rolls.
+    (`Copy` → `Check`), `clip-path` hold-to-confirm overlays, and
+    character-anchored label morphs or rolling-digit counters.
 - **One entrance per container (no double choreography):** if a drawer, modal,
   or sidebar slides in, its children arrive *with* it—never animate a container
   and stagger its inner rows on top. Reserve short staggers (`30–60ms` step,
@@ -49,7 +49,7 @@ pass all six guarantees—or remain static:**
    and step-1 views must paint in their settled state on frame 0 (including SSR
    and hydration). Measured sliding indicators must show a static active
    fallback until measured and enable `transition` only on the frame *after*
-   initial measurement (`data-ready` → next-rAF `data-animate`), and Motion
+   initial measurement (`data-ready` → next-rAF `data-animate`), and animation
    groups must set `initial={false}` on stateful UI.
 2. **Live `ResizeObserver` sync without lag:** any measured pill or underline
    must re-measure via `ResizeObserver` (and `document.fonts.ready`) when fonts
@@ -88,7 +88,7 @@ using the project's motion tokens (or these custom curves):
   critically damped glide:** `cubic-bezier(0.22, 1, 0.36, 1)` or
   `cubic-bezier(0.77, 0, 0.175, 1)` (or critically damped spring `damping 0.9–1.0`
   with zero overshoot on clipped tracks).
-- **Drawers & bottom sheets → iOS native sheet curve:**
+- **Drawers & bottom sheets → native sheet curve:**
   `cubic-bezier(0.32, 0.72, 0, 1)`.
 - **In-place color, border & opacity feedback → quick color curve:**
   `100–150ms` `cubic-bezier(0.2, 0, 0, 1)` or `ease`.
@@ -119,8 +119,8 @@ using the project's motion tokens (or these custom curves):
   for one paint frame when toggling light/dark mode so backgrounds, borders, and
   text flip together instead of smearing at mismatched speeds.
 - **SVG, blur & list exit gotchas:** keep animated `filter: blur()` `<= 8px`
-  (values `>= 20px` stall Safari GPU layers); set `transform-box: fill-box; transform-origin: center`
-  on animated SVG `<g>`/`<path>` elements; in Motion (`framer-motion` / `motion`),
+  (values `>= 20px` stall mobile/WebKit GPU layers); set `transform-box: fill-box; transform-origin: center`
+  on animated SVG `<g>`/`<path>` elements; in `framer-motion` / `motion`,
   prefer `AnimatePresence mode="popLayout"` for chip/row removal so siblings
   reflow immediately (`mode="wait"` serializes exit + enter and doubles latency)
   and avoid pre-14.2 `x`/`y` shorthand under heavy CPU load.

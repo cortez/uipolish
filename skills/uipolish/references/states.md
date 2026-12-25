@@ -86,8 +86,20 @@ blank space.
 - **Search or filter empty state:** echo the active query (`No results for “…”`)
   and provide a one-click `"Clear filters"` reset button.
 
-## 4. Form validation, error recovery & disabled controls
+## 4. Control selection, form ergonomics, error recovery & disabled controls
 
+- **Pick the right control for choice count & save model:**
+  - Instant-apply boolean preference → `Switch` (`role="switch"`, applies immediately with subtle confirmation; never mix an auto-saving switch inside an explicit-Save form).
+  - Form-submitted boolean → `Checkbox` (with continuous label hit area).
+  - `2–4` mutually exclusive options → visible `Segmented control` or radio cards (1 click instead of a 2-click dropdown).
+  - `5–12` options → `<select>` or menu; `13+` options → searchable combobox.
+  - Rare or advanced fields → progressive disclosure (`grid-template-rows: 0fr → 1fr`) with sensible defaults pre-selected, and group `6+` form fields into logical single-column sections (`<fieldset>`/headings).
+- **Search, filter & copy-field ergonomics:** trim leading/trailing whitespace on
+  search/filter queries and identifiers (`"  acme "` matches `"acme"`), provide a
+  one-click clear (`×`) button when non-empty plus `Escape` to clear without
+  dropping focus, debounce network queries (`~150–250ms`) while keeping typing
+  instant, and auto-select or offer one-click Copy on read-only URLs, tokens, and
+  IDs.
 - **Reward early, punish late:** validate on `blur` or `submit` (never nag on
   first-attempt keystrokes), then clear the error *immediately* on input once
   valid. On failed submit, move focus to the first invalid field.
@@ -95,21 +107,24 @@ blank space.
   `aria-invalid="true"` + `aria-describedby`, state what failed and how to fix
   it in plain language, preserve every character the user typed, never block
   `onPaste`, and always provide an immediate `Retry` or manual fallback path so
-  a failed async/AI step never strands the user.
+  a failed async step never strands the user.
 - **Composer shortcuts, unsaved work & disabled restraint:** support
   `Cmd/Ctrl+Enter` on multi-line composers; warn before closing or navigating
   away from dirty multi-field forms with unsaved edits; prefer enabled submit
   buttons with clear validation over silent disabled states, and when disabled,
   explain why visibly nearby.
 
-## 5. URL state, optimistic feedback & destructive actions
+## 5. URL state, wayfinding, optimistic feedback & destructive actions
 
-- **URL as state & scroll stability:** reflect active tabs, filters, search
-  queries, sort order, pagination, and deep-linkable panels in URL query
-  parameters so refresh, share, and browser Back/Forward work naturally. Never
-  insert async items above the reader's current scroll position without
-  preserving `scrollTop` (`scrollTop += newScrollHeight - prevScrollHeight`) or
-  offering a `"New items"` pill.
+- **URL as state, return wayfinding & scroll stability:** reflect active tabs,
+  filters, search queries, sort order, pagination, and deep-linkable panels in
+  URL query parameters so refresh, share, and browser Back/Forward work
+  naturally. Mark the active route clearly (`aria-current="page"`), give every
+  detail or sub-page an obvious return path (breadcrumb or `← Back` preserving
+  previous filter/scroll state—never a dead-end view), and never insert async
+  items above the reader's current scroll position without preserving `scrollTop`
+  (`scrollTop += newScrollHeight - prevScrollHeight`) or offering a `"New items"`
+  pill.
 - **Sub-100ms acknowledgment, optimistic UI & toast restraint:** give every
   press instant `:active` feedback, and update high-certainty toggles, likes,
   reorders, and archives optimistically (reconciling on response, rolling back

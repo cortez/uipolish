@@ -65,17 +65,31 @@ zero horizontal overflow or layout shift.
     the pixel).
   - Cards sharing a multi-column grid row must align top and bottom edges
     (`align-items: stretch` / `height: 100%`) rather than ragged uneven heights.
-- **Shared outer column edges:** page headers, breadcrumbs, filter toolbars,
-  and content cards/tables below them must align to the exact same left and
-  right container edges. Prefer logical properties (`padding-inline`,
+- **Shared outer column edges & page header anatomy:** page headers, breadcrumbs,
+  filter toolbars, and content cards/tables below them must align to the exact
+  same left and right container edges. Structure page headers cleanly with title
+  (+ optional one-line subtitle) on the start edge and primary CTA + grouped
+  secondary controls on the end edge. Prefer logical properties (`padding-inline`,
   `margin-inline-start`, `inset-inline-end`) so RTL mirrors cleanly.
+- **Data table alignment & scannability:** left-align text, names, and status
+  columns; **right-align numeric, currency, percentage, and duration columns**
+  (matching `<th>` and `<td>` alignment with `font-variant-numeric: tabular-nums`)
+  so magnitudes compare at a glance; center-align only compact single-icon or
+  checkbox columns; keep sticky table headers opaque over scrolling rows; and
+  never hide primary row actions behind hover-only triggers.
 
-## 3. Adaptive breakpoints & progressive disclosure
+## 3. Adaptive breakpoints, bounded overlays & progressive disclosure
 
 - **Break on content, not arbitrary presets:** hold a multi-column layout until
   the content genuinely crowds, then collapse cleanly. Prefer `@container`
   queries for reusable cards and panels that appear in both narrow sidebars and
-  wide canvases.
+  wide canvases, and keep multi-field forms in a single scannable vertical
+  column (pairing only naturally coupled short inputs like City + Postal code).
+- **Bounded dialogs & drawers:** cap modal/dialog height (`max-height: min(85dvh, 720px)`)
+  with a scrollable body (`overflow-y: auto; overscroll-behavior: contain`) and
+  pinned header/footer so growing forms or lists never push actions off-screen;
+  promote complex multi-step workflows from cramped modals to dedicated routes
+  or wide drawers.
 - **Hint at scrollable content & own the gesture axis:** horizontal carousels,
   chip strips, and overflow tabs must peek the next item (`16–32px`) or show a
   subtle edge cue so hidden items are discoverable. Prefer native

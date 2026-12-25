@@ -11,13 +11,13 @@ import {
 } from "@/lib/polish";
 import { rulesMarkdown } from "@/lib/skill";
 
-export const SERVER_INSTRUCTIONS = `UI Polish runs a universal frontend craft sweep from your coding agent: consolidating duplicated primitives, aligning concentric border-radii, paddings, and 3-sided insets, eliminating load and post-interaction CLS, adding lightweight fail-safe component motion, and hardening typography, contrast, states, accessibility, responsive layout and copy—strictly inside the project's own brand and design system.
+export const SERVER_INSTRUCTIONS = `UI Polish runs a complete, single-run UI and UX craft sweep from your coding agent: clarifying visual hierarchy and UX flows, consolidating duplicated primitives, aligning concentric border-radii, paddings, and 3-sided insets, eliminating load and post-interaction CLS, adding lightweight fail-safe component motion, and hardening typography, contrast, states, accessibility, responsive layout and copy—strictly inside the project's own brand and design system.
 
-Call polish to run the ordered sweep over the user's frontend (marketing sites, dashboards, SaaS, e-commerce, mobile web, internal tools, AI apps). Pass scope, paths, framework, surface, focus, mode ("fix" default, or "review" for a read-only severity-ranked audit), or includeRules: true (bundles all active craft rule references in the same response to save a round-trip) when known. Build a complete component/route ledger (never grep-and-bail), consolidate one-offs and box-in-a-box containers into the project's own components, and always run an adversarial second-pass review against checklist before reporting.
+Call polish to run the ordered sweep over the user's frontend (marketing sites, dashboards, SaaS, e-commerce, mobile web, internal tools, AI apps). Pass scope, paths, framework, surface, focus, or mode ("fix" default, or "review" for a read-only severity-ranked audit) when known; active craft rule guides bundle automatically in the same response (pass includeRules: false only if you want the step outline alone). Upgrade shared primitives first for app-wide leverage, then walk every route, modal, form, and table in scope end-to-end in one complete run (never grep-and-bail or stop after 1–2 sample files), finishing with an adversarial second-pass review against checklist.
 
-Call audit_code({ code, filename? }) for one file or audit_code({ files: [{ filename, code }, ...] }) to batch-scan up to 25 files in a single call (pass actual source contents, never shell substitutions like $(cat ...)). Deterministically flags 32 craft bugs across CSS, HTML, JSX/TSX, Vue, Svelte, and Astro: pinched nested border-radii, lopsided 3-sided <kbd>/button insets, nested interactive elements, icon buttons missing aria-label, form buttons missing type="button", blocked paste, ease-in UI transitions, :hover-only transitions, ungated hover transforms, body user-select: none, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS shifts, transition: all, missing :focus-visible, clickable divs, <a href="#">, small mobile inputs, vague button labels, and z-index sprawl.
+Call audit_code({ code, filename? }) for one file or audit_code({ files: [{ filename, code }, ...] }) to batch-scan up to 25 files in a single call (pass actual source contents, never shell substitutions like $(cat ...)). Deterministically flags 38 UI/UX craft bugs across CSS, HTML, JSX/TSX, Vue, Svelte, and Astro: pinched nested border-radii, lopsided 3-sided <kbd>/button insets, non-square icon buttons, unlabeled <input> fields, fake role="button" elements missing keyboard handlers, nested interactive elements, icon buttons missing aria-label, form buttons missing type="button", blocked paste, ease-in UI transitions, :hover-only transitions, ungated hover transforms, unreduced smooth scroll, heavy backdrop blurs, body user-select: none, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS shifts, transition: all, missing :focus-visible, clickable divs, <a href="#">, small mobile inputs, vague button labels, placeholder Lorem ipsum, and z-index sprawl.
 
-During the sweep or before writing new UI, call get_rules(topic) (or pass topics: [...] to load multiple topics in one call, always including surfaces and details) for concrete checks on foundations, spacing, surfaces, typography, states, accessibility, motion, details (fail-safe sliding tab/segmented pills, grid-template-rows disclosures with rotating chevrons, origin-aware popovers, zero-shift icon crossfades, hold-to-delete clip-path, Vaul/Sonner drawer & toast physics, TextMorph, ::before press scaling, CSS linear() springs), copy, antipatterns (with the break-ui stress-test matrix), or checklist.`;
+When writing new UI or drilling into specific topics, call get_rules(topic) (or pass topics: [...] to load multiple topics in one call, always including surfaces and details) for concrete rules on foundations, spacing, surfaces, typography, states, accessibility, motion, details (sliding tab/segmented pills, grid-template-rows disclosures with rotating chevrons, origin-aware popovers, zero-shift icon crossfades, hold-to-delete clip-path, bounded modals, drawer & stacked toast physics, character-anchored label morphs, ::before press scaling, CSS linear() springs), copy, antipatterns (with the adversarial stress-test matrix), or checklist.`;
 
 type Tool = {
   name: string;
@@ -29,7 +29,7 @@ export const TOOLS: Tool[] = [
   {
     name: "polish",
     description:
-      "Call polish to run a universal frontend craft sweep over the user's project: build a complete component ledger, consolidate duplicated primitives, align concentric border-radii and 3-sided insets, eliminate load and interaction CLS, add lightweight fail-safe component motion, and verify with a two-pass review without overwriting the project's brand. Pass mode: \"review\" for a read-only severity-ranked audit, or includeRules: true to bundle all active rule guides in one call.",
+      "Call polish to run a complete, single-run UI and UX craft sweep over the user's project: build a full component/route ledger, upgrade shared primitives first, clarify visual hierarchy and UX control flows, align concentric border-radii and 3-sided insets, eliminate load and interaction CLS, add lightweight fail-safe motion, and verify with a two-pass review without overwriting the project's brand. Active craft rules are bundled automatically in one call (set includeRules: false to omit). Pass mode: \"review\" for a read-only severity-ranked audit.",
     inputSchema: {
       type: "object",
       properties: {
@@ -67,7 +67,7 @@ export const TOOLS: Tool[] = [
         includeRules: {
           type: "boolean",
           description:
-            "If true, append the full Markdown craft rules for all active steps in the same response so no follow-up get_rules call is needed.",
+            "Defaults to true over MCP so active Markdown craft rules arrive in the same single call; set false to return only the step checklist.",
         },
       },
     },
@@ -75,7 +75,7 @@ export const TOOLS: Tool[] = [
   {
     name: "get_rules",
     description:
-      "Framework-agnostic, brand-neutral UI Polish craft rules and signature micro-detail recipes for foundations, typography, spacing, surfaces, states, accessibility, motion, copy, antipatterns, and details. Pass topic (or topics array to batch multiple in one call); omit both for the pre-ship checklist and list of topics.",
+      "Framework-agnostic, brand-neutral UI Polish craft rules and micro-detail recipes for foundations, typography, spacing, surfaces, states, accessibility, motion, copy, antipatterns, and details. Pass topic (or topics array to batch multiple in one call); omit both for the pre-ship checklist and list of topics.",
     inputSchema: {
       type: "object",
       properties: {
@@ -95,7 +95,7 @@ export const TOOLS: Tool[] = [
   {
     name: "audit_code",
     description:
-      "Run a fast, deterministic 32-rule static UI craft scan on one file (`code` + optional `filename`) or a batch of up to 25 files (`files: [{ filename, code }]`) across CSS, HTML, JSX/TSX, Vue, Svelte, or Astro (pass actual source text, never file paths or shell substitutions). Flags pinched nested border-radii, lopsided 3-sided <kbd>/button insets, nested interactives, icon buttons missing aria-label, form buttons missing type=\"button\", blocked paste, ease-in UI transitions, :hover-only transitions, ungated hover transforms, body user-select: none, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS traps, transition: all, outline: none without :focus-visible, clickable divs, <a href=\"#\">, positive tabIndex, missing img alt, small mobile inputs, vague button labels, and z-index sprawl.",
+      "Run a fast, deterministic 38-rule static UI/UX craft scan on one file (`code` + optional `filename`) or a batch of up to 25 files (`files: [{ filename, code }]`) across CSS, HTML, JSX/TSX, Vue, Svelte, or Astro (pass actual source text, never file paths or shell substitutions). Flags pinched nested border-radii, lopsided 3-sided <kbd>/button insets, non-square icon buttons, unlabeled <input> fields, fake role=\"button\" elements missing keyboard handlers, nested interactives, icon buttons missing aria-label, form buttons missing type=\"button\", blocked paste, ease-in UI transitions, :hover-only transitions, ungated hover transforms, unreduced smooth scroll, heavy backdrop blurs, body user-select: none, off-scale spacing/radius literals, uncontrolled textarea resize, 100vh/100vw, image/border/font-weight CLS traps, transition: all, outline: none without :focus-visible, clickable divs, <a href=\"#\">, positive tabIndex, missing img alt, small mobile inputs, vague button labels, placeholder Lorem ipsum, and z-index sprawl.",
     inputSchema: {
       type: "object",
       properties: {
@@ -134,7 +134,7 @@ export type PromptDef = {
 export const PROMPTS: PromptDef[] = [
   {
     name: "polish",
-    description: "Run the ordered 12-step UI Polish sweep in-place, preserving the project's brand and design system.",
+    description: "Run the complete 12-step UI & UX Polish sweep in one run, preserving the project's brand and design system.",
     arguments: [
       { name: "scope", description: 'Target scope, e.g. "whole app", "/checkout", or "Sidebar".' },
       { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
@@ -143,7 +143,7 @@ export const PROMPTS: PromptDef[] = [
   },
   {
     name: "review",
-    description: "Run a read-only, severity-ranked UI Polish audit (Before / After / Why table) without editing files.",
+    description: "Run a read-only, severity-ranked UI & UX Polish audit (Before / After / Why table) without editing files.",
     arguments: [
       { name: "scope", description: 'Target scope or PR area, e.g. "settings flow" or "src/components".' },
       { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
@@ -176,7 +176,7 @@ export const PROMPTS: PromptDef[] = [
   },
   {
     name: "polish-component",
-    description: "Surgically polish a single UI component or primitive (concentric radii, 3-sided insets, zero CLS, keyboard/ARIA, fail-safe motion, break-ui stress data).",
+    description: "Surgically polish a single UI component or primitive (concentric radii, 3-sided insets, zero CLS, keyboard/ARIA, fail-safe motion, worst-case stress data).",
     arguments: [
       { name: "component", description: 'Target component name or file path, e.g. "src/components/Tabs.tsx" or "SearchDialog".', required: true },
       { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
@@ -192,7 +192,7 @@ export const PROMPTS: PromptDef[] = [
   },
   {
     name: "stress-test",
-    description: "Stress-test UI against the break-ui edge-case matrix, zero-CLS state shifts, 320px/200% zoom, dark mode, and 5x/sec mid-flight motion interruption.",
+    description: "Stress-test UI against the adversarial edge-case matrix, zero-CLS state shifts, 320px/200% zoom, dark mode, and 5x/sec mid-flight motion interruption.",
     arguments: [
       { name: "scope", description: 'Target view or component, e.g. "/members" or "whole app".' },
       { name: "framework", description: `Optional stack (${FRAMEWORKS.join(", ")}).` },
@@ -200,7 +200,7 @@ export const PROMPTS: PromptDef[] = [
   },
 ];
 
-export function getPrompt(name: string, args: Record<string, unknown> = {}) {
+export async function getPrompt(name: string, args: Record<string, unknown> = {}) {
   const scope = typeof args.scope === "string" && args.scope.trim() ? args.scope.trim() : "whole app";
   const framework = typeof args.framework === "string" ? args.framework.trim() : undefined;
   const surface = typeof args.surface === "string" ? args.surface.trim() : undefined;
@@ -213,7 +213,7 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: buildPolishPass({ scope, framework, surface, mode: "fix" }),
+            text: await buildPolishPassWithRules({ scope, framework, surface, mode: "fix" }, true),
           },
         },
       ],
@@ -227,7 +227,7 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: buildPolishPass({ scope, framework, surface, mode: "review" }),
+            text: await buildPolishPassWithRules({ scope, framework, surface, mode: "review" }, true),
           },
         },
       ],
@@ -241,7 +241,7 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: buildPolishPass({ scope, framework, surface: "ai-app", mode: "fix" }),
+            text: await buildPolishPassWithRules({ scope, framework, surface: "ai-app", mode: "fix" }, true),
           },
         },
       ],
@@ -263,11 +263,14 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
             type: "text" as const,
             text:
               preamble +
-              buildPolishPass({
-                scope: `git diff against ${base}`,
-                framework,
-                mode: isReview ? "review" : "fix",
-              }),
+              (await buildPolishPassWithRules(
+                {
+                  scope: `git diff against ${base}`,
+                  framework,
+                  mode: isReview ? "review" : "fix",
+                },
+                true,
+              )),
           },
         },
       ],
@@ -283,12 +286,15 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: buildPolishPass({
-              scope: `component: ${component}`,
-              framework,
-              focus: ["layout", "typography", "color", "states", "accessibility", "motion", "consistency", "report"],
-              mode: "fix",
-            }),
+            text: await buildPolishPassWithRules(
+              {
+                scope: `component: ${component}`,
+                framework,
+                focus: ["layout", "typography", "color", "states", "accessibility", "motion", "consistency", "report"],
+                mode: "fix",
+              },
+              true,
+            ),
           },
         },
       ],
@@ -302,12 +308,15 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: buildPolishPass({
-              scope,
-              framework,
-              focus: ["inventory", "motion", "states", "consistency", "report"],
-              mode: "fix",
-            }),
+            text: await buildPolishPassWithRules(
+              {
+                scope,
+                framework,
+                focus: ["inventory", "motion", "states", "consistency", "report"],
+                mode: "fix",
+              },
+              true,
+            ),
           },
         },
       ],
@@ -321,12 +330,15 @@ export function getPrompt(name: string, args: Record<string, unknown> = {}) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: buildPolishPass({
-              scope,
-              framework,
-              focus: ["states", "accessibility", "motion", "responsive", "consistency", "report"],
-              mode: "fix",
-            }),
+            text: await buildPolishPassWithRules(
+              {
+                scope,
+                framework,
+                focus: ["states", "accessibility", "motion", "responsive", "consistency", "report"],
+                mode: "fix",
+              },
+              true,
+            ),
           },
         },
       ],
@@ -344,15 +356,15 @@ export type ResourceDef = {
 
 const RESOURCE_DESCRIPTIONS: Record<string, string> = {
   foundations: "Tokens, focus indicators, global CSS hygiene, Windows dark-mode selects, touch targets and semantic HTML.",
-  spacing: "4px/8px scale, uniform container paddings, 3-sided concentric insets, control height parity and mobile-native safe areas.",
+  spacing: "4px/8px scale, uniform container paddings, 3-sided concentric insets, control height parity, table alignment and mobile safe areas.",
   typography: "Type scale, leading by role, untracked body copy, diacritic clearance, wrapping, measure, font-swap fallbacks and tabular numbers.",
-  surfaces: "Exact concentric border-radii math, WCAG AA contrast, dark-mode lightness elevation, oklab gradients, textarea resize hygiene and neutral image outlines.",
-  states: "Zero load, hydration and post-interaction CLS, 300ms busy delay, grid-stacked buttons, URL state sync, floating modal autocompletes, empty states and form errors.",
-  accessibility: "Native controls, modal focus traps, roving keyboard navigation, gesture parity, mobile input hints, forced-colors and ARIA.",
+  surfaces: "Focal-point CTA restraint, three-tier text contrast hierarchy, exact concentric border-radii math, dark-mode lightness elevation, oklab gradients and neutral image outlines.",
+  states: "Zero load, hydration and post-interaction CLS, UX control selection, search/form ergonomics, URL state sync, wayfinding, floating modal autocompletes and empty/error states.",
+  accessibility: "Native controls, labeled inputs, modal focus traps, roving keyboard navigation, gesture parity, mobile input hints, forced-colors and ARIA.",
   motion: "Zero-Broken-Motion Contract, frequency restraint, strict easing decision tree, interruptible CSS transitions, origin-aware popovers, tooltip warmup and reduced motion.",
   copy: "Specific action verbs with flow continuity, actionable errors, Intl formatting, pluralization and real typographic punctuation.",
-  antipatterns: "Pinched radii, lopsided insets, double containers, CLS traps, broken-motion traps, affordance lies and the break-ui stress-test fixture matrix.",
-  details: "Fail-safe motion & craft recipes: sliding tab/segmented pills (clip-path & ResizeObserver), grid-template-rows disclosures, rotating chevrons, icon crossfades, hold-to-delete, Vaul/Sonner sheet & toast physics, TextMorph, ::before press scaling, CSS linear() springs.",
+  antipatterns: "Pinched radii, lopsided insets, double containers, competing CTAs, CLS traps, broken-motion traps, affordance lies and the adversarial stress-test matrix.",
+  details: "Fail-safe motion & overlay recipes: sliding tab/segmented pills (clip-path & ResizeObserver), grid-template-rows disclosures, rotating chevrons, icon crossfades, hold-to-delete, bounded modals, drawer & stacked toast physics, character-anchored label morphs, ::before press scaling, CSS linear() springs.",
 };
 
 let cachedResources: ResourceDef[] | null = null;
@@ -463,9 +475,16 @@ async function getRules(rawTopic: unknown, rawTopics: unknown): Promise<ToolResu
   return res;
 }
 
-export async function buildPolishPassWithRules(args: Record<string, unknown> = {}): Promise<string> {
+export async function buildPolishPassWithRules(
+  args: Record<string, unknown> = {},
+  defaultIncludeRules = false,
+): Promise<string> {
   const pass = buildPolishPass(args);
-  if (args.includeRules !== true && args.includeRules !== "true") return pass;
+  const shouldBundle =
+    args.includeRules === true ||
+    args.includeRules === "true" ||
+    (defaultIncludeRules && args.includeRules !== false && args.includeRules !== "false");
+  if (!shouldBundle) return pass;
   const topics = activeRuleTopicsForPass(args);
   const docs: string[] = [];
   for (const t of topics) {
@@ -536,7 +555,7 @@ function runAuditCode(args: Record<string, unknown>): ToolResult {
 export async function callTool(name: string, args: Record<string, unknown>): Promise<ToolResult | null> {
   switch (name) {
     case "polish":
-      return text(await buildPolishPassWithRules(args));
+      return text(await buildPolishPassWithRules(args, true));
     case "get_rules":
       return getRules(args.topic, args.topics);
     case "audit_code":

@@ -97,7 +97,7 @@ async function dispatch(req: JsonRpcRequest): Promise<JsonRpcResponse | null> {
     case "prompts/get": {
       const name = typeof req.params?.name === "string" ? req.params.name : "";
       const args = (req.params?.arguments as Record<string, unknown>) ?? {};
-      const prompt = getPrompt(name, args);
+      const prompt = await getPrompt(name, args);
       return prompt ? ok(req.id, prompt) : err(req.id, INVALID_PARAMS, `Prompt not found: ${name}`);
     }
     case "resources/list":

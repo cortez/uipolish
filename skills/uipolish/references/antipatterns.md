@@ -23,6 +23,14 @@ breaks under real data.
 - **Uncontrolled `<textarea>` resize handles & clipped shadows:** leaving raw
   bidirectional browser resize grips on styled `<textarea>` fields, or cutting
   off card shadows, borders, and `:focus-visible` rings with `overflow: hidden`.
+- **Competing primary CTAs, flat contrast & badge soup:** placing two or more
+  solid primary-colored buttons in the same view/dialog, rendering titles,
+  descriptions, and timestamps at identical text contrast, or cramming 4+
+  colored pills onto every list row.
+- **Wrong control for choice count or save model:** hiding 2–3 mutually
+  exclusive choices behind a `<select>` dropdown instead of a 1-click segmented
+  control or radio group, mixing auto-saving toggle switches inside an
+  explicit-Save form, or left-aligning numeric/currency table columns.
 - **Duplicate actions, eyebrow clichés & `01 / 02 / 03` filler:** showing the
   same link or CTA twice in one view (e.g. header + footer on a single screen),
   repeating an eyebrow that echoes the heading beneath it, or stamping generic
@@ -64,9 +72,10 @@ breaks under real data.
   - Growing `border-width` (`1px → 2px`) on focus/active, bolding active/hovered
     tabs or menu items without reserving bold width, or missing `tabular-nums`
     on dynamic counts, prices, and timers.
-- **Silent async failures & inaudible updates:** stranding the user on a failed
-  step without `Retry` / fallback while preserving input, or flipping a Copy
-  icon without updating a mounted `role="status"` live region.
+- **Silent async failures, dead-end views & inaudible updates:** stranding the
+  user on a failed step without `Retry` / fallback while preserving input,
+  shipping detail sub-pages with no clear Back/breadcrumb return path, or
+  flipping a Copy icon without updating a mounted `role="status"` live region.
 
 ## 4. Broken-motion & loading traps
 
@@ -86,7 +95,7 @@ breaks under real data.
   recalculation), smearing transitions across a light/dark theme toggle, or
   sub-300ms spinner flashes.
 
-## 5. Adversarial stress-test matrix (`break-ui`) & mobile traps
+## 5. Adversarial stress-test matrix & mobile traps
 
 Never verify a component only with `"Jane Doe"` and 3 tidy rows. Stress-test
 every view against these exact edge cases before calling it done:
@@ -102,5 +111,5 @@ every view against these exact edge cases before calling it done:
   - `0` (three-beat empty state, no division-by-zero `NaN%`), `1` (`"1 item"`, never `"1 items"`), `$12,345,678.90`, `-42.5%`, `99 → 100` live ticks (`tabular-nums`), and 12 tags on one row (`+N` overflow).
   - 404 broken avatar URL (falls back to same-size initials box, never raw broken-image icon), `4000×200` panorama (`object-fit: cover`), and dark transparent logo on dark surface.
 - **Environment & mobile traps:**
-  - `320px–375px` viewport, `200%` browser zoom, dark mode, Windows High Contrast (`forced-colors: active`), and `user-select: none` mistakenly set on `body`.
-  - `100vh` / `100vw` bugs (use `100svh` static / `100dvh` overlays, `width: 100%`, `viewport-fit=cover` + `env(safe-area-inset-bottom)`), `< 16px` mobile inputs, `maximum-scale=1` zoom locks, blocked `onPaste`, and `z-index: 99999` sprawl (`10–50` layer scale).
+  - `320px–375px` viewport, `200%` browser zoom, dark mode, forced-colors High Contrast (`forced-colors: active`), and `user-select: none` mistakenly set on `body`.
+  - `100vh` / `100vw` bugs (use `100svh` static / `100dvh` overlays, `width: 100%`, `viewport-fit=cover` + `env(safe-area-inset-bottom)`), `< 16px` mobile inputs, `maximum-scale=1` zoom locks, blocked `onPaste`, leftover `Lorem ipsum`, and `z-index: 99999` sprawl (`10–50` layer scale).

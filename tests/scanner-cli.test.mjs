@@ -8,21 +8,29 @@ import { auditCode } from "../src/lib/scanner.mjs";
 
 const CLI = path.resolve("bin/uipolish.mjs");
 
-test("32-rule scanner catches new geometry, motion, and accessibility defects with zero false positives", () => {
+test("38-rule scanner catches geometry, motion, UX, and accessibility defects with zero false positives", () => {
   const sample = [
+    '<html className="scroll-smooth">',
+    "<style>",
     "body { user-select: none; }",
     ".card:hover { transition: transform 200ms ease-in; transform: translateY(-4px); }",
-    '<form onSubmit={save}>',
-    '  <input onPaste={(e) => e.preventDefault()} />',
-    '  <button onClick={addTag}>Add tag</button>',
-    '  <button onClick={close}><CloseIcon /></button>',
-    '  <a href="#" onClick={open}>More</a>',
-    '  <a href="/item"><button type="button">Delete</button></a>',
-    '  <div className="flex items-center h-9 px-3 rounded-lg">',
-    '    <input className="flex-1" />',
-    '    <kbd className="h-6 px-1.5 rounded">⌘K</kbd>',
-    "  </div>",
-    "</form>",
+    "</style>",
+    '<div className="backdrop-blur-3xl">',
+    "  <p>Lorem ipsum dolor sit amet</p>",
+    '  <div role="button" onClick={toggle}>Menu</div>',
+    "  <form onSubmit={save}>",
+    '    <input placeholder="Email" onPaste={(e) => e.preventDefault()} />',
+    "    <button onClick={addTag}>Add tag</button>",
+    '    <button onClick={close} className="px-4 py-1.5"><CloseIcon /></button>',
+    '    <a href="#" onClick={open}>More</a>',
+    '    <a href="/item"><button type="button">Delete</button></a>',
+    '    <div className="flex items-center h-9 px-3 rounded-lg">',
+    '      <input aria-label="Search" className="flex-1" />',
+    '      <kbd className="h-6 px-1.5 rounded">⌘K</kbd>',
+    "    </div>",
+    "  </form>",
+    "</div>",
+    "</html>",
   ].join("\n");
 
   const rules = new Set(auditCode(sample).map((f) => f.rule));
@@ -32,6 +40,12 @@ test("32-rule scanner catches new geometry, motion, and accessibility defects wi
     "no-ease-in-ui",
     "no-ungated-hover-transform",
     "no-blocked-paste",
+    "no-unlabeled-input",
+    "no-fake-button-missing-keyboard",
+    "no-non-square-icon-button",
+    "no-placeholder-lorem-copy",
+    "no-heavy-backdrop-blur",
+    "no-scroll-smooth-unreduced",
     "no-form-button-missing-type",
     "no-icon-button-missing-label",
     "no-hash-button-link",
@@ -41,21 +55,33 @@ test("32-rule scanner catches new geometry, motion, and accessibility defects wi
     assert.ok(rules.has(expected), `expected rule ${expected} in [${[...rules].join(", ")}]`);
   }
 
-  // Inline uipolish-ignore suppresses targeted or full-line findings
+  // Inline uipolish-ignore and clean patterns produce zero false positives
   const suppressed = [
     "// uipolish-ignore no-100vh",
     ".hero { min-height: 100vh; }",
-    '<div className="flex items-center h-9 px-3 pe-1.5 rounded-xl"><kbd className="h-6 rounded-md">⌘K</kbd></div>',
-    '<form onSubmit={save}><button>Save changes</button><button type="button" onClick={cancel} aria-label="Close"><CloseIcon /></button></form>',
+    '<html className="scroll-smooth motion-reduce:scroll-auto">',
+    '<div className="backdrop-blur-md flex items-center h-9 px-3 pe-1.5 rounded-xl">',
+    '  <label><input type="email" /></label>',
+    '  <kbd className="h-6 rounded-md">⌘K</kbd>',
+    "</div>",
+    '<form onSubmit={save}><button>Save changes</button><button type="button" onClick={cancel} aria-label="Close" className="size-9"><CloseIcon /></button></form>',
+    "</html>",
   ].join("\n");
   assert.deepEqual(auditCode(suppressed), []);
 });
 
-test("uipolish CLI scans own src/ cleanly with zero findings", () => {
+test("uipolish CLI scans own src/ cleanly with zero findings and detects stack + inventory", () => {
   const out = execFileSync(process.execPath, [CLI, "src", "--json"], { encoding: "utf8" });
   const parsed = JSON.parse(out);
   assert.ok(parsed.filesScanned >= 10);
+  assert.ok(parsed.stack.includes("Next.js"));
+  assert.ok(parsed.inventory.primitives.length >= 2);
+  assert.ok(parsed.inventory.routes.length >= 2);
   assert.deepEqual(parsed.findings, []);
+
+  const summary = execFileSync(process.execPath, [CLI, "src", "--summary"], { encoding: "utf8" });
+  assert.match(summary, /Detected stack:.*Next\.js/);
+  assert.match(summary, /Shared primitives \(polish first\):/);
 });
 
 test("uipolish init configures .mcp.json and local skill files without overwriting existing servers", () => {
@@ -84,12 +110,13 @@ test("uipolish init configures .mcp.json and local skill files without overwriti
   }
 });
 
-test("uipolish --prompt outputs a pasteable agent prompt with detected findings", () => {
+test("uipolish --prompt outputs a pasteable single-run agent prompt with inventory and findings", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "uipolish-prompt-"));
   try {
     writeFileSync(path.join(dir, "Card.tsx"), '<div onClick={open} className="h-screen">Open</div>\n');
     const out = execFileSync(process.execPath, [CLI, dir, "--prompt"], { encoding: "utf8" });
     assert.match(out, /https:\/\/uipolish\.com\/mcp/);
+    assert.match(out, /Project inventory:/);
     assert.match(out, /no-clickable-div/);
     assert.match(out, /no-100vh/);
   } finally {

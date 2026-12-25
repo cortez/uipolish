@@ -4,19 +4,28 @@ Goal: effortless visual separation, WCAG AA contrast in every theme, exact
 concentric corner geometry, and restrained depth, working strictly inside the
 project's own palette, border style, and corner personality.
 
-## 1. Contrast & color restraint
+## 1. Visual hierarchy, contrast & color restraint
 
-- **WCAG AA in every theme:** body text must hold `>= 4.5:1` contrast against
-  its rendered background; large text (`>= 24px` or `>= 18.66px` bold), icons,
-  input borders, focus indicators, and active state cues must hold `>= 3:1` in
-  both light and dark modes.
+- **One primary focal action per surface:** give each screen, dialog, or card
+  header at most **one** high-contrast primary-filled CTA. Step sibling actions
+  down to secondary/outline or ghost treatments, and keep inline destructive
+  triggers calm (neutral/muted until hovered or inside an explicit confirmation
+  step) so screens never turn into competing colored buttons.
+- **Three-tier text contrast hierarchy (all WCAG AA):** avoid rendering titles,
+  descriptions, and metadata at identical opacity. Separate primary foreground
+  (titles, key values, body prose), secondary muted foreground (supporting
+  descriptions, field hints), and tertiary subtle foreground (timestamps, counts,
+  breadcrumbs)—while holding `>= 4.5:1` contrast for body text and `>= 3:1` for
+  large text (`>= 24px` or `>= 18.66px` bold), icons, input borders, focus
+  indicators, and active cues in every theme.
 - **Eliminate hardcoded colors:** replace raw `#fff`, `#000`, and single-theme
   grays inside components with the project's semantic tokens (canvas, surface,
   foreground, muted, border, accent, success, warning, danger).
-- **Accent & status discipline:** use one primary accent for primary actions and
-  selected controls; reserve semantic green, amber, and red strictly for
-  success, warning, and danger. Never rely on color alone to convey status: pair
-  it with an icon, label, or shape change.
+- **Accent, status & badge discipline:** use one primary accent for primary
+  actions and selected controls; reserve semantic green, amber, and red strictly
+  for success, warning, and danger (capping colored pills to what genuinely aids
+  scanning rather than decorating every column). Never rely on color alone to
+  convey status: pair it with an icon, label, or shape change.
 - **Smooth perceptual steps & clean gradients:** when deriving hover/active
   shades or tints, prefer `oklch()` or `color-mix(in oklch, ...)` so lightness
   steps stay uniform without muddy hue drift (avoid washed-out low-opacity

@@ -4,14 +4,16 @@ Run these yes/no checks over **every** route, modal, and component in scope
 before calling a polish sweep done. Fix every "no"—including `LOW` visual and
 geometric details—before reporting.
 
-## Brand & consolidation
+## Brand, hierarchy & consolidation
 
-1. Did we inspect every view and component in scope (not just a few grep hits)
-   while preserving the project's brand palette, fonts, corner personality, and
+1. Did we complete the entire pass across shared primitives **and** every route,
+   modal, form, and table in scope (never stopping after 1–2 sample files) while
+   preserving the project's brand palette, fonts, corner personality, and
    component library? (foundations)
 2. Were duplicated or hand-rolled UI primitives, repeated literal values,
-   box-in-a-box double containers, and duplicate actions or echoed copy in the
-   same view consolidated or removed? (foundations, spacing, antipatterns)
+   box-in-a-box double containers, competing primary CTAs (at most one primary
+   CTA per surface), and duplicate actions or echoed copy in the same view
+   consolidated or removed? (foundations, surfaces, spacing, antipatterns)
 
 ## Geometry, padding & surfaces
 
@@ -26,15 +28,16 @@ geometric details—before reporting.
    (spacing, surfaces)
 5. Do all buttons, inputs, selects, switches, and `1 : 1` square/circle
    icon-only buttons sharing a header, toolbar, or row share one exact pixel
-   height, align to shared outer column edges, keep `<textarea>` resize handles
-   tamed (`resize: none`), and avoid `overflow: hidden` clipping shadows or
-   rings? (spacing, surfaces)
-6. Does every text, icon, and UI border meet WCAG AA contrast in every shipped
-   theme, using surface lightness (not dark drop shadows) for dark-mode
-   elevation and pure neutral `1px` inner outlines on edge-bleeding images?
-   (surfaces)
+   height, align to shared outer column edges, right-align numeric/currency
+   table columns (`tabular-nums`), keep `<textarea>` resize handles tamed
+   (`resize: none`), bound tall modal bodies (`max-height` + scrollable body),
+   and avoid `overflow: hidden` clipping shadows or rings? (spacing, surfaces)
+6. Does every surface show a clear three-tier text contrast hierarchy (primary,
+   secondary, tertiary) meeting WCAG AA contrast in every shipped theme, using
+   surface lightness (not dark drop shadows) for dark-mode elevation and pure
+   neutral `1px` inner outlines on edge-bleeding images? (surfaces)
 
-## Zero CLS & async states
+## Zero CLS, UX flows & async states
 
 7. Is initial-load and hydration CLS zero: matched webfont fallbacks, explicit
    `width`/`height` or `aspect-ratio` on every `<img>`, `<video>`, inline
@@ -48,9 +51,11 @@ geometric details—before reporting.
    and zero hover lift/scale on cards or images? (states, antipatterns)
 9. Does every async fetch and mutation handle idle, loading (delayed `~300ms`,
    held `>= 400ms`), done, and failed with retry/fallback without stranding the
-   user or discarding input, reflect filter/tab/search state in the URL, and do
-   empty states give a clear title, guidance, and action (or "Clear filters")?
-   (states)
+   user or discarding input, pick the right control for choice count and save
+   model (switches vs checkboxes, segmented controls for 2–4 options), trim
+   search queries with one-click clear + `Escape`, sync filter/tab/search state
+   to the URL, provide clear Back/breadcrumb wayfinding on detail screens, and
+   give empty states a clear title, guidance, and action? (states)
 10. Do form errors validate on blur/submit (clearing immediately on fix), focus
     the first invalid field, wire `aria-invalid` + `aria-describedby`, allow
     paste everywhere, warn on unsaved multi-field edits, keep one consistent
@@ -67,17 +72,17 @@ geometric details—before reporting.
 12. Does every interactive element use native `<button>` or `<a>` (with `type="button"`
     in forms, zero nested interactives, click/keyboard alternatives for every
     gesture, and zero hover/pointer styles on static elements), with crisp,
-    unobscured `:focus-visible` (`>= 3:1`), `aria-label` on icon controls, `alt`
-    on images, modal `inert` focus traps + `Escape` restore, and mounted
-    `role="status"` announcements? (foundations, accessibility, antipatterns)
+    unobscured `:focus-visible` (`>= 3:1`), explicit labels on every input and
+    icon control, `alt` on images, modal `inert` focus traps + `Escape` restore,
+    and mounted `role="status"` announcements? (foundations, accessibility, antipatterns)
 13. Does the layout hold down to `320–375px` mobile and `200%` zoom with zero
     horizontal scroll, `100svh`/`100dvh`, `viewport-fit=cover` +
     `env(safe-area-inset-*)`, dual light/dark `theme-color`, `>= 40×40px` touch
     targets (`touch-action: manipulation`, `user-select: none` on controls only,
     never on `body`), `>= 16px` touch inputs (`autocomplete` + `inputMode`),
-    `@media (hover: hover) and (pointer: fine)` gating, and adversarial
-    `break-ui` data (60-char emails/URLs, CJK/RTL `dir="auto"`, ZWJ emoji
-    graphemes, `0`/`999,999+`, 404 avatars)? (spacing, accessibility, antipatterns)
+    `@media (hover: hover) and (pointer: fine)` gating, and adversarial stress
+    data (60-char emails/URLs, CJK/RTL `dir="auto"`, ZWJ emoji graphemes,
+    `0`/`999,999+`, 404 avatars)? (spacing, accessibility, antipatterns)
 
 ## Fail-safe motion
 

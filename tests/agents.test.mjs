@@ -511,14 +511,29 @@ describe("MCP", () => {
 
     const bundledPass = await rpc("tools/call", {
       name: "polish",
-      arguments: { focus: ["motion"], includeRules: true },
+      arguments: { focus: ["motion"] },
     });
     assert.equal(bundledPass.result.isError, undefined);
     assert.match(bundledPass.result.content[0].text, /## Bundled craft rules \(motion, details\)/);
     assert.doesNotMatch(bundledPass.result.content[0].text, /--ui-/);
+
+    const outlineOnly = await rpc("tools/call", {
+      name: "polish",
+      arguments: { focus: ["motion"], includeRules: false },
+    });
+    assert.equal(outlineOnly.result.isError, undefined);
+    assert.doesNotMatch(outlineOnly.result.content[0].text, /## Bundled craft rules/);
   });
 
-  test("exposes MCP slash prompts and rule resources", async () => {
+  test("exposes MCP slash prompts and rule resources with zero external name or token leakage", async () => {
+    const bannedNames = /\b(emil|kowalski|rauno|freiberg|jakub|krehel|koen|vaul|sonner|break-ui|fix-layout-shift|TextMorph)\b/i;
+
+    for (const path of ["/skill.md", "/rules.md", "/docs/polish.md", "/llms-full.txt"]) {
+      const body = await (await get(path)).text();
+      assert.doesNotMatch(body, bannedNames, `${path} should not mention external names or internal component identifiers`);
+      assert.doesNotMatch(body, /--ui-/, `${path} should not leak --ui-* tokens`);
+    }
+
     const prompts = await rpc("prompts/list", {});
     assert.deepEqual(
       prompts.result.prompts.map((p) => p.name),
@@ -535,6 +550,7 @@ describe("MCP", () => {
     );
     const gotPrompt = await rpc("prompts/get", { name: "review", arguments: { scope: "nav" } });
     assert.match(gotPrompt.result.messages[0].content.text, /^# UI Polish review/m);
+    assert.match(gotPrompt.result.messages[0].content.text, /## Bundled craft rules/);
     const diffPrompt = await rpc("prompts/get", { name: "review-diff", arguments: { base: "main" } });
     assert.match(diffPrompt.result.messages[0].content.text, /git diff --name-only main\.\.\.HEAD/);
     assert.match(diffPrompt.result.messages[0].content.text, /# UI Polish review/);
@@ -543,12 +559,14 @@ describe("MCP", () => {
     const motionPrompt = await rpc("prompts/get", { name: "polish-motion", arguments: { scope: "sidebar" } });
     assert.match(motionPrompt.result.messages[0].content.text, /### 8\. Motion/);
     const stressPrompt = await rpc("prompts/get", { name: "stress-test", arguments: { scope: "/members" } });
-    assert.match(stressPrompt.result.messages[0].content.text, /break-ui/);
+    assert.match(stressPrompt.result.messages[0].content.text, /Adversarial stress-test matrix/);
+    assert.doesNotMatch(stressPrompt.result.messages[0].content.text, bannedNames);
 
     const resources = await rpc("resources/list", {});
     assert.ok(resources.result.resources.some((r) => r.uri === "uipolish://rules/motion"));
     const readRes = await rpc("resources/read", { uri: "uipolish://rules/motion" });
     assert.match(readRes.result.contents[0].text, /^# Motion & microinteractions/m);
     assert.doesNotMatch(readRes.result.contents[0].text, /--ui-/);
+    assert.doesNotMatch(readRes.result.contents[0].text, bannedNames);
   });
 });

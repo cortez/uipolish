@@ -47,12 +47,12 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     id: "inventory",
     number: 1,
     title: "Inventory",
-    summary: "Build a complete route and component ledger, map tokens and themes, and close global CSS gaps.",
+    summary: "Run a baseline static scan, build a complete route and component ledger, map tokens and themes, and close global CSS gaps.",
     rules: ["foundations"],
     checks: [
-      "Build an explicit file ledger of every route, page, modal/sheet, toolbar, card, and shared UI primitive in scope—read their actual markup and styles rather than relying on a few regex greps.",
-      "Detect the framework, component library (shadcn/ui, Radix, Base UI, React Aria, Headless UI, MUI, or custom), styling system (CSS modules, Tailwind, CSS variables, styled system), existing tokens, and whether a local dev server or browser tool is available for live DOM inspection.",
-      "Identify duplicated, hand-rolled, or one-off UI controls (buttons, inputs, selects, dialogs, menus, tabs, segmented controls, tables, toasts, tooltips, badges) and redundant box-in-a-box container wrappers.",
+      "Build an explicit file ledger of every route, layout, page, modal/sheet, form, table, toolbar, card, and shared UI primitive in scope—read their actual markup and styles rather than relying on a few regex greps, and run a baseline static scan (`npx github:cortez/uipolish` or batch `audit_code({ files })`) to queue every deterministic defect upfront.",
+      "Detect the framework, component library (Radix, Base UI, React Aria, Headless UI, MUI, or custom primitives), styling system (CSS modules, Tailwind, CSS variables, styled system), existing tokens, and whether a local dev server or browser tool is available for live DOM inspection.",
+      "Identify duplicated, hand-rolled, or one-off UI controls (buttons, inputs, selects, dialogs, menus, tabs, segmented controls, tables, toasts, tooltips, badges), redundant box-in-a-box container wrappers, and views with competing primary CTAs.",
       "Check light/dark theme setup, pre-paint theme script (zero reload flash), dual light/dark `<meta name=\"theme-color\">`, Windows dark-mode native `<select>` colors, and global CSS hygiene.",
     ],
     fixes: [
@@ -64,34 +64,34 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     id: "consolidate",
     number: 2,
     title: "Consolidate UI primitives",
-    summary: "Unify one-off controls and double containers into canonical shared components and tokens.",
+    summary: "Upgrade shared primitives first for app-wide leverage, collapse double containers, and establish one primary CTA per surface.",
     rules: ["foundations", "surfaces"],
     checks: [
       "Find duplicated implementations of the same primitive (ad-hoc buttons, mismatched select triggers, inconsistent cards, custom modals without focus traps, hand-rolled menus or tabs) across the ledger.",
-      "Find box-in-a-box double containers (bordered card nested inside another bordered wrapper) and repeated literal colors, radii, border weights, shadows, and durations.",
+      "Find box-in-a-box double containers (bordered card nested inside another bordered wrapper), screens or dialogs with multiple competing primary-filled buttons, and repeated literal colors, radii, border weights, shadows, and durations.",
     ],
     fixes: [
-      "Consolidate duplicate or one-off controls into the project's own canonical shared components, standardizing shared control heights (`32px`, `36px`, `40px`, or `44px`) and `1 : 1` square/circle icon-only buttons (`width === height`).",
-      "Collapse redundant double containers where a single surface or whitespace carries grouping, preserve the project's palette, fonts, and corner style, and delete dead duplicate styles left behind.",
+      "Polish canonical shared primitives first so every screen upgrades simultaneously—standardizing shared control heights (`32px`, `36px`, `40px`, or `44px`), `1 : 1` square/circle icon-only buttons (`width === height`), `:focus-visible` rings, and tactile `:active` feedback.",
+      "Establish clear action hierarchy (at most one primary-filled CTA per view/dialog, stepping sibling actions down to secondary/outline/ghost and keeping inline destructive triggers calm until hovered/confirmed), collapse redundant double containers where a single surface or whitespace carries grouping, and delete dead duplicate styles.",
     ],
   },
   {
     id: "layout",
     number: 3,
     title: "Layout, spacing and alignment",
-    summary: "Fix concentric radii, 3-sided nested insets, uniform container paddings, sibling heights and shared edges.",
+    summary: "Fix concentric radii, 3-sided nested insets, uniform paddings, sibling heights, data table alignment and bounded dialogs.",
     rules: ["spacing", "surfaces"],
     checks: [
       "Audit every nested rounded pair (card → inner panel/image, modal → callout, menu/popover → item, segmented track → active pill, input/pill → trailing button or `<kbd>`) for concentric math: `innerRadius = max(0px, outerRadius - inset)` when inset `<= 24px` (pill inside pill stays pill). Flag every matching parent/child radius (e.g. `rounded-xl` inside `rounded-xl p-3`).",
       "Check trailing/leading chips, `<kbd>` shortcuts, and action buttons inside inputs, search bars, and pills for equal 3-sided inset clearance: top, bottom, and outer-edge inline gap must match (`inlineInset = (outerHeight - innerHeight) / 2`, never `6px` top/bottom with `12px` trailing padding).",
       "Check container padding uniformity and scale rhythm: off-grid literals (`11px`, `13px`, `15px`, `17px`, `22px`), random padding drift across sibling cards/rows/modals (`p-3` vs `p-5` vs `px-4 py-6`), broken grouping ratios (inner gap must be `<=` half outer gap), and sibling margin leaks.",
-      "Check pixel-exact height parity across buttons, inputs, selects, switches, and `1 : 1` icon triggers sharing a row/toolbar, shared outer column edges between headers/toolbars and content grids, equal stretched card heights in grid rows, optical icon padding, zero dead zones between checkboxes/radios and their `<label>`, and raw `<textarea>` resize handles.",
+      "Check pixel-exact height parity across buttons, inputs, selects, switches, and `1 : 1` icon triggers sharing a row/toolbar, page header alignment against outer content column edges, data table column alignment (text left, numeric/currency/percentage right-aligned with `tabular-nums`), bounded modal body scrolling (`max-height: min(85dvh, 720px)`), equal stretched grid card heights, optical icon padding, zero dead zones between checkboxes/radios and their `<label>`, and raw `<textarea>` resize handles.",
     ],
     fixes: [
       "Align every nested corner pair to exact concentric math (`outerRadius = innerRadius + inset`, e.g. `16px` card + `8px` pad → `8px` inner; `14px` menu + `6px` pad → `8px` item; `12px` track + `4px` pad → `8px` pill), recalculating radii whenever padding changes.",
       "Match inline-end (or inline-start) padding on bars holding inner buttons, badges, or `<kbd>` hints to `(outerHeight - innerHeight) / 2` so all three outer gaps match visually.",
       "Snap off-scale paddings and gaps to the project's 4px/8px scale, standardize sibling card/modal/row paddings to one clean tier, replace per-child margins with parent `gap`, and set prose heading space before to `2–3×` space after.",
-      "Equalize control heights in shared rows (`width === height` on icon-only buttons), stretch grid cards evenly, align headers/toolbars to content column edges, trim icon-side button inline padding by `2–4px`, merge checkbox/radio + label hit areas, and set `resize: none` (with auto-grow or clean vertical bounds) on styled `<textarea>` fields.",
+      "Equalize control heights in shared rows (`width === height` on icon-only buttons), right-align numeric/currency table columns (matching `<th>` and `<td>` with opaque sticky headers), bound tall modal bodies (`overflow-y: auto; overscroll-behavior: contain` with pinned header/footer), stretch grid cards evenly, align headers/toolbars to content column edges, trim icon-side button inline padding by `2–4px`, merge checkbox/radio + label hit areas, and set `resize: none` on styled `<textarea>` fields.",
     ],
   },
   {
@@ -117,17 +117,17 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     id: "color",
     number: 5,
     title: "Color, contrast and theming",
-    summary: "Check surface separation, WCAG AA contrast, dark-mode lightness elevation, unclipped shadows and image outlines.",
+    summary: "Establish three-tier text contrast hierarchy, WCAG AA contrast, dark-mode lightness elevation, unclipped shadows and image outlines.",
     rules: ["surfaces"],
     checks: [
-      "Verify body text meets WCAG AA contrast (`>= 4.5:1`) and large text, icons, input borders and focus rings meet `>= 3:1` in every theme the project ships.",
-      "Check page-vs-surface separation, dark-mode physics (elevated surfaces step slightly lighter in dark mode with crisp borders, never muddy dark drop shadows), neutral gray text sitting awkwardly on saturated colored fills, and parent `overflow: hidden` wrappers that slice off card shadows or rounded borders.",
+      "Verify clear three-tier text contrast hierarchy (primary titles/values, secondary descriptions, tertiary timestamps/metadata) where body text meets WCAG AA (`>= 4.5:1`) and large text, icons, input borders and focus rings meet `>= 3:1` in every theme.",
+      "Check page-vs-surface separation, dark-mode physics (elevated surfaces step slightly lighter in dark mode with crisp borders, never muddy dark drop shadows), neutral gray text sitting awkwardly on saturated colored fills, heavy `backdrop-filter` blurs (`>= 24px`), and parent `overflow: hidden` wrappers that slice off card shadows or rounded borders.",
       "Hunt for hardcoded `#fff`, `#000`, single-theme grays, washed-out low-opacity yellow hover fills, muddy sRGB gradient midpoints, or screenshots/avatars whose light or dark edges bleed into matching backgrounds.",
-      "Check accent and status color restraint: one primary accent for emphasis/selected states, semantic green/amber/red reserved strictly for status (never conveyed by color alone).",
+      "Check accent, status, and badge restraint: one primary accent for emphasis/selected states, semantic green/amber/red reserved strictly for status (never conveyed by color alone, and avoiding noisy 4+ colored badge soup per row).",
     ],
     fixes: [
-      "Replace hardcoded colors with semantic theme tokens, strip dark-mode drop shadows in favor of surface lightness steps, tint secondary text on colored fills from that hue, interpolate multi-hue gradients `in oklab`/`in oklch`, unclip sliced card shadows/borders, and ensure `color-scheme` and `::selection` match the active theme.",
-      "Raise contrast on muted text, placeholders, status badges and control borders that fall below AA in either theme.",
+      "Establish distinct primary/secondary/tertiary foreground tiers within AA contrast, replace hardcoded colors with semantic theme tokens, strip dark-mode drop shadows in favor of surface lightness steps, tint secondary text on colored fills from that hue, interpolate multi-hue gradients `in oklab`/`in oklch`, cap backdrop blurs (`8–16px` with opaque reduced-transparency fallback), unclip sliced card shadows/borders, and sync `color-scheme` and `::selection`.",
+      "Raise contrast on muted text, placeholders, status badges and control borders that fall below AA in either theme, and demote decorative pills to quiet neutral chips.",
       "Add a subtle `1px` pure-neutral inner outline (`oklch(0 0 0 / 0.08)` light, `oklch(1 0 0 / 0.1)` dark, `outline-offset: -1px`) on screenshots, thumbnails and avatars.",
     ],
   },
@@ -135,35 +135,35 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     id: "states",
     number: 6,
     title: "States (loading, empty, error, disabled)",
-    summary: "Eliminate load, hydration and post-interaction CLS across media, skeletons, buttons, modals and all four async states.",
+    summary: "Eliminate load and interaction CLS, upgrade control selection, search/form ergonomics, URL state, wayfinding and all four async states.",
     rules: ["states", "details"],
     checks: [
       "Audit load and hydration CLS: `<img>`, `<video>`, or inline `<svg>` missing intrinsic `width`/`height` or `aspect-ratio`; avatar `<img>` sized without sizing its wrapper; skeletons sized to `font-size` instead of full `line-height`; filter/sort refetches collapsing lists to a tiny spinner; or `if (!mounted) return null` client hydration pops.",
       "Audit post-interaction CLS: buttons resizing when swapping labels (`Save` → spinner, `Copy` → `Copied`), `1px → 2px` focus/active border jumps, active/hovered tabs or menu items shifting neighbors when bolded, conditionally revealed buttons (`Continue`), counts, or inline errors jumping inputs while typing, prepended items jumping scroll position, and autocompletes/dropdowns rendered in-flow inside modals (resizing the modal on every keystroke).",
-      "Audit every async fetch, clipboard copy, and mutation for all four states (idle, `~300ms`-delayed pending, done, and non-stranding failed state with `Retry` or manual fallback), URL query-param sync for tabs/filters/search, bare 'No data' / '0 results' empty views, and unexplained disabled buttons.",
-      "Check forms for keystroke-by-keystroke premature error nagging, blocked paste on password/OTP fields, unguarded dirty-form navigation, vague messages ('Invalid input'), or lost user input on failure.",
+      "Audit UX control selection, search, and wayfinding: auto-saving switches mixed inside explicit-Save forms (use checkboxes in forms, switches for instant preferences), 2–4 visible options hidden behind a dropdown instead of a 1-click segmented control/radio group, search bars missing whitespace trimming or one-click clear (`×` + `Escape`), tabs/filters/search missing URL query-param sync, detail sub-pages missing clear Back/breadcrumb return paths, bare 'No data' empty views, and async actions missing any of the four states (idle, `~300ms`-delayed pending, done, non-stranding failed state with `Retry`).",
+      "Check forms for ungrouped 6+ field walls, keystroke-by-keystroke premature error nagging, blocked paste on password/OTP fields, unguarded dirty-form navigation, vague messages ('Invalid input'), or lost user input on failure.",
     ],
     fixes: [
       "Zero out load/hydration CLS: set explicit dimensions or `aspect-ratio` on every `<img>`, `<svg>`, `<video>`, and avatar wrapper, match skeleton bars to full `line-height` (or `<Row loading />`), preserve previous list data while filtering/sorting (`keepPreviousData`), fix table column widths, and replace `if (!mounted) return null` with same-size server-safe shells.",
       "Zero out interaction CLS: delay spinners `~300ms` (hold `>= 400ms`), lock button width via `1 / 1` CSS grid cell stacking (`visibility: hidden`), reserve space or anchor conditional buttons/errors/counts out of tight flow, float modal autocompletes/menus via `position: absolute` or portals, preserve `scrollTop` on prepend, use `box-shadow`/`outline` instead of `border-width` changes, and reserve bold tab width (or keep `font-weight` constant).",
-      "Cover empty, URL, and error states cleanly: reflect filter/tab/search state in the URL, replace bare empties with title + guidance + primary action (or 'Clear filters' echoing the query), validate on blur/submit (clearing immediately on fix, focusing first invalid field), wire `aria-invalid` + `aria-describedby`, preserve input with `Retry`/fallback, offer optimistic `Undo` where safe, support `Cmd/Ctrl+Enter` on composers, and explain any disabled state nearby.",
+      "Upgrade UX flows, empty states, and errors: match controls to choice count and save model, group multi-field forms into scannable single-column sections, trim search queries and add clear (`×` + `Escape`) + one-click Copy on read-only URLs/IDs, sync filter/tab/search state to the URL, add clear Back/breadcrumb wayfinding (`aria-current=\"page\"` on active nav), replace bare empties with title + guidance + primary action (or 'Clear filters'), validate on blur/submit (clearing immediately on fix, focusing first invalid field, wiring `aria-invalid` + `aria-describedby`), preserve input with `Retry`/fallback, support `Cmd/Ctrl+Enter` on composers, and explain any disabled state nearby.",
     ],
   },
   {
     id: "accessibility",
     number: 7,
     title: "Focus, keyboard and accessibility",
-    summary: "Fix native semantics, `:focus-visible`, focus traps, roving keyboard nav, form hints and live regions.",
+    summary: "Fix native semantics, unlabeled inputs, `:focus-visible`, focus traps, roving keyboard nav, form hints and live regions.",
     rules: ["accessibility", "antipatterns"],
     checks: [
-      "Find clickable `<div>`/`<span>` elements, `<a href=\"#\">` action links, `<button>` elements inside forms missing `type=\"button\"`, and nested interactives (button inside clickable card, link inside link).",
+      "Find clickable `<div>`/`<span>` elements (including `role=\"button\"` missing `tabIndex={0}` or `Enter`/`Space` key handlers), `<a href=\"#\">` action links, `<button>` elements inside forms missing `type=\"button\"`, unlabeled `<input>` fields (placeholder-only without `<label>` or `aria-label`), and nested interactives (button inside clickable card, link inside link).",
       "Verify every interactive control has an un-animated, un-clipped, un-obscured `:focus-visible` indicator (`>= 3:1`, `scroll-padding-top` clearing sticky headers) on every surface.",
       "Check keyboard and gesture flows: natural tab order (zero positive `tabindex`), dialogs/drawers marking background `inert`, closing on `Escape` and restoring trigger focus, roving Arrow-key nav on tabs/menus/radios, click + keyboard equivalents for every swipe/drag gesture, and keyboard access on `overflow-x: auto` tables/code.",
       "Check form `<label htmlFor>`, `autocomplete`, mobile `inputMode` / `enterKeyHint`, icon-only `aria-label`, image `alt`, single `<h1>` heading hierarchy, `role=\"status\"` live announcements, `@media (forced-colors: active)` (`border: 1px solid transparent` on shadow-only cards/controls), and `200%` zoom.",
     ],
     fixes: [
       "Convert clickable `<div>`/`<span>` and `<a href=\"#\">` elements to native `<button type=\"button\">` or `<a href>` and untangle nested card actions using a stretched primary link (`::after { inset: 0 }`).",
-      "Add crisp `:focus-visible` rings (fixing any `overflow: hidden` clipping or sticky-header overlap), `aria-label` on icon buttons, `autocomplete` + `inputMode` on inputs, tap/keyboard alternatives for drag/swipe gestures, and mounted `role=\"status\"` announcements for silent updates.",
+      "Wire every `<input>` to an explicit `<label htmlFor>` (or `aria-label` on self-evident search/filter bars), add crisp `:focus-visible` rings (fixing any `overflow: hidden` clipping or sticky-header overlap), `aria-label` on icon buttons, `autocomplete` + `inputMode` on inputs, tap/keyboard alternatives for drag/swipe gestures, and mounted `role=\"status\"` announcements for silent updates.",
       "Fix modal/drawer focus trapping, background `inert` + `overscroll-behavior: contain`, `Escape` dismissal, and exact trigger focus restoration.",
     ],
   },
@@ -177,12 +177,12 @@ export const POLISH_STEPS: readonly PolishStep[] = [
       "Check restraint first: remove animations on 100+/day keyboard actions (command palettes, keyboard shortcuts) and right-click context-menu entrances (`0ms`), strip hover lifts/scales from static cards, table rows, dropdown triggers, and images, and never double-animate a container and its children.",
       "Audit broken or fragile motion: transitions declared only on `:hover`, `transition: all`, `@keyframes` or `isAnimating` locks on interruptible toggles, `ease-in` on entrances, layout-thrashing animations (`width`, `height`, `top`, `left`) or parent CSS-variable updates during drag, popovers scaling from `center` or `scale(0)`, closing overlays missing `pointer-events: none`, two chevron SVGs swapping harshly instead of one rotating, theme toggles smearing colors, or sliding indicators that fly from `(0, 0)` on mount or lose text contrast mid-slide.",
       "Identify flat, snapping interactive primitives that genuinely benefit from lightweight motion (segmented controls, tab bars, expandable disclosures/accordions, tiered sidebar groups, menus/popovers, drawers/toasts, toolbars with adjacent tooltips, `Copy` → `Check` buttons, and live counters).",
-      "Verify every CSS/JS animation and smooth-scroll rule honors `@media (prefers-reduced-motion: reduce)` and gates hover effects behind `@media (hover: hover) and (pointer: fine)`.",
+      "Verify every CSS/JS animation and `scroll-behavior: smooth` rule honors `@media (prefers-reduced-motion: reduce)` (`motion-reduce:scroll-auto`) and gates hover effects behind `@media (hover: hover) and (pointer: fine)`.",
     ],
     fixes: [
-      "Upgrade flat primitives selectively using fail-safe recipes from `details` that obey the Zero-Broken-Motion Contract (zero mount flash via static fallback until `data-ready` + next-frame `data-animate` or `initial={false}`, live `ResizeObserver` + `document.fonts.ready` sync with transitions paused on resize, smooth 5×/sec interruption, and zero CLS): concentric sliding tab/segmented pills (dual-layer `clip-path: inset(... round R)` when text color inverts, or `translate3d` background pill), `grid-template-rows: 0fr → 1fr` disclosures with a single rotating chevron SVG, `1 / 1` grid-stacked `blur(2px)` crossfade icon swaps (`Copy` → `Check`), and optional `TextMorph` counter/label swaps.",
+      "Upgrade flat primitives selectively using fail-safe recipes from `details` that obey the Zero-Broken-Motion Contract (zero mount flash via static fallback until `data-ready` + next-frame `data-animate` or `initial={false}`, live `ResizeObserver` + `document.fonts.ready` sync with transitions paused on resize, smooth 5×/sec interruption, and zero CLS): concentric sliding tab/segmented pills (dual-layer `clip-path: inset(... round R)` when text color inverts, or `translate3d` background pill), `grid-template-rows: 0fr → 1fr` disclosures with a single rotating chevron SVG, `1 / 1` grid-stacked `blur(2px)` crossfade icon swaps (`Copy` → `Check`), and optional character-anchored label morphs or rolling-digit counters.",
       "Follow the strict easing tree (`cubic-bezier(0.23, 1, 0.32, 1)` ease-out for enter/exit with faster exits, `cubic-bezier(0.22, 1, 0.36, 1)` glide for on-screen moves, `cubic-bezier(0.32, 0.72, 0, 1)` for drawers/sheets, never `ease-in`), declare exact-property CSS transitions on base selectors, add subtle `:active:not(:disabled)` press feedback (`scale(0.97–0.985)`, ideally on `::before`), anchor popovers/menus to `transform-origin` (`scale(0.96)` + `opacity: 0`, `pointer-events: none` on exit; modals stay centered; context menus open in `0ms`), write drag transforms directly to `el.style.transform` with velocity dismissal and pause toast timers on `document.hidden`, freeze transitions for one frame during theme switches, and implement `[data-instant]` `0ms` tooltip warmup.",
-      "Add `@media (prefers-reduced-motion: reduce)` overrides (and JS `matchMedia` guards) collapsing spatial travel and sliding pills into instant state changes or quiet opacity fades.",
+      "Add `@media (prefers-reduced-motion: reduce)` overrides (and JS `matchMedia` guards) collapsing spatial travel and sliding pills into instant state changes or quiet opacity fades and resetting `scroll-behavior: auto`.",
     ],
   },
   {
@@ -194,7 +194,7 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     checks: [
       "Test narrow mobile widths (`320–375px`) and wide monitors (`1920px+`) for horizontal page scroll, `100vw` (`w-screen`) scrollbar shifts, rigid widths `> 320px`, or missing `min-width: 0` on flex/grid children.",
       "Check for `100vh` clipping under mobile browser bars, `100dvh` causing mid-scroll reflow on static hero sections (where `100svh` belongs), missing `viewport-fit=cover` / `env(safe-area-inset-*)` on fixed chrome, missing `interactive-widget=resizes-content` on bottom-pinned composers, and sticky headers starving short screens.",
-      "Check touch hit areas (`< 40×40px`), `touch-action: manipulation` on controls, `touch-action: pan-y` on horizontal carousels, mobile input font sizes (`< 16px` triggers iOS focus zoom), and `maximum-scale=1` / `user-scalable=no` zoom locks.",
+      "Check touch hit areas (`< 40×40px`), `touch-action: manipulation` on controls, `touch-action: pan-y` on horizontal carousels, mobile input font sizes (`< 16px` triggers mobile browser focus zoom), and `maximum-scale=1` / `user-scalable=no` zoom locks.",
       "Check for sticky `:hover` styles on touch devices (missing `@media (hover: hover) and (pointer: fine)`), long-press text callouts on buttons, `user-select: none` mistakenly set on `body`, and actions hidden behind hover alone.",
     ],
     fixes: [
@@ -211,11 +211,11 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     rules: ["copy", "states"],
     checks: [
       "Check buttons, menus, and confirmation dialogs for vague labels ('OK', 'Submit', 'Yes', 'Confirm', 'Click here') or verb drift across a flow ('Publish' button → 'Success!' toast).",
-      "Check error messages, empty states, and pending indicators for raw status codes, developer jargon, apologies or cute filler ('Oops!'), generic 'Loading...', AI-slop clichés ('seamless', 'supercharge', 'elevate'), or decorative eyebrow/`01 02 03` filler copy.",
+      "Check error messages, empty states, and pending indicators for raw status codes, developer jargon, apologies or cute filler ('Oops!'), generic 'Loading...', leftover 'Lorem ipsum' placeholder text, AI-slop clichés ('seamless', 'supercharge', 'elevate'), or decorative eyebrow/`01 02 03` filler copy.",
       "Check count and date strings for `1 items` pluralization bugs, hardcoded number/date separators instead of `Intl`, `'0 seconds ago'` / raw `1970-01-01` timestamps, mixed Title Case vs sentence case, straight quotes/apostrophes, or ASCII `...` in UI prose.",
     ],
     fixes: [
-      "Use specific verb+noun labels ('Save changes', 'Delete API key', 'Send invite') that keep the same verb through pending and completed states ('Publish' → 'Publishing…' → 'Published'), with safe default focus on destructive confirmations, and cut echoed eyebrows or decorative filler.",
+      "Use specific verb+noun labels ('Save changes', 'Delete API key', 'Send invite') that keep the same verb through pending and completed states ('Publish' → 'Publishing…' → 'Published'), with safe default focus on destructive confirmations, and cut echoed eyebrows, placeholder 'Lorem ipsum', or decorative filler.",
       "Rewrite errors to state what failed and how to fix it without apologizing, name the active work in pending states ('Saving…', 'Searching…'), and format counts, currencies, and timestamps cleanly via `Intl.NumberFormat` / `Intl.DateTimeFormat` / `Intl.RelativeTimeFormat` (`0` / `1` / `n`).",
       "Standardize on sentence case and real typographic punctuation (`’`, `“`, `”`, `…`, `–`, `×`, non-breaking spaces in `10\u00A0MB` / `⌘\u00A0K`) in UI copy while keeping straight quotes in code.",
     ],
@@ -224,17 +224,17 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     id: "consistency",
     number: 11,
     title: "Consistency and cleanup",
-    summary: "Run an adversarial second-pass review over every view for missed micro-geometry, CLS, motion glitches and `break-ui` stress data.",
+    summary: "Run an adversarial second-pass review over every view for missed hierarchy, geometry, CLS, motion glitches and worst-case stress data.",
     rules: ["surfaces", "antipatterns", "checklist"],
     checks: [
-      "Adversarial second-pass audit across every file in your Step 1 ledger: re-verify concentric nested border-radii (`inner = outer - inset`), equal 3-sided insets on inner chips/buttons/`<kbd>`, uniform sibling card/row paddings, exact row control heights (`width === height` on icon buttons), and zero remaining box-in-a-box double containers.",
+      "Adversarial second-pass audit across every file in your Step 1 ledger: re-verify single-primary-CTA hierarchy, three-tier text contrast, concentric nested border-radii (`inner = outer - inset`), equal 3-sided insets on inner chips/buttons/`<kbd>`, uniform sibling card/row paddings, right-aligned numeric table columns, exact row control heights (`width === height` on icon buttons), and zero remaining box-in-a-box double containers.",
       "Check icon stroke weights, optical sizing beside text, `flex-shrink: 0`, mixed icon sets, doubled `1px` border seams, and `overflow: hidden` clipping shadows, diacritics, or focus rings.",
-      "Hunt for affordance lies and redundant UI: duplicate links or CTAs shown twice in the same view (e.g. header + footer on one screen), hover/pointer/scale styles on static cards or images, `title` attributes hiding required info, or links indistinguishable from prose.",
-      "Interrupt every animation mid-flight (5× rapid clicks, `Escape` at 30% open, window resize, theme toggle, `prefers-reduced-motion: reduce`), batch-run `audit_code({ files })` (or `npx github:cortez/uipolish`) on all touched UI files, and stress-test against the `break-ui` edge-case matrix (compound/diacritic/CJK/RTL names, grapheme-safe ZWJ emoji initials, 60-char unbroken emails/URLs, 30-char German compounds, `0`/`1`/`$12,345,678.90`/`NaN` guards, 12+ tags, 404 avatars, `4000×200` panoramas, `z-index: 9999` sprawl, dead CSS).",
+      "Hunt for affordance lies and redundant UI: duplicate links or CTAs shown twice in the same view (e.g. header + footer on one screen), hover/pointer/scale styles on static cards or images, `title` attributes hiding required info, dead-end sub-pages without Back/breadcrumb navigation, or links indistinguishable from prose.",
+      "Interrupt every animation mid-flight (5× rapid clicks, `Escape` at 30% open, window resize, theme toggle, `prefers-reduced-motion: reduce`), batch-run `audit_code({ files })` (or `npx github:cortez/uipolish`) across all UI files to confirm zero static findings remain, and stress-test against the adversarial edge-case matrix (compound/diacritic/CJK/RTL names, grapheme-safe ZWJ emoji initials, 60-char unbroken emails/URLs, 30-char compounds, `0`/`1`/`$12,345,678.90`/`NaN` guards, 12+ tags, 404 avatars, `4000×200` panoramas, `z-index: 9999` sprawl, dead CSS).",
     ],
     fixes: [
-      "Fix every remaining `HIGH`, `MEDIUM`, and `LOW` craft defect uncovered in the second pass—never leave smaller concentric radius, padding, height-parity, or CLS glitches unaddressed.",
-      "Remove duplicate links/actions and echoed copy from the same view, strip false hover/scale affordances from static elements, harden containers and formatters against every `break-ui` edge case, replace `z-index: 9999` with a clean layer scale, and verify every item in `get_rules(\"checklist\")` is a firm yes.",
+      "Fix every remaining `HIGH`, `MEDIUM`, and `LOW` craft defect uncovered in the second pass—never leave smaller concentric radius, padding, height-parity, UX flow, or CLS glitches unaddressed.",
+      "Remove duplicate links/actions and echoed copy from the same view, strip false hover/scale affordances from static elements, harden containers and formatters against every worst-case stress fixture, replace `z-index: 9999` with a clean layer scale, and verify every item in `get_rules(\"checklist\")` is a firm yes.",
     ],
   },
   {
@@ -246,7 +246,7 @@ export const POLISH_STEPS: readonly PolishStep[] = [
     checks: [
       "Run project verification checks (typecheck, lint, tests, build).",
       "Whenever a local dev server or browser tool is available, inspect rendered views at `1440px` desktop and `375px` mobile: check computed `borderRadius` vs `padding` on nested containers, sibling control `offsetHeight`, horizontal overflow (`scrollWidth <= clientWidth`), light/dark themes, `200%` zoom, keyboard Tab flow, and `PerformanceObserver` `layout-shift` entries across load and key interactions.",
-      "Confirm zero regressions in brand identity, dark mode, mobile layout, animation interruptibility, or keyboard flows—fixing anything spotted before reporting.",
+      "Confirm zero regressions in brand identity, visual hierarchy, dark mode, mobile layout, animation interruptibility, or keyboard flows—fixing anything spotted before reporting.",
     ],
     fixes: [
       "Return a tight, scannable final report (bullet points, one line per item, no step-by-step recap; omit empty sections) and state clearly which checks ran (live browser + build vs static + build).",
@@ -258,9 +258,9 @@ export const STEP_IDS = POLISH_STEPS.map((s) => s.id);
 
 const FRAMEWORK_NOTES: Record<Framework, string> = {
   react:
-    "Stack note (React): Work inside the project's existing components, hooks, styling setup, and visual language. Consolidate duplicate primitives into canonical shared components, guard measured indicators with `ResizeObserver` + post-mount `data-animate` (never flying from `0, 0` on load), and suppress initial mount animations (`initial={false}`) on stateful icons, tabs, and toggles.",
+    "Stack note (React): Work inside the project's existing components, hooks, styling setup, and visual language. Consolidate duplicate primitives into canonical shared components first, guard measured indicators with `ResizeObserver` + post-mount `data-animate` (never flying from `0, 0` on load), and suppress initial mount animations (`initial={false}`) on stateful icons, tabs, and toggles.",
   next:
-    "Stack note (Next.js): Keep Server Components on the server (only add `'use client'` at interactive leaves), preserve `next/image` dimensions/`sizes` (sizing parents of `fill` images) and `next/font` zero-CLS fallbacks, avoid `if (!mounted) return null` hydration shifts, and edit inside the project's existing styling conventions.",
+    "Stack note (Next.js): Keep Server Components on the server (only add `'use client'` at interactive leaves), preserve `next/image` dimensions/`sizes` (sizing parents of `fill` images) and `next/font` zero-CLS fallbacks, sync filter/tab state safely to URL search params, avoid `if (!mounted) return null` hydration shifts, and edit inside the project's existing styling conventions.",
   vue:
     "Stack note (Vue): Edit directly in `.vue` SFCs, `<style scoped>` / existing CSS, and Vue `<Transition>` idioms (skipping appear animations on default states). Consolidate duplicate primitives natively in Vue and apply the universal craft rules directly.",
   svelte:
@@ -268,7 +268,7 @@ const FRAMEWORK_NOTES: Record<Framework, string> = {
   astro:
     "Stack note (Astro): Keep `.astro` components zero-JS by default, hydrate interactive islands sparingly, scope styles cleanly, and preserve zero-CLS media sizing, view-transition, and reduced-motion hygiene.",
   remix:
-    "Stack note (Remix / React Router): Leverage progressive form actions, optimistic/pending navigation states (`useNavigation` / `useFetcher` with ~300ms busy delay and `1 / 1` grid-stacked button labels), and preserve user form inputs across action errors.",
+    "Stack note (Remix / React Router): Leverage progressive form actions, optimistic/pending navigation states (`useNavigation` / `useFetcher` with ~300ms busy delay and `1 / 1` grid-stacked button labels), URL search-param state, and preserved user form inputs across action errors.",
   solid:
     "Stack note (SolidJS): Preserve fine-grained reactivity (never destructure props), consolidate shared primitives cleanly, and prefer interruptible CSS transitions on compositor properties.",
   angular:
@@ -276,26 +276,26 @@ const FRAMEWORK_NOTES: Record<Framework, string> = {
   html:
     "Stack note (HTML/CSS): Edit semantic HTML and modern native CSS directly (`<dialog>`, `:focus-visible`, `@starting-style`, `grid-template-rows: 0fr → 1fr`, CSS custom properties, `light-dark()`, `@media (hover: hover)`). Consolidate duplicate rules cleanly without adding a framework.",
   tailwind:
-    "Stack note (Tailwind CSS): Express fixes in the project's Tailwind theme tokens (`@theme` / `tailwind.config`) and utilities (`gap-*`, `min-w-0`, `resize-none`, `focus-visible:*`, `motion-reduce:*`, `tabular-nums`, `text-balance`, `text-pretty`, `min-h-svh`, `h-dvh`, `starting:*`), checking exact concentric radius steps (`rounded-2xl p-2` → `rounded-lg`) and 3-sided insets (`pe-1.5` for `h-6` chip inside `h-9` bar). Do not fight Tailwind with ad-hoc stylesheets.",
+    "Stack note (Tailwind CSS): Express fixes in the project's Tailwind theme tokens (`@theme` / `tailwind.config`) and utilities (`gap-*`, `min-w-0`, `resize-none`, `focus-visible:*`, `motion-reduce:*`, `tabular-nums`, `text-balance`, `text-pretty`, `min-h-svh`, `h-dvh`, `starting:*`), checking exact concentric radius steps (`rounded-2xl p-2` → `rounded-lg`), `1:1` icon buttons (`size-9`), and 3-sided insets (`pe-1.5` for `h-6` chip inside `h-9` bar). Do not fight Tailwind with ad-hoc stylesheets.",
   other:
     "Stack note: Match the project's existing framework, component patterns, and styling conventions. Consolidate duplicate primitives natively and apply the universal craft rules directly.",
 };
 
 const SURFACE_NOTES: Record<Exclude<Surface, "ai-app">, string> = {
   marketing:
-    "Surface focus (marketing): Prioritize hero hierarchy, `100svh` stability, vertical section rhythm, concentric card/media framing, readable prose measure (~65ch), crisp above-the-fold legibility without `opacity: 0` traps, one-shot scroll reveals, neutral outlines on product screenshots, and clear CTA contrast.",
+    "Surface focus (marketing): Prioritize hero hierarchy (one unmistakable primary CTA), `100svh` stability, vertical section rhythm, concentric card/media framing, readable prose measure (~65ch), crisp above-the-fold legibility without `opacity: 0` traps, one-shot scroll reveals, neutral outlines on product screenshots, and clear CTA contrast.",
   dashboard:
-    "Surface focus (dashboard): Prioritize pixel-exact control heights across toolbars/filter bars (`1:1` icon buttons, 3-sided `<kbd>` insets), concentric card/panel radii, zero filter/sort CLS (`keepPreviousData` + fixed table columns + `tabular-nums`), sliding segmented/tab pills, structured empty states, instant keyboard shortcuts, and dark-mode parity.",
+    "Surface focus (dashboard): Prioritize one primary action per header, three-tier text contrast, pixel-exact control heights across toolbars/filter bars (`1:1` icon buttons, 3-sided `<kbd>` insets), right-aligned `tabular-nums` numeric table columns with opaque sticky headers, concentric card/panel radii, zero filter/sort CLS (`keepPreviousData`), URL-synced filters/search with clear/`Escape`, sliding segmented/tab pills, structured empty states, instant keyboard shortcuts, and dark-mode parity.",
   saas:
-    "Surface focus (SaaS): Prioritize concentric modal/popover/card geometry, zero-CLS mutations (`1 / 1` grid-stacked buttons, floating modal autocompletes, reserved inline error slots), smooth `grid-template-rows` disclosures, origin-aware menus, tooltip warmup, non-stranding error recovery, and clear empty states.",
+    "Surface focus (SaaS): Prioritize clear page/modal action hierarchy, right control selection (switches vs checkboxes, segmented controls for 2–4 options), concentric modal/popover/card geometry with bounded scrollable modal bodies, zero-CLS mutations (`1 / 1` grid-stacked buttons, floating modal autocompletes, reserved inline error slots), smooth `grid-template-rows` disclosures, origin-aware menus, tooltip warmup, non-dead-end wayfinding, and non-stranding error recovery.",
   ecommerce:
     "Surface focus (e-commerce): Prioritize reserved `aspect-ratio` and neutral inner outlines on product media (zero load CLS), concentric card/thumbnail radii, `tabular-nums` on prices/totals, `>= 40×40px` touch targets and `inputMode`/`autocomplete` in checkout forms, actionable validation errors, and instant add-to-cart feedback.",
   "mobile-web":
     "Surface focus (mobile web): Prioritize `100svh`/`100dvh` (never `100vh` or `100vw`), `viewport-fit=cover` + `env(safe-area-inset-*)` on fixed chrome, concentric bottom-sheet corners, `>= 40×40px` touch targets, `>= 16px` inputs with mobile `inputMode`, zero horizontal scroll at `375px`, `@media (hover: hover)`, and `overscroll-behavior: contain`.",
   "internal-tool":
-    "Surface focus (internal tool): Prioritize keyboard speed (`0ms` on command palettes and shortcut actions), strict control-height and padding consistency across dense toolbars/tables, zero filter/hydration/action CLS, non-stranding error fallbacks, and crisp focus indicators.",
+    "Surface focus (internal tool): Prioritize keyboard speed (`0ms` on command palettes and shortcut actions), right-aligned tabular numeric columns, trimmed/clearable search, strict control-height and padding consistency across dense toolbars/tables, zero filter/hydration/action CLS, non-stranding error fallbacks, and crisp focus indicators.",
   other:
-    "Surface focus: Apply the polish pass evenly across every route, modal, and shared component in scope.",
+    "Surface focus: Apply the polish pass evenly across shared primitives and every route, modal, form, and table in scope.",
 };
 
 const AI_APP_SECTION = `## AI interface checks (\`surface: "ai-app"\`)
@@ -379,8 +379,8 @@ function renderPolishPass(args: ReturnType<typeof normalizeArgs>): string {
     isReview ? "# UI Polish review" : "# UI Polish pass",
     "",
     isReview
-      ? "Run a read-only, severity-ranked frontend craft audit across every route and component in scope: inspect primitive consistency, concentric radii, padding and 3-sided insets, typography, contrast, load/interaction CLS, accessibility, fail-safe motion, responsive layout and copy without modifying source files, and return an actionable findings table."
-      : "Run a thorough frontend craft sweep: inspect every route and component in scope, consolidate duplicated primitives, align concentric radii and paddings to the pixel, eliminate load and post-interaction CLS, elevate flat UI controls with lightweight fail-safe motion, verify with an adversarial second-pass review, and finish with a concise report—strictly inside the project's brand and design system.",
+      ? "Run a read-only, severity-ranked UI and UX craft audit across every route and component in scope: inspect visual hierarchy, primitive consistency, concentric radii, padding and 3-sided insets, typography, contrast, form/table/search UX, load/interaction CLS, accessibility, fail-safe motion, responsive layout and copy without modifying source files, and return an actionable findings table."
+      : "Run a complete, single-run UI and UX craft sweep: polish canonical shared primitives first, then walk every route, modal, form, table, and state in scope—clarifying visual hierarchy and UX flows, consolidating duplicated primitives, aligning concentric radii and paddings to the pixel, eliminating load and post-interaction CLS, elevating flat controls with lightweight fail-safe motion, verifying with an adversarial second-pass review, and finishing with a concise report strictly inside the project's brand and design system.",
     "",
     "## Target & ground rules",
     `- **Scope:** ${args.scope}`,
@@ -392,15 +392,20 @@ function renderPolishPass(args: ReturnType<typeof normalizeArgs>): string {
     ...(args.invalidFocus.length
       ? [`- **Ignored unknown focus ids:** ${args.invalidFocus.join(", ")} (valid: ${STEP_IDS.join(", ")})`]
       : []),
-    "- **Preserve the project's design system:** Keep the project's own brand colors, font families, corner-radius personality (sharp, rounded, or pill), borders/shadows, and component library. Fix craft defects and elevate existing primitives rather than imposing a rival aesthetic.",
-    "- **Read every component—never grep-and-bail:** Build a complete component/route ledger in step 1 and read the actual markup and styles of every view, modal, toolbar, card, and shared primitive in scope. Regex greps alone miss pinched nested radii, lopsided 3-sided insets, uneven paddings, control-height drift, double containers, and post-click CLS.",
+    "- **Preserve the project's design system:** Keep the project's own brand colors, font families, corner-radius personality (sharp, rounded, or pill), borders/shadows, and component library. Fix UI/UX defects and elevate existing primitives rather than imposing a rival aesthetic.",
+    ...(isReview
+      ? []
+      : [
+          "- **Complete the entire pass in one autonomous run:** Upgrade global CSS and shared UI primitives first for maximum leverage, then polish every route, modal, form, table, and empty/error view in your Step 1 ledger end-to-end. Never stop after 1–2 sample files to ask permission to continue.",
+        ]),
+    "- **Read every component—never grep-and-bail:** Build a complete component/route ledger in step 1 and read the actual markup and styles of every view, modal, toolbar, form, table, card, and shared primitive in scope. Regex greps alone miss competing CTAs, wrong form controls, pinched nested radii, lopsided 3-sided insets, uneven paddings, control-height drift, double containers, and post-click CLS.",
     isReview
-      ? "- **Cite exact evidence (including micro-geometry):** Every finding must cite `path/to/file:line`, show concrete Before and After values/code in the project's stack (with exact pixel math for concentric radii and insets), consolidate repeated systemic issues into one row, and include `LOW`/`MEDIUM` visual craft defects rather than filtering them out."
+      ? "- **Cite exact evidence (including UX & micro-geometry):** Every finding must cite `path/to/file:line`, show concrete Before and After values/code in the project's stack (with exact pixel math for concentric radii and insets), consolidate repeated systemic issues into one row, and include `LOW`/`MEDIUM` visual and UX craft defects rather than filtering them out."
       : "- **Consolidate natively & never ship broken motion:** Unify one-off controls and double containers into the project's canonical components without breaking public props or routing. Any added micro-animation (sliding tab pill, disclosure, popover, icon swap) must pass the Zero-Broken-Motion Contract: zero mount flash or `(0, 0)` fly-in, live `ResizeObserver` sync, smooth rapid-click interruption, legible mid-slide text contrast, zero CLS, and `prefers-reduced-motion` support.",
-    "- **Load all referenced rules (never skip `surfaces` or `details`):** Before auditing or editing, call `get_rules` with `topics: [...]` to load the rule files for the active steps (`foundations`, `spacing`, `surfaces`, `typography`, `states`, `accessibility`, `motion`, `details`, `copy`, `antipatterns`, `checklist`).",
+    "- **Use all referenced craft rules (never skip `surfaces` or `details`):** If rule references are not already bundled below, call `get_rules` with `topics: [...]` to load the rule files for the active steps (`foundations`, `spacing`, `surfaces`, `typography`, `states`, `accessibility`, `motion`, `details`, `copy`, `antipatterns`, `checklist`).",
     isReview
-      ? "- **Severity scale:** `HIGH` blocks users, breaks keyboard/touch/theme usability, causes load or post-click CLS, or ships visibly broken motion; `MEDIUM` hurts hierarchy, state clarity, primitive consistency, or pinched nested geometry; `LOW` is finer padding, optical alignment, or typographic polish."
-      : "- **Mandatory two-pass review gate before reporting:** Never stop after your first batch of edits. In step 11, re-audit every route and component in your ledger with an adversarial `mode: \"review\"` eye (and inspect live rendered DOM at `1440px` + `375px` whenever a dev server or browser tool is available), fix every remaining `HIGH`, `MEDIUM`, and `LOW` detail you catch, and only then report.",
+      ? "- **Severity scale:** `HIGH` blocks users, breaks keyboard/touch/theme usability, leaves inputs unlabeled, causes load or post-click CLS, or ships visibly broken motion; `MEDIUM` hurts visual hierarchy, UX control clarity, primitive consistency, or pinched nested geometry; `LOW` is finer padding, optical alignment, or typographic polish."
+      : "- **Mandatory two-pass review gate before reporting:** Never stop after your first batch of edits. In step 11, re-audit every route and component in your ledger with an adversarial `mode: \"review\"` eye (and inspect live rendered DOM at `1440px` + `375px` in light & dark themes whenever a dev server or browser tool is available), fix every remaining `HIGH`, `MEDIUM`, and `LOW` detail you catch, and only then report.",
     "",
     args.framework
       ? FRAMEWORK_NOTES[args.framework]

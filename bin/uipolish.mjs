@@ -41,15 +41,16 @@ function printHelp() {
   console.log(`UI Polish v${PKG_VERSION} — universal frontend craft scanner, installer & MCP (https://uipolish.com)
 
 Usage:
-  uipolish [paths...] [options]     Scan UI files for 32 deterministic craft, geometry & CLS bugs
+  uipolish [paths...] [options]     Scan UI files for 38 deterministic UI/UX, geometry & CLS bugs
   uipolish init [options]           Configure MCP (.mcp.json) and local Agent Skill (.agents/skills/uipolish)
   uipolish mcp                      Run local offline stdio MCP server (JSON-RPC 2.0)
 
 Scan options:
   --diff [base]                     Scan only UI files changed vs git base (default: main)
+  --summary                         Print detected stack, shared primitives, routes & scan summary
   --markdown, --md                  Output a Markdown table (ready for PR comments)
-  --json                            Output machine-readable JSON
-  --prompt                          Output a ready-to-paste coding agent prompt with all findings
+  --json                            Output machine-readable JSON (includes project inventory)
+  --prompt                          Output a complete single-run coding agent prompt with ledger + findings
   --ignore-rule <id[,id...]>        Ignore specific rule id(s)
   --fail-on <level>                 Exit 1 if findings >= level (high | medium | low)
 
@@ -100,6 +101,79 @@ function diffFiles(base, cwd = process.cwd()) {
     }
   }
   return [...names];
+}
+
+function detectProjectOverview(cwd, files) {
+  const stack = [];
+  const pkgPath = join(cwd, "package.json");
+  if (existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+      if (deps.next) stack.push("Next.js");
+      else if (deps["@remix-run/react"] || deps["react-router"]) stack.push("React Router / Remix");
+      if (deps.react && !stack.some((s) => s.startsWith("Next"))) stack.push("React");
+      if (deps.vue || deps.nuxt) stack.push(deps.nuxt ? "Nuxt / Vue" : "Vue");
+      if (deps.svelte || deps["@sveltejs/kit"]) stack.push("Svelte");
+      if (deps.astro) stack.push("Astro");
+      if (deps["solid-js"]) stack.push("SolidJS");
+      if (deps["@angular/core"]) stack.push("Angular");
+      if (deps.tailwindcss || deps["@tailwindcss/postcss"]) stack.push("Tailwind CSS");
+      if (Object.keys(deps).some((k) => k.startsWith("@radix-ui/"))) stack.push("Radix UI");
+      if (deps["@base-ui-components/react"] || deps["@base-ui/react"]) stack.push("Base UI");
+      if (deps["react-aria-components"]) stack.push("React Aria");
+      if (deps["@headlessui/react"] || deps["@headlessui/vue"]) stack.push("Headless UI");
+      if (deps["framer-motion"] || deps.motion) stack.push("Motion");
+    } catch {
+      // ignore invalid package.json
+    }
+  }
+
+  const primitives = [];
+  const routes = [];
+  const stylesheets = [];
+  const components = [];
+
+  for (const full of files) {
+    const rel = (relative(cwd, full) || full).replace(/\\/g, "/");
+    if (/\.(?:css|scss|sass|less)$/i.test(rel)) {
+      stylesheets.push(rel);
+    } else if (/(?:^|\/)(?:ui|primitives)\/|components\/ui\//i.test(rel)) {
+      primitives.push(rel);
+    } else if (
+      /(?:^|\/)(?:app|pages|routes|views)\//i.test(rel) &&
+      /(?:page|layout|index|route|\+page|\+layout)\.[^/]+$/i.test(rel)
+    ) {
+      routes.push(rel);
+    } else if (/(?:^|\/)(?:pages|views)\/[^/]+\.(?:tsx|jsx|vue|svelte|astro|html)$/i.test(rel)) {
+      routes.push(rel);
+    } else {
+      components.push(rel);
+    }
+  }
+
+  if (!stack.length && stylesheets.some((s) => /\.module\./i.test(s))) stack.push("CSS Modules");
+  else if (stylesheets.some((s) => /\.module\./i.test(s)) && !stack.includes("CSS Modules")) stack.push("CSS Modules");
+
+  return {
+    stack,
+    primitives: primitives.sort(),
+    routes: routes.sort(),
+    components: components.sort(),
+    stylesheets: stylesheets.sort(),
+  };
+}
+
+function formatOverviewMarkdown(overview, totalFiles) {
+  const cap = (arr, limit = 15) =>
+    arr.length <= limit ? arr.map((p) => `\`${p}\``).join(", ") : `${arr.slice(0, limit).map((p) => `\`${p}\``).join(", ")} (+${arr.length - limit} more)`;
+  const lines = [
+    `- **Detected stack:** ${overview.stack.length ? overview.stack.join(", ") : "HTML / CSS / JS"}`,
+    `- **UI files in scope:** ${totalFiles} (${overview.primitives.length} shared primitives, ${overview.routes.length} routes/layouts, ${overview.components.length} feature components, ${overview.stylesheets.length} stylesheets)`,
+  ];
+  if (overview.primitives.length) lines.push(`- **Shared primitives (polish first):** ${cap(overview.primitives)}`);
+  if (overview.routes.length) lines.push(`- **Routes & layouts:** ${cap(overview.routes)}`);
+  return lines.join("\n");
 }
 
 function scanDiskFiles(files, cwd, ignoredRules = new Set()) {
@@ -199,7 +273,7 @@ function runInit(cliArgs) {
   }
 
   console.log(`UI Polish initialized (${written.join(", ")}).`);
-  console.log('Ask your coding agent: "Run a UI Polish pass on this project and keep our brand intact."');
+  console.log('Ask your coding agent: "Run a complete UI Polish pass on this project and keep our brand intact."');
 }
 
 function runStdioMcp() {
@@ -219,13 +293,13 @@ function runStdioMcp() {
     {
       name: "polish",
       description:
-        "Return the ordered 12-step UI Polish craft sweep (preserves the project's brand and design system). Pass includeRules: true to bundle all rule guides in one call.",
+        "Return the complete single-run 12-step UI & UX Polish sweep (preserves the project's brand and design system). Bundles all craft rule guides automatically unless includeRules: false.",
       inputSchema: {
         type: "object",
         properties: {
           scope: { type: "string", description: 'Target scope, e.g. "whole app" or "/settings".' },
           mode: { type: "string", enum: ["fix", "review"], description: '"fix" (default) or "review" (read-only audit).' },
-          includeRules: { type: "boolean", description: "Bundle all craft rules into the response." },
+          includeRules: { type: "boolean", description: "Defaults to true; set false to omit bundled craft rules." },
         },
       },
     },
@@ -242,7 +316,7 @@ function runStdioMcp() {
     },
     {
       name: "audit_code",
-      description: "Run the 32-rule deterministic static craft scanner on `code` or `files: [{ filename, code }]`.",
+      description: "Run the 38-rule deterministic static UI/UX craft scanner on `code` or `files: [{ filename, code }]`.",
       inputSchema: {
         type: "object",
         properties: {
@@ -261,7 +335,7 @@ function runStdioMcp() {
     },
     {
       name: "scan_project",
-      description: "Scan local UI files or git diff directly on disk using the 32-rule static craft scanner.",
+      description: "Discover project stack, shared primitives, and routes on disk and scan UI files with the 38-rule static craft scanner.",
       inputSchema: {
         type: "object",
         properties: {
@@ -283,7 +357,7 @@ function runStdioMcp() {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "uipolish", version: PKG_VERSION },
         instructions:
-          "UI Polish local stdio MCP server. Call scan_project to scan local files immediately, polish to load the 12-step sweep, and get_rules to load craft rules.",
+          "UI Polish local stdio MCP server. Call scan_project to map local routes/primitives and scan all UI files immediately, and call polish to run the full single-run UI & UX pass.",
       });
     }
     if (msg.method.startsWith("notifications/") || msg.method === "initialized") return null;
@@ -295,7 +369,7 @@ function runStdioMcp() {
       if (name === "polish") {
         let out = readRef("polish") ?? "# UI Polish pass";
         if (a.scope) out = `> Scope: ${a.scope}${a.mode === "review" ? " (mode: review — read-only)" : ""}\n\n${out}`;
-        if (a.includeRules) {
+        if (a.includeRules !== false) {
           const allRules = [...ruleTopics, "checklist"].map((t) => readRef(t)).filter(Boolean);
           out += `\n\n---\n\n${allRules.join("\n\n---\n\n")}\n`;
         }
@@ -339,16 +413,25 @@ function runStdioMcp() {
           const roots = Array.isArray(a.paths) && a.paths.length ? a.paths.map((p) => resolve(cwd, String(p))) : [cwd];
           for (const r of roots) walk(r, files);
         }
+        const overview = detectProjectOverview(cwd, files);
+        const overviewMd = formatOverviewMarkdown(overview, files.length);
         const findings = scanDiskFiles(files, cwd);
         if (!findings.length) {
           return ok({
-            content: [{ type: "text", text: `Scanned **${files.length}** UI files — 0 static craft defects found.` }],
+            content: [
+              {
+                type: "text",
+                text: `# UI Polish project scan\n\n${overviewMd}\n\nScanned **${files.length}** UI files — 0 static craft defects found.`,
+              },
+            ],
           });
         }
         const counts = { HIGH: 0, MEDIUM: 0, LOW: 0 };
         for (const f of findings) counts[f.severity]++;
         const md = [
           `# UI Polish project scan (${files.length} files)`,
+          "",
+          overviewMd,
           "",
           `Found **${findings.length}** issues (${counts.HIGH} high, ${counts.MEDIUM} medium, ${counts.LOW} low).`,
           "",
@@ -440,6 +523,8 @@ if (args[0] === "mcp" || args.includes("--mcp")) {
       process.exit(0);
     } else if (a === "--json") {
       format = "json";
+    } else if (a === "--summary") {
+      format = "summary";
     } else if (a === "--markdown" || a === "--md") {
       format = "markdown";
     } else if (a === "--prompt") {
@@ -468,22 +553,47 @@ if (args[0] === "mcp" || args.includes("--mcp")) {
     for (const r of roots) walk(r, files);
   }
 
+  const overview = detectProjectOverview(cwd, files);
   const findings = scanDiskFiles(files, cwd, ignoredRules);
   const counts = { HIGH: 0, MEDIUM: 0, LOW: 0 };
   for (const f of findings) counts[f.severity]++;
 
   if (format === "json") {
-    console.log(JSON.stringify({ filesScanned: files.length, counts, findings }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          filesScanned: files.length,
+          stack: overview.stack,
+          inventory: {
+            primitives: overview.primitives,
+            routes: overview.routes,
+            components: overview.components,
+            stylesheets: overview.stylesheets,
+          },
+          counts,
+          findings,
+        },
+        null,
+        2,
+      ),
+    );
+  } else if (format === "summary") {
+    console.log(`UI Polish project summary\n\n${formatOverviewMarkdown(overview, files.length)}\n- **Static scan:** ${findings.length} issues (${counts.HIGH} high, ${counts.MEDIUM} medium, ${counts.LOW} low)`);
   } else if (format === "prompt") {
-    const header = `Use ${MCP_HTTP_URL} if connected (call \`polish\` with \`includeRules: true\`), or read https://uipolish.com/skill.md, and run a UI Polish pass on this project while preserving our brand and design system.`;
+    const header = `Use ${MCP_HTTP_URL} if connected (call \`polish\`), or read https://uipolish.com/skill.md, and run a complete single-run UI & UX Polish pass across this project while preserving our brand and design system (polish shared primitives first, then every route, modal, form, and table end-to-end without stopping early).`;
+    const overviewBlock = `Project inventory:\n${formatOverviewMarkdown(overview, files.length)}`;
     if (findings.length === 0) {
-      console.log(`${header}\n\n(Static scan across ${files.length} UI files found 0 deterministic rule violations; perform the full visual, concentric-geometry, CLS, motion, accessibility, and break-ui review sweep.)`);
+      console.log(
+        `${header}\n\n${overviewBlock}\n\n(Static scan across ${files.length} UI files found 0 deterministic rule violations; perform the full visual hierarchy, UX control/flow, concentric-geometry, CLS, motion, accessibility, and adversarial stress-test sweep.)`,
+      );
     } else {
       console.log(
         [
           header,
           "",
-          `Fix these ${findings.length} static craft findings first, then complete the full two-pass UI Polish sweep across the affected views:`,
+          overviewBlock,
+          "",
+          `Fix these ${findings.length} static craft findings first, then complete the full two-pass UI & UX Polish sweep across shared primitives and every view:`,
           ...findings.map((f) => `- [${f.severity}] ${f.file}:${f.line} (${f.rule}): ${f.fix} [found: ${f.match}]`),
         ].join("\n"),
       );

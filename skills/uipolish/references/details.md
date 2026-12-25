@@ -238,7 +238,7 @@ clipped with `clip-path: inset(0 100% 0 0)`; fill slowly while held
 snap back crisply (`transition: clip-path 180ms cubic-bezier(0.23, 1, 0.32, 1)`)
 if released early.
 
-## 6. Morphing label & counter swaps (`TextMorph` pattern)
+## 6. Character-anchored label morphs & rolling-digit counters
 
 When a primary button label or live counter updates in place (`Copy` → `Copied`,
 `Save` → `Saved`, `12 items` → `13 items`, `$9.95` → `$10.00`):
@@ -255,11 +255,17 @@ When a primary button label or live counter updates in place (`Copy` → `Copied
   accessible label (`aria-hidden="true"` on the split glyphs) and swap instantly
   under `prefers-reduced-motion: reduce`.
 
-## 7. Drawers, sheets & stacked toasts (invisible gesture & timer details)
+## 7. Drawers, sheets, bounded modals & stacked toasts
 
-When a project ships custom drawers/sheets or toast stacks, apply the invisible
-details that make native sheets and libraries like Vaul and Sonner feel effortless:
+When a project ships dialogs, drawers/sheets, or toast stacks, apply the
+invisible gesture, scroll-bound, and timer details that make overlays feel
+effortless:
 
+- **Bounded modals (`max-height: min(85dvh, 720px)`):** structure dialogs as a
+  flex/grid column (`overflow: hidden` on the shell, sticky/fixed header and
+  action footer, `overflow-y: auto; overscroll-behavior: contain` on the body)
+  so tall forms or lists scroll cleanly inside the dialog without clipping action
+  buttons off-screen.
 - **Sheets & drawers:** use `cubic-bezier(0.32, 0.72, 0, 1)`, write drag offsets
   directly to `sheetEl.style.transform` (never an inherited parent CSS variable),
   call `setPointerCapture(e.pointerId)` on drag start, ignore secondary
