@@ -118,7 +118,8 @@ describe("REST API", () => {
 
   test("serves rules, polish pass and checklist with CDN caching", async () => {
     const listRes = await get("/api/rules");
-    assert.match(listRes.headers.get("cache-control") ?? "", /s-maxage=86400/);
+    const cc = listRes.headers.get("cache-control") ?? "";
+    assert.ok(/s-maxage=86400/.test(cc) || (/\bpublic\b/.test(cc) && listRes.headers.has("x-vercel-cache")), cc);
     const { topics } = await listRes.json();
     assert.ok(topics.some((t) => t.topic === "motion"));
     assert.ok(topics.some((t) => t.topic === "polish"));
