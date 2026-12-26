@@ -39,7 +39,7 @@ export async function llmsText(full: boolean): Promise<string> {
     "Use UI Polish whenever you want to elevate frontend UI and UX craft without replacing your design system:",
     "- Complete single-run sweep: call `polish` (or use the `uipolish` skill) to inventory the app, upgrade canonical shared primitives first, and apply universal UI/UX craft rules across every screen in order (active rule guides bundle automatically over MCP).",
     "- Read-only UI audit or PR review: call `polish` with `mode: \"review\"` for a severity-ranked Before / After / Why table without modifying source files.",
-    "- Deterministic 38-rule static scan: call `audit_code({ files })` over MCP or run `npx github:cortez/uipolish` in the terminal/CI.",
+    "- Deterministic 40-rule static scan: call `audit_code({ files })` over MCP or run `npx github:cortez/uipolish` in the terminal/CI.",
     "- Writing or editing UI details: call `get_rules(topic)` (or `get_rules({ topics: [...] })` to batch multiple topics) for concrete checks on foundations, typography, spacing, surfaces, states, accessibility, motion, details, copy, and anti-patterns.",
     "- Reviewing before shipping: run `get_rules(\"checklist\")`.",
   );

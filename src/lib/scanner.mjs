@@ -131,15 +131,16 @@ export const LINE_RULES = [
     id: "no-vague-button-label",
     severity: "MEDIUM",
     topic: "copy",
-    pattern: /<button\b[^>]*>\s*(OK|Submit|Click here|Yes|Confirm)\s*<\/button>/i,
-    fix: "Use a specific verb + noun label (e.g. 'Save changes', 'Delete key') instead of generic copy.",
+    pattern: /<button\b[^>]*>\s*(OK|Submit|Click here|Click me|Yes|Confirm|Let['’]s go!?)\s*<\/button>/i,
+    fix: "Use a specific verb + noun label (e.g. 'Save changes', 'Upload files', 'Delete key') instead of generic or cute copy.",
   },
   {
     id: "no-font-weight-shift",
     severity: "LOW",
     topic: "states",
-    pattern: /\b(?:hover|focus-visible|active):font-(?:medium|semibold|bold|extrabold)\b/,
-    fix: "Avoid changing font-weight on hover/active (widens glyphs and shifts neighbors); change color/background or reserve bold width in a 1/1 grid cell.",
+    pattern:
+      /\b(?:hover|focus-visible|active|aria-selected|data-\[(?:state=active|selected|active)[^\]]*\]):font-(?:medium|semibold|bold|extrabold)\b/,
+    fix: "Avoid changing font-weight on hover/active/selection (widens glyphs and shifts neighbors); change color/background or reserve bold width in a 1/1 grid cell.",
   },
   {
     id: "no-off-scale-spacing",
@@ -207,6 +208,14 @@ export const LINE_RULES = [
     topic: "copy",
     pattern: />[^<>{}]*[A-Za-z]\.\.\.[^<>{}]*</,
     fix: "Use the real typographic ellipsis character (…) instead of three dots (...) in UI copy.",
+  },
+  {
+    id: "no-colored-accent-stripe",
+    severity: "LOW",
+    topic: "surfaces",
+    pattern:
+      /<(?:div|li|article|section|aside)\b[^>]*\bclass(?:Name)?\s*=\s*["'{`][^"'}`]*(?:\bborder-(?:l|s)-(?:[248]|\[[2-9]px\])\b[^"'}`]*\bborder-(?:l-|s-)?(?:blue|indigo|violet|purple|fuchsia|pink|rose|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky)-\d{2,3}\b|\bborder-(?:l-|s-)?(?:blue|indigo|violet|purple|fuchsia|pink|rose|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky)-\d{2,3}\b[^"'}`]*\bborder-(?:l|s)-(?:[248]|\[[2-9]px\])\b)/,
+    fix: "Avoid decorative colored left accent borders on cards and list rows; build hierarchy with typography and spacing, reserving status color strictly for exceptions.",
   },
 ];
 
@@ -567,8 +576,24 @@ function scanStructuralCraft(code, lines) {
     const boxBar = classText ? parseTwBoxBar(classText) : { height: null, inlineEndPad: null, hasExplicitEndOverride: false };
     const tagLine = lineAt(idx);
     const isInteractiveNative = tag === "button" || (tag === "a" && /\bhref\s*=/.test(attrs));
+    const isModalShell = lowerTag === "dialog" || tag === "Modal" || tag === "Dialog";
     const hasSpread = /\{\s*\.\.\.|\bv-bind\s*=/i.test(attrs);
     const hasClick = /(?:\bonclick\b|\bonClick\b|@click\b|\bon:click\b)/.test(attrs);
+
+    // Nested modal / dialog elements (<dialog>, <Modal>, or <Dialog> inside an open modal shell)
+    if (isModalShell) {
+      const modalAncestor = stack.find((f) => f.isModalShell);
+      if (modalAncestor) {
+        out.push({
+          rule: "no-nested-modal",
+          severity: "MEDIUM",
+          topic: "states",
+          line: tagLine,
+          match: `<${tag}> nested inside <${modalAncestor.tag}>`,
+          fix: "Never nest a modal dialog inside another modal; handle secondary selection inline (combobox/tokens, expandable section, or step swap) or promote the flow to a route or drawer.",
+        });
+      }
+    }
 
     // Nested native interactive elements (<button> or <a href> inside <button> or <a href>)
     if (isInteractiveNative) {
@@ -741,7 +766,7 @@ function scanStructuralCraft(code, lines) {
     }
 
     if (!selfClosing) {
-      stack.push({ tag, radius, padding, boxBar, isInteractiveNative });
+      stack.push({ tag, radius, padding, boxBar, isInteractiveNative, isModalShell });
     }
   }
 

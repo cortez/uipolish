@@ -2,7 +2,7 @@
 
 UI Polish polishes any frontend from your coding agent without touching your
 brand: an MCP server with a complete single-run 12-step UI & UX polish pass, a
-38-rule zero-dependency static craft scanner, framework-agnostic design rules, a
+40-rule zero-dependency static craft scanner, framework-agnostic design rules, a
 REST API, a CLI (`bin/uipolish.mjs`), and an installable agent skill
 (`skills/uipolish`), all published from the same source files. Change the source
 once and every surface follows.
@@ -14,7 +14,7 @@ To *use* UI Polish in another project, see
 
 - `src/lib/polish.ts`: the ordered 12-step frontend UI & UX polish pass shared
   by the MCP `polish` tool, `/docs/polish`, `/llms.txt`, and `skills/uipolish`.
-- `src/lib/scanner.mjs` & `src/lib/audit.ts`: the unified 38-rule
+- `src/lib/scanner.mjs` & `src/lib/audit.ts`: the unified 40-rule
   zero-dependency static craft scanner shared by MCP `audit_code` and the CLI.
 - `bin/uipolish.mjs`: the zero-dependency CLI (`uipolish` scanner, `uipolish init`
   `.mcp.json` + local skill installer, and `uipolish mcp` offline `stdio` MCP).

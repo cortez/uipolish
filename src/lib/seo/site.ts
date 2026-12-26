@@ -19,7 +19,7 @@ export const SITE_TITLE = "UI Polish · Polish any frontend from your coding age
 /** The one sentence that says what UI Polish is (kept <= 155 chars so SERPs
  *  never truncate). FAQ, llms.txt, meta description and JSON-LD all read it. */
 export const DEFINITION =
-  "UI Polish is an MCP server, agent skill, and 38-rule static scanner that polishes frontend UI and UX from your coding agent without touching your brand.";
+  "UI Polish is an MCP server, agent skill, and 40-rule static scanner that polishes frontend UI and UX from your coding agent without touching your brand.";
 export const SITE_SLOGAN = "Polish any frontend from your coding agent";
 export const SITE_DESCRIPTION = DEFINITION;
 export const AUTHOR = { name: "Joseph Cortez", url: "https://cortez.io" };

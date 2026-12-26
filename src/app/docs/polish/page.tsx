@@ -72,7 +72,7 @@ export default function PolishGuidePage() {
             Remote MCP server (Streamable HTTP): <code>https://uipolish.com/mcp</code>
           </li>
           <li>
-            Static 38-rule craft scanner (CLI &amp; CI): <code>npx github:cortez/uipolish --diff main</code>
+            Static 40-rule craft scanner (CLI &amp; CI): <code>npx github:cortez/uipolish --diff main</code>
           </li>
         </ul>
       </section>

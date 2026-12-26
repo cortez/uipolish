@@ -8,7 +8,7 @@ import { auditCode } from "../src/lib/scanner.mjs";
 
 const CLI = path.resolve("bin/uipolish.mjs");
 
-test("38-rule scanner catches geometry, motion, UX, and accessibility defects with zero false positives", () => {
+test("40-rule scanner catches geometry, motion, UX, and accessibility defects with zero false positives", () => {
   const sample = [
     '<html className="scroll-smooth">',
     "<style>",
@@ -16,6 +16,9 @@ test("38-rule scanner catches geometry, motion, UX, and accessibility defects wi
     ".card:hover { transition: transform 200ms ease-in; transform: translateY(-4px); }",
     "</style>",
     '<div className="backdrop-blur-3xl">',
+    '  <div className="border-l-4 border-blue-500 p-4">Order #12</div>',
+    '  <button type="button" className="aria-selected:font-semibold">Let’s go!</button>',
+    '  <dialog open><dialog open><p>Nested</p></dialog></dialog>',
     "  <p>Lorem ipsum dolor sit amet</p>",
     '  <div role="button" onClick={toggle}>Menu</div>',
     "  <form onSubmit={save}>",
@@ -39,6 +42,10 @@ test("38-rule scanner catches geometry, motion, UX, and accessibility defects wi
     "no-hover-only-transition",
     "no-ease-in-ui",
     "no-ungated-hover-transform",
+    "no-colored-accent-stripe",
+    "no-font-weight-shift",
+    "no-vague-button-label",
+    "no-nested-modal",
     "no-blocked-paste",
     "no-unlabeled-input",
     "no-fake-button-missing-keyboard",
@@ -55,7 +62,7 @@ test("38-rule scanner catches geometry, motion, UX, and accessibility defects wi
     assert.ok(rules.has(expected), `expected rule ${expected} in [${[...rules].join(", ")}]`);
   }
 
-  // Inline uipolish-ignore, Svelte {id}, Vue v-bind, and SFC <script> blocks produce zero false positives
+  // Inline uipolish-ignore, Radix <Dialog><DialogContent>, blockquote left border, Svelte {id}, Vue v-bind, and SFC <script> blocks produce zero false positives
   const suppressed = [
     "<script>",
     "function helper() { const cfg = { transition: 'all' }; return cfg; }",
@@ -63,6 +70,8 @@ test("38-rule scanner catches geometry, motion, UX, and accessibility defects wi
     "// uipolish-ignore no-100vh",
     "<style>.hero { min-height: 100vh; }</style>",
     '<html className="scroll-smooth motion-reduce:scroll-auto">',
+    '<blockquote className="border-l-4 border-blue-500 pl-4">Quote</blockquote>',
+    "<Dialog><DialogContent><p>Single modal</p></DialogContent></Dialog>",
     '<div className="backdrop-blur-md flex items-center h-9 px-3 pe-1.5 rounded-xl">',
     '  <label><input type="email" /></label>',
     "  <input {id} />",

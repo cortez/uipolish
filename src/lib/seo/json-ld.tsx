@@ -62,7 +62,7 @@ const software = () => ({
   softwareRequirements: "Any frontend stack with an Agent Skills or MCP-compatible coding agent, or Node.js 20+ for the CLI",
   featureList: [
     "12-step single-run frontend UI and UX polish pass",
-    "38-rule zero-dependency static craft scanner for CSS, JSX/TSX, HTML, Vue, Svelte, and Astro",
+    "40-rule zero-dependency static craft scanner for CSS, JSX/TSX, HTML, Vue, Svelte, and Astro",
     "Streamable HTTP and offline stdio Model Context Protocol (MCP) server",
     "Installable Agent Skill for Claude Code, Cursor, Antigravity, Codex, and GitHub Copilot",
     "Read-only UI review mode for pull requests",

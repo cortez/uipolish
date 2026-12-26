@@ -28,7 +28,7 @@ const FAQ_ITEMS: Faq[] = [
     id: "agents",
     question: "Which coding agents does it work with?",
     answer:
-      "Claude Code, Cursor, Antigravity, Codex, GitHub Copilot, VS Code, Windsurf, Gemini CLI, Cline, Roo Code, OpenCode, and any agent supporting Agent Skills (`npx skills add cortez/uipolish` or `npx github:cortez/uipolish init`) or MCP (`https://uipolish.com/mcp`, or `npx github:cortez/uipolish mcp` offline). You can also run the 38-rule static CLI scanner directly (`npx github:cortez/uipolish`) or read `/skill.md`, `/docs/polish.md`, `/rules.md`, `/llms.txt`, and `/openapi.json`.",
+      "Claude Code, Cursor, Antigravity, Codex, GitHub Copilot, VS Code, Windsurf, Gemini CLI, Cline, Roo Code, OpenCode, and any agent supporting Agent Skills (`npx skills add cortez/uipolish` or `npx github:cortez/uipolish init`) or MCP (`https://uipolish.com/mcp`, or `npx github:cortez/uipolish mcp` offline). You can also run the 40-rule static CLI scanner directly (`npx github:cortez/uipolish`) or read `/skill.md`, `/docs/polish.md`, `/rules.md`, `/llms.txt`, and `/openapi.json`.",
   },
   {
     id: "brand",

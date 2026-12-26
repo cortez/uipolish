@@ -335,7 +335,7 @@ function runStdioMcp() {
     },
     {
       name: "audit_code",
-      description: "Run the 38-rule deterministic static UI/UX craft scanner on `code` or `files: [{ filename, code }]`.",
+      description: "Run the 40-rule deterministic static UI/UX craft scanner on `code` or `files: [{ filename, code }]`.",
       inputSchema: {
         type: "object",
         properties: {
@@ -354,7 +354,7 @@ function runStdioMcp() {
     },
     {
       name: "scan_project",
-      description: "Discover project stack, shared primitives, and routes on disk and scan UI files with the 38-rule static craft scanner.",
+      description: "Discover project stack, shared primitives, and routes on disk and scan UI files with the 40-rule static craft scanner.",
       inputSchema: {
         type: "object",
         properties: {

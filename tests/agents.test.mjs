@@ -602,7 +602,8 @@ describe("MCP", () => {
   });
 
   test("exposes MCP slash prompts and rule resources with zero external name or token leakage", async () => {
-    const bannedNames = /\b(emil|kowalski|rauno|freiberg|jakub|krehel|koen|vaul|sonner|break-ui|fix-layout-shift|TextMorph)\b/i;
+    const bannedNames =
+      /\b(emil|kowalski|rauno|freiberg|jakub|krehel|koen|vaul|sonner|break-ui|fix-layout-shift|TextMorph|addy|osmani|gokhan|egri|gkurttech|gwevans|deslop-ui)\b/i;
 
     for (const path of ["/skill.md", "/rules.md", "/docs/polish.md", "/llms-full.txt"]) {
       const body = await (await get(path)).text();

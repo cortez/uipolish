@@ -23,18 +23,30 @@ breaks under real data.
 - **Uncontrolled `<textarea>` resize handles & clipped shadows:** leaving raw
   bidirectional browser resize grips on styled `<textarea>` fields, or cutting
   off card shadows, borders, and `:focus-visible` rings with `overflow: hidden`.
-- **Competing primary CTAs, flat contrast & badge soup:** placing two or more
-  solid primary-colored buttons in the same view/dialog, rendering titles,
-  descriptions, and timestamps at identical text contrast, or cramming 4+
-  colored pills onto every list row.
-- **Wrong control for choice count or save model:** hiding 2–3 mutually
+- **Competing primary CTAs, flat contrast & default-state badge soup:** placing
+  two or more solid primary-filled buttons in the same view/dialog, rendering
+  titles, descriptions, and timestamps at identical text contrast, or putting
+  green/blue status pills (`"Delivered"`, `"On time"`, `"Active"`) on every
+  normal row instead of reserving badges strictly for exceptions (`"Delayed"`,
+  `"Failed"`).
+- **AI-slop visual chrome & decorative monospace:** slapping colored left accent
+  borders (`border-l-4`) onto cards or list rows, glowing borders, gratuitous
+  gradients, pulsing dots on static items, sparkle icons on non-AI controls,
+  emojis (`🔥`, `💸`, `⚙️`) used as UI/navigation icons, vanity KPI tiles nobody
+  acts on, or monospace fonts applied to ordinary dropdown options and UI labels.
+- **Wrong control, domain-backwards order & nested modals:** hiding 2–3 mutually
   exclusive choices behind a `<select>` dropdown instead of a 1-click segmented
   control or radio group, mixing auto-saving toggle switches inside an
-  explicit-Save form, or left-aligning numeric/currency table columns.
-- **Duplicate actions, eyebrow clichés & `01 / 02 / 03` filler:** showing the
-  same link or CTA twice in one view (e.g. header + footer on a single screen),
-  repeating an eyebrow that echoes the heading beneath it, or stamping generic
-  `01 / 02 / 03` decorative numbers onto simple cards.
+  explicit-Save form, left-aligning numeric/currency table columns, placing
+  order totals above shipping inputs instead of right above `"Place order"`, or
+  opening a stacked modal dialog on top of an already-open modal.
+- **Redundant helper sublabels, cute slogans & inline `word · word` separators:**
+  adding sublabels under self-explanatory inputs/buttons, chatty greeting
+  banners, cute marketing headings inside product views, leaked backend jargon,
+  invented placeholder stats (`"10,000+ happy users"`), echoed all-caps
+  eyebrows, `01 / 02 / 03` filler numbers, `word · word` / `a | b` inline
+  separators where layout spacing belongs, or showing the same CTA twice on one
+  screen.
 
 ## 2. Affordance lies
 
@@ -42,6 +54,10 @@ breaks under real data.
   lifts, `scale()` zooms on cards or images, or `cursor: pointer` on
   non-clickable cards, table rows, badges, or headings. Conversely, interactive
   controls without hover, `:active`, and `:focus-visible` look dead.
+- **Tiny `"View"` links on navigable rows:** forcing users to aim at a small
+  `"View"` link on the far right of a list/table row instead of making the full
+  row clickable (`::after { inset: 0 }` on the primary link) with a visible
+  pre-hover chevron (`›`).
 - **Nested interactive elements:** placing a `<button>` inside a clickable `<a>`
   card (or `<a>` inside `<a>`). Use a static container with a stretched primary
   link (`::after { inset: 0 }`) and `position: relative; z-index: 1` on
@@ -58,8 +74,11 @@ breaks under real data.
   - `<img>`, `<video>`, or inline `<svg>` without intrinsic `width`/`height` or
     `aspect-ratio`, or avatar `<img>` sized without sizing its wrapper.
   - Webfonts swapping without metric-matched fallbacks (`size-adjust` / `next/font`).
-  - Skeleton rows sized to `font-size` instead of full `line-height`, or clearing
-    a loaded table/list to a tiny spinner while filtering or sorting.
+  - Mismatched or chained skeletons (e.g. a 2×2 card-grid skeleton morphing into
+    a vertical list), flashing an empty state (`"No messages yet"`) before the
+    initial fetch finishes, skeleton rows sized to `font-size` instead of full
+    `line-height`, or clearing a loaded table/list to a tiny spinner while
+    filtering or sorting.
   - `if (!mounted) return null` client hydration pops, `100vw` (`w-screen`)
     scrollbar jumps, or missing `scrollbar-gutter: stable`.
 - **Post-interaction shifts:**
@@ -69,9 +88,9 @@ breaks under real data.
     tight flow so form controls jump while the user types or clicks.
   - Rendering autocomplete lists or dropdowns in-flow inside a modal so the
     modal resizes on every keystroke instead of using a floating overlay.
-  - Growing `border-width` (`1px → 2px`) on focus/active, bolding active/hovered
-    tabs or menu items without reserving bold width, or missing `tabular-nums`
-    on dynamic counts, prices, and timers.
+  - Growing `border-width` (`1px → 2px`) on focus/active, bolding
+    active/selected/hovered tabs or menu items without reserving bold width, or
+    missing `tabular-nums` on dynamic counts, prices, and timers.
 - **Silent async failures, dead-end views & inaudible updates:** stranding the
   user on a failed step without `Retry` / fallback while preserving input,
   shipping detail sub-pages with no clear Back/breadcrumb return path, or

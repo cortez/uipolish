@@ -28,10 +28,12 @@ typefaces and scale.
   `letter-spacing` to body copy under `20px`. Non-zero tracking disables
   contextual alternates and ligatures in modern engines and fights variable-font
   optical sizing.
-- **Headings & uppercase only:** display headings (`>= 24px`) may use subtle
-  negative tracking (`-0.015em` to `-0.03em`); small uppercase eyebrow labels
-  need slight positive tracking (`0.05em–0.08em`). Store copy in natural case
-  and uppercase via `text-transform: uppercase`.
+- **Headings & uppercase restraint:** display headings (`>= 24px`) may use subtle
+  negative tracking (`-0.015em` to `-0.03em`). Do not sprinkle gratuitous
+  all-caps eyebrow headers above self-explanatory titles; where the project's
+  design system intentionally uses compact uppercase labels, apply slight
+  positive tracking (`0.05em–0.08em`) via `text-transform: uppercase` over
+  natural-case source strings.
 - **High-level CSS properties over raw tags:** use `font-weight`,
   `font-optical-sizing: auto`, and `font-variant-numeric: tabular-nums` rather
   than raw `font-variation-settings` or `font-feature-settings` tags, so
@@ -64,9 +66,12 @@ typefaces and scale.
   pagination ranges, file sizes, and numeric table columns so digits align and
   never shift surrounding text. Scope it to numeric elements rather than body
   paragraphs.
-- **Distinguishable identifiers:** on order IDs, API keys, commit hashes, and
-  verification codes, use monospace (or `font-variant-numeric: tabular-nums slashed-zero`)
-  so `0`/`O` and `1`/`l`/`I` never collide.
+- **Strict monospace discipline:** reserve monospace strictly for literal
+  machine-readable text—code snippets, CLI commands, order IDs, API keys, commit
+  hashes, file paths, and verification codes (or `font-variant-numeric: tabular-nums slashed-zero`
+  so `0`/`O` and `1`/`l`/`I` never collide). Never style ordinary UI labels,
+  dropdown/menu options, navigation links, or prose metadata in monospace as
+  decoration.
 - **Monospace balance:** monospace glyphs run wider per character than sans-serif;
   size inline `<code>` around `0.875em–0.9em` with subtle padding/fill, and set
   `font-variant-ligatures: none` on `code`, `pre`, `kbd`, and `samp` so `!=` and

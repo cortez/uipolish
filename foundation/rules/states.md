@@ -21,7 +21,12 @@ or async responses arrive:
     loaded photos occupy the exact same box.
   - Ensure `next/image` with `fill` always sits inside a parent with explicit
     dimensions or `aspect-ratio`.
-- **Skeletons & async lists:**
+- **One layout-matched skeleton & stable async lists:**
+  - Use **one unified skeleton** that mirrors the exact loaded layout geometry
+    (e.g. avatar + two text bars for a message list, never a generic 2×2 card
+    grid skeleton that morphs into list rows), **never chain sequential loading
+    skeletons**, and **never flash an empty state** (`"No messages yet"`) while
+    initial data is still loading.
   - Size text skeleton rows to the full **`line-height`** box (not `font-size`,
     which is 4–8px shorter per line and jumps when real text swaps in), or
     render the real component in a skeleton state (`<Row loading />`).
@@ -65,24 +70,29 @@ or clicks:
     datepickers, and dropdown menus as **floating overlays** (`position: absolute`
     or portaled) rather than in-flow blocks that violently resize the modal on
     every keystroke.
-- **Zero-shift hover, active & tab states:**
+- **Zero-shift hover, active & selection states:**
   - Never change `border-width` (`1px` → `2px`) on hover, focus, selection, or
     error; use `box-shadow` rings, `outline`, or a constant border width.
-  - Never let bolding an active or hovered tab, nav link, or menu item push
-    siblings sideways: keep `font-weight` constant (using color/pill fill) or
-    reserve the bold width (`::after { content: attr(data-text); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; display: block; }`).
+  - Never let bolding an active, selected, or hovered tab, nav link, or menu item
+    push siblings sideways: keep `font-weight` constant across selected states
+    (using color/pill fill) or reserve the bold width
+    (`::after { content: attr(data-text); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; display: block; }`).
   - Never move, lift (`translateY`), or scale static cards, table rows, or
     images on `:hover`.
 
-## 3. Empty states
+## 3. Empty states & inapplicable sections
 
 Never ship bare `"No data"`, `"0 results"`, or a stranded table header above
-blank space.
+blank space—and never clutter a view with multiple passive empty boxes:
 
+- **Hide optional sections that do not apply:** if a secondary widget has no
+  data and no user action, hide it cleanly rather than rendering an empty card.
+  Show an empty state with a CTA only where the user can add the missing data
+  (or where an intentional feature/upgrade prompt shows clear product value).
 - **First-run / true empty state:** concise title naming what lives here
-  (`"No deployments yet"`), one short sentence of guidance, and one primary
-  action (`"Deploy project"`) when the user can create one (avoid redundant
-  icon-inside-an-identical-icon clichés).
+  (`"No deployments yet"`), one short sentence stating what the user gets from
+  it, and one primary action (`"Deploy project"`) when actionable (avoid
+  redundant icon-inside-an-identical-icon clichés).
 - **Search or filter empty state:** echo the active query (`No results for “…”`)
   and provide a one-click `"Clear filters"` reset button.
 

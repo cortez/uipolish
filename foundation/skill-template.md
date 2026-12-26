@@ -29,33 +29,41 @@ sample files to ask whether to continue to the remaining routes:
      primitive in scope, and run a baseline static scan (`npx github:cortez/uipolish`
      in the terminal or batch `audit_code({ files })`) so every deterministic
      defect is queued upfront.
-  2. **Upgrade root CSS & shared primitives first (app-wide leverage):** fix
-     global CSS hygiene and consolidate one-off controls and box-in-a-box double
-     containers into the project's canonical shared components (`Button`,
+  2. **Upgrade root CSS, shared primitives & strip non-brand clutter first (app-wide leverage):**
+     fix global CSS hygiene, consolidate one-off controls and box-in-a-box
+     double containers into the project's canonical shared components (`Button`,
      `Input`, `Select`, `Textarea`, `Card`, `Dialog`/`Drawer`, `Menu`/`Popover`,
-     `Tabs`/`SegmentedControl`, `Table`, `Badge`, `Toast`, `Tooltip`) so every
-     screen upgrades at once.
+     `Tabs`/`SegmentedControl`, `Table`, `Badge`, `Toast`, `Tooltip`), and strip
+     AI-slop decoration not owned by the brand (colored left accent stripes,
+     glowing borders, pulsing dots, sparkle/emoji icons, unactionable KPI tiles,
+     default-state badges, and redundant helper sublabels) so every screen
+     upgrades at once.
   3. **Polish UI hierarchy, UX flows, micro-geometry, CLS & motion across every
-     screen in the ledger:** establish one primary CTA per surface and a 3-tier
-     text contrast hierarchy; use the right control for choice count and save
-     model (switches vs checkboxes, segmented controls for 2–4 choices),
-     right-align numeric table columns (`tabular-nums`), add trimmed search with
-     clear/`Escape`, sync tabs/filters to the URL, and ensure non-dead-end
-     Back/breadcrumb navigation; enforce concentric nested corners
-     (`innerRadius = max(0, outerRadius - inset)`), equal 3-sided insets
+     screen in the ledger:** establish one filled primary CTA per surface,
+     exception-only badges, and a 3-tier text contrast hierarchy; use the right
+     control for choice count and save model (switches vs checkboxes, segmented
+     controls for 2–4 choices), make navigable list/table rows fully clickable
+     with a pre-hover cue (`›`), never nest modals, follow natural domain flow
+     order, cap long secondary lists with `"Show more"`, right-align numeric
+     table columns (`tabular-nums`), reserve monospace strictly for code/IDs,
+     add trimmed search with clear/`Escape`, sync tabs/filters to the URL, and
+     ensure non-dead-end Back/breadcrumb navigation; enforce concentric nested
+     corners (`innerRadius = max(0, outerRadius - inset)`), equal 3-sided insets
      (`(outerHeight - innerHeight) / 2`), pixel-exact sibling control heights
-     (`1 : 1` icon buttons), zero load/hydration/interaction CLS, and fail-safe
-     motion (sliding pills, `grid-template-rows` disclosures with rotating
-     chevrons, origin-aware popovers, grid-stacked icon swaps, `0ms` keyboard &
+     (`1 : 1` icon buttons), zero load/hydration/interaction CLS (one
+     layout-matched skeleton without empty-state flashes), and fail-safe motion
+     (sliding pills, `grid-template-rows` disclosures with rotating chevrons,
+     origin-aware popovers, grid-stacked icon swaps, `0ms` keyboard &
      context-menu opens).
-  4. **Mandatory second-pass adversarial review & live verification:** re-run
-     batch `audit_code({ files })` (or `npx github:cortez/uipolish`) to zero
-     findings, run project `typecheck`/`lint`/`test`/`build`, stress-test
-     against the adversarial edge-case matrix, inspect live rendered DOM at
-     `1440px` and `375px` in light & dark themes whenever a dev server or
-     browser tool is available, and re-walk every file in your ledger against
-     `get_rules("checklist")`. Fix every remaining `HIGH`, `MEDIUM`, and `LOW`
-     detail before reporting.
+  4. **Mandatory second-pass adversarial review ("critique, then delete more") & live verification:**
+     re-walk every screen to strip any remaining noise and clean up orphaned
+     props/CSS from removed UI, re-run batch `audit_code({ files })` (or
+     `npx github:cortez/uipolish`) to zero findings, run project
+     `typecheck`/`lint`/`test`/`build`, stress-test against the adversarial
+     edge-case matrix, inspect live rendered DOM at `1440px` and `375px` in
+     light & dark themes whenever a dev server or browser tool is available, and
+     verify every item in `get_rules("checklist")`. Fix every remaining `HIGH`,
+     `MEDIUM`, and `LOW` detail before reporting.
 - **Without MCP**: follow [references/polish.md](references/polish.md) in order,
   read every referenced rule file below (including `surfaces.md` and
   `details.md`), and complete the same single-run workflow and two-pass review

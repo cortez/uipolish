@@ -11,10 +11,18 @@ zero horizontal overflow or layout shift.
   (typically 4px/8px steps: `4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64`). Replace
   arbitrary off-grid literals (`11px`, `13px`, `15px`, `17px`, `19px`, `22px`,
   `p-[13px]`, `gap-[15px]`) with clean scale steps.
-- **Grouping ratio (inner <= half outer):** space *inside* a group must be at
-  most half the space *between* groups, or everything reads as flat noise:
+- **Proximity, control co-location & grouping ratio (inner <= half outer):**
+  related items sit close together, controls sit directly beside the region or
+  list they modify, and space *inside* a group must be at most half the space
+  *between* groups so sections breathe cleanly:
   - Label → field (`4–8px`) < field → field (`16–24px`) < section → section (`48–64px`).
   - Title → subtitle (`4–8px`) < header → body (`16–24px`).
+- **One dominant anchor & above-the-fold clarity:** give each screen one clear
+  dominant focal element and keep primary content above the fold on standard
+  laptop viewports (`1280–1440×800`) rather than pushing real work below banner
+  cards and vanity KPI tiles. Reuse the project's shared page container and use
+  available container width for lists/tables before wrapping or truncating (cap
+  reading prose and narrow standalone forms, not data views).
 - **Consistent container padding tiers (no random one-offs):** sibling cards,
   list rows, panels, and modals across the app must reuse one deliberate padding
   tier (`16px`, `20px`, or `24px`) with uniform top, bottom, and inline insets—never
@@ -25,8 +33,9 @@ zero horizontal overflow or layout shift.
 - **Group with space before lines:** rely on whitespace first, subtle surface
   fills second, and divider lines last. Never stack heavy borders and large
   margins on the same list or form sections.
-- **Parent owns the rhythm:** use flex/grid `gap` on the container rather than
-  per-child `margin-top` / `margin-bottom` leaks.
+- **Parent owns the rhythm & single section alignment:** put padding and
+  flex/grid `gap` on the parent container rather than per-child padding/margin
+  leaks, and commit to one clean alignment axis per section.
 - **Prose headings attach forward:** in documentation and articles, space
   *before* a heading should be `2–3×` the space *after* it so the heading binds
   visually to the section it introduces.
@@ -71,31 +80,44 @@ zero horizontal overflow or layout shift.
   (+ optional one-line subtitle) on the start edge and primary CTA + grouped
   secondary controls on the end edge. Prefer logical properties (`padding-inline`,
   `margin-inline-start`, `inset-inline-end`) so RTL mirrors cleanly.
-- **Data table alignment & scannability:** left-align text, names, and status
-  columns; **right-align numeric, currency, percentage, and duration columns**
-  (matching `<th>` and `<td>` alignment with `font-variant-numeric: tabular-nums`)
-  so magnitudes compare at a glance; center-align only compact single-icon or
-  checkbox columns; keep sticky table headers opaque over scrolling rows; and
-  never hide primary row actions behind hover-only triggers.
+- **Full-row click targets & data table scannability:**
+  - In navigable lists and tables (orders, records, messages, settings items),
+    make the **entire row clickable** (using a static row container with a
+    stretched primary `<a href>` `::after { inset: 0 }` and `z-index: 1` on any
+    secondary buttons) rather than forcing users to aim at a tiny `"View"` link
+    on the far edge—and show a visible **pre-hover cue** (such as a quiet
+    trailing chevron `›`) so touch and first-time users see it opens before
+    hovering.
+  - Left-align text, names, and status columns; **right-align numeric, currency,
+    percentage, and duration columns** (matching `<th>` and `<td>` alignment with
+    `font-variant-numeric: tabular-nums`) so magnitudes compare at a glance;
+    center-align only compact single-icon or checkbox columns; keep sticky table
+    headers opaque over scrolling rows; and never hide primary row actions behind
+    hover-only triggers.
 
 ## 3. Adaptive breakpoints, bounded overlays & progressive disclosure
 
-- **Break on content, not arbitrary presets:** hold a multi-column layout until
-  the content genuinely crowds, then collapse cleanly. Prefer `@container`
-  queries for reusable cards and panels that appear in both narrow sidebars and
-  wide canvases, and keep multi-field forms in a single scannable vertical
-  column (pairing only naturally coupled short inputs like City + Postal code).
-- **Bounded dialogs & drawers:** cap modal/dialog height (`max-height: min(85dvh, 720px)`)
-  with a scrollable body (`overflow-y: auto; overscroll-behavior: contain`) and
-  pinned header/footer so growing forms or lists never push actions off-screen;
-  promote complex multi-step workflows from cramped modals to dedicated routes
-  or wide drawers.
-- **Hint at scrollable content & own the gesture axis:** horizontal carousels,
-  chip strips, and overflow tabs must peek the next item (`16–32px`) or show a
-  subtle edge cue so hidden items are discoverable. Prefer native
-  `scroll-snap-type: x mandatory` (`overscroll-behavior-x: contain`); on custom
-  horizontal drag tracks set `touch-action: pan-y` (telling the browser to keep
-  vertical page scrolling while the track handles horizontal swipes).
+- **Break on content & respect real-world domain flow order:** hold a
+  multi-column layout until the content genuinely crowds, then collapse cleanly.
+  Prefer `@container` queries for reusable cards and panels, keep multi-field
+  forms in a single scannable vertical column (pairing only naturally coupled
+  short inputs like City + Postal code), and position summaries and totals in
+  their natural decision order (e.g. checkout Order Total directly above `"Place order"`,
+  never stranded above shipping inputs).
+- **Bounded dialogs, drawers & zero nested modals:** cap modal/dialog height
+  (`max-height: min(85dvh, 720px)`) with a scrollable body
+  (`overflow-y: auto; overscroll-behavior: contain`) and pinned header/footer so
+  growing forms or lists never push actions off-screen. **Never nest a modal
+  inside another modal**—handle secondary picking inline (token/combobox input,
+  expandable section, or single-dialog step swap) or promote multi-step workflows
+  to a dedicated route or wide drawer.
+- **Cap long secondary lists & hint at horizontal scroll:** show a concise
+  summary batch first on long in-card or secondary lists and cap overflow behind
+  an explicit `"Show more"` control. On horizontal carousels, chip strips, and
+  overflow tabs, peek the next item (`16–32px`) or show a subtle edge cue,
+  prefer native `scroll-snap-type: x mandatory` (`overscroll-behavior-x: contain`),
+  set `touch-action: pan-y` on custom horizontal drag tracks, and keep scrollbars
+  clean (`scrollbar-width: thin`) on inner scrollable panes.
 
 ## 4. Responsive & mobile-native polish
 

@@ -21,11 +21,18 @@ project's own palette, border style, and corner personality.
 - **Eliminate hardcoded colors:** replace raw `#fff`, `#000`, and single-theme
   grays inside components with the project's semantic tokens (canvas, surface,
   foreground, muted, border, accent, success, warning, danger).
-- **Accent, status & badge discipline:** use one primary accent for primary
-  actions and selected controls; reserve semantic green, amber, and red strictly
-  for success, warning, and danger (capping colored pills to what genuinely aids
-  scanning rather than decorating every column). Never rely on color alone to
+- **Badges & status colors are for exceptions, never defaults:** build hierarchy
+  with type size, weight, and spacing first; use color only for meaning. If every
+  row in a list or table carries a green `"Delivered"` or blue `"Active"` pill,
+  nobody reads any of them—remove default-state badges (or render normal status
+  as plain text) and reserve colored badges strictly for exceptions the user must
+  notice (`"Delayed"`, `"Failed"`, `"Past due"`). Never rely on color alone to
   convey status: pair it with an icon, label, or shape change.
+- **Strip non-brand AI decoration:** unless explicitly established by the
+  project's brand identity, remove glowing borders, decorative colored left
+  accent stripes (`border-l-4`) on cards and list rows, gratuitous background
+  gradients, pulsing dots on static items, and low-value KPI tiles nobody acts
+  on.
 - **Smooth perceptual steps & clean gradients:** when deriving hover/active
   shades or tints, prefer `oklch()` or `color-mix(in oklch, ...)` so lightness
   steps stay uniform without muddy hue drift (avoid washed-out low-opacity
@@ -55,11 +62,13 @@ project's own palette, border style, and corner personality.
 Respect whether the project uses CSS `border`, hairline `box-shadow` rings, or
 flat tonal surfaces, and make that choice consistent across every view.
 
-- **Unified line weight & collapsed seams:** keep one consistent border weight
-  and neutral token hierarchy (a quiet divider token for structural frames, a
-  slightly clearer control border token for inputs and outline buttons).
-  Collapse adjacent borders in tables, lists, and segmented groups so two `1px`
-  edges never double into a `2px` seam.
+- **Minimal borders, never nested & collapsed seams:** use the fewest borders
+  needed—never nest a bordered box inside another bordered box, and never slap
+  thick colored left borders onto rows or cards as decoration. Keep one
+  consistent border weight and neutral token hierarchy (a quiet divider token for
+  structural frames, a slightly clearer control border token for inputs and
+  outline buttons), and collapse adjacent borders in tables, lists, and segmented
+  groups so two `1px` edges never double into a `2px` seam.
 - **Restrained elevation ladder & unclipped shadows:** cap shadows at 2–3 tiers
   (resting control/card, raised popover/dropdown, floating modal/toast). Use
   layered, low-alpha contact + ambient shadows in light mode rather than a
@@ -109,6 +118,9 @@ Preserve the project's corner personality (sharp `0px`, crisp `4–8px`, soft
   and fall back to an opaque surface under `@media (prefers-reduced-transparency: reduce)`.
 - **Modal scrims:** use a calm, flat translucent dim (`~20–35%` in light mode,
   `~50–65%` in dark mode) that keeps focus unmistakably on the dialog.
-- **Icons:** use `currentColor`, `flex-shrink: 0`, outline by default (fill
-  reserved for active/selected states where established), and never mix
-  mismatched icon libraries on the same screen.
+- **Icons & brand marks:** use `currentColor`, `flex-shrink: 0`, outline by
+  default (fill reserved for active/selected states where established), and one
+  consistent SVG icon set across the app—never use emojis (`🔥`, `💸`, `⚙️`) as
+  UI or navigation icons, never sprinkle generic sparkle icons on non-AI actions,
+  and prefer recognizable brand/integration logos over wordy labels when listing
+  external providers.
